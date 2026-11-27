@@ -26,8 +26,9 @@ export const SLIDES: SlideContent[] = [
 		id: "mobile-app-release",
 		type: "news",
 		title: "Neues aus dem Beet",
-		body: "FoodSwap gibt's bald auch als Mobile App! 🎉 Mehr dazu in Kürze.",
+		body: "FoodSwap gibt's bald auch als Mobile App! Mehr dazu in Kürze.",
 		// image: "https://images.pexels.com/photos/8516717/pexels-photo-8516717.jpeg"
+		image: "https://images.pexels.com/photos/7723806/pexels-photo-7723806.jpeg"
 	},
 	{
 		id: "the-strich",
