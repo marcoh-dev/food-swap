@@ -55,6 +55,7 @@ export function ChatMessages({
 		<View className="flex-1">
 			<FlatList
 				ref={listRef}
+				testID="chat-messages"
 				onContentSizeChange={() => {
 					if (!newest || newest.id === lastNewestId.current) return;
 

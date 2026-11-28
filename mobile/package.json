@@ -46,11 +46,15 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
+		"@jest/globals": "~30.5.2",
 		"@tailwindcss/postcss": "^4.3.5",
+		"@testing-library/react-native": "^14.1.0",
 		"@types/react": "~19.3.0",
 		"eslint": "^9.39.5",
 		"eslint-config-expo": "~58.0.4",
 		"eslint-config-prettier": "^10.1.8",
+		"jest": "~30.5.2",
+		"jest-expo": "~58.0.16",
 		"postcss": "^8.5.33",
 		"prettier": "^3.10.1",
 		"prettier-plugin-tailwindcss": "^0.8.1",
@@ -68,10 +72,19 @@
 		"format:check": "prettier --check .",
 		"typecheck": "expo customize tsconfig.json && tsc --noEmit",
 		"check": "pnpm lint && pnpm format:check && pnpm typecheck",
-		"expo-doctor": "npm_config_force=true pnpm dlx expo-doctor"
+		"expo-doctor": "npm_config_force=true pnpm dlx expo-doctor",
+		"test": "jest"
 	},
 	"private": true,
 	"engines": {
 		"node": "24.x"
+	},
+	"jest": {
+		"preset": "jest-expo",
+		"transformIgnorePatterns": [
+			"/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|@rn-primitives))",
+			"/node_modules/react-native-reanimated/plugin/",
+			"/node_modules/@react-native/babel-preset/"
+		]
 	}
 }
