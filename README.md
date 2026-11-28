@@ -299,7 +299,8 @@ Put values containing `&`, `?`, `!`, `#` or `$` in single quotes, in the shell a
 | `pnpm --filter backend migration:generate src/migrations/<Name>` | creates a migration from entity changes                                           |
 | `pnpm --filter backend migration:run`                            | applies pending migrations                                                        |
 | `pnpm --filter backend migration:revert`                         | reverts the last migration                                                        |
-| `pnpm test`                                                      | runs the unit tests of both projects                                              |
+| `pnpm test`                                                      | runs the unit tests of all projects                                               |
+| `pnpm --filter mobile test`                                      | runs only the app tests (add a file name for one file, e.g. `chatSocket`)         |
 | `pnpm --filter backend test:integration`                         | runs the backend integration tests against the test database                      |
 | `pnpm --filter backend seed:mock`                                | adds or updates the mock data                                                     |
 | `pnpm --filter backend seed:mock:live`                           | adds or updates the mock data in the live database (`backend/.env.live`)          |
@@ -326,10 +327,18 @@ In VS Code, open the repository folder itself (not a parent folder), so `.vscode
 
 ### Tests
 
-- **Unit tests** check single functions without a database. They live next to the code: `*.spec.ts` in the backend, `*.test.ts` in the frontend and in `shared`, all run with Vitest (the app will use Jest with `jest-expo`, see #236). `pnpm test` runs them, and so does CI.
+- **Unit tests** check single functions or components without a database. They live next to the code: `*.spec.ts` in the backend and `*.test.ts` in the frontend and in `shared`, run with Vitest; `*.test.ts(x)` in the mobile app, run with Jest. `pnpm test` runs them, and so does CI.
 - **Integration tests** start the backend and send real HTTP requests against a test database. They live in `backend/test/*.integration-spec.ts` and need a database: locally the Docker database, in CI a Postgres service.
 
 `pnpm --filter backend test:integration` runs the backend integration tests against the database in `TEST_DATABASE_URL`. The first run creates it in the local Docker database, and every run applies pending migrations to it. The tests empty the listings, users and chats tables, so `TEST_DATABASE_URL` must never point to your local or the live database; the tests refuse to start if it equals `DATABASE_URL`. The config is `backend/vitest.config.integration.ts`; the test files run one after another because they share the database.
+
+**App tests:** the mobile app uses Jest with the `jest-expo` preset instead of Vitest, because React Native ships Flow-typed code, platform files (`.ios`/`.android`) and native modules that `jest-expo` handles and mocks. Things to know:
+
+- Tests run as iOS and without native code: native modules like `expo-notifications` or `expo-secure-store` are mocked in each test with `jest.mock`. Import `describe`, `it`, `expect` and `jest` from `@jest/globals`.
+- Components are tested with React Native Testing Library 14, where `render`, `rerender`, `fireEvent` and `act` are async and must be awaited. Use `userEvent` for typing and tapping, and find elements like a user or a screen reader would (`getByRole`, `getByLabelText`, `getByText`); a `testID` only where nothing else works, like the scroll list in `ChatMessages`.
+- Tests with TanStack Query create their own `QueryClient` with `retry: false` and `gcTime: Infinity`, so failed requests aren't retried and Jest can exit after the tests.
+- `transformIgnorePatterns` in `mobile/package.json` lists the packages Jest must transform (jest-expo's list plus `@rn-primitives`). If a new package fails with "Jest encountered an unexpected token", add it there.
+- Add test packages with `pnpm expo install <package> -- -D`. With `-- --dev`, pnpm installs only the dev dependencies and removes the app's other packages from `mobile/node_modules`.
 
 ### Updating a feature branch
 
