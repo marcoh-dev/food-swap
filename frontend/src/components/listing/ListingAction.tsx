@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { deleteListingAction, updateListingAction, updateListingStatusAction } from "@/app/actions";
 import ListingForm from "@/components/listing/ListingForm";
+import { showToast } from "@/components/shared/Toast";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -54,6 +55,7 @@ export default function ListingActions({
 		if (!result.error && !result.fieldErrors) {
 			setIsEditing(false);
 			scrollToImage();
+			showToast("listing-saved");
 		}
 
 		return result;

@@ -1,9 +1,14 @@
 import type { ToastType } from "@/lib/types/toast.types";
 
-export const toastMessages: Record<string, { type: ToastType; message: string }> = {
+/** Toasts by key: `showToast(key)` on the client, `?toast=key` after a server redirect. */
+export const toastMessages = {
 	registered: {
 		type: "success",
 		message: "Registrierung erfolgreich! Willkommen bei FoodSwap.",
+	},
+	"logged-out": {
+		type: "success",
+		message: "Du wurdest abgemeldet.",
 	},
 	"logged-out-everywhere": {
 		type: "success",
@@ -13,20 +18,39 @@ export const toastMessages: Record<string, { type: ToastType; message: string }>
 		type: "error",
 		message: "Abmelden auf allen Geräten hat nicht geklappt. Bitte versuche es nochmal.",
 	},
+	"profile-saved": {
+		type: "success",
+		message: "Profil gespeichert.",
+	},
+	"user-deleted": {
+		type: "success",
+		message: "Dein Konto wurde gelöscht.",
+	},
 	"user-delete-error": {
 		type: "error",
-		message: "Dein Account konnte nicht gelöscht werden.",
+		message: "Dein Konto konnte nicht gelöscht werden.",
 	},
 	"listing-created": {
 		type: "success",
-		message: "Anzeige erfolgreich erstellt!",
+		message: "Angebot erstellt.",
+	},
+	"listing-saved": {
+		type: "success",
+		message: "Angebot gespeichert.",
 	},
 	"listing-deleted": {
 		type: "info",
-		message: "Anzeige gelöscht.",
+		message: "Angebot gelöscht.",
 	},
 	"listing-delete-error": {
 		type: "error",
-		message: "Anzeige konnte nicht gelöscht werden.",
+		message: "Das Angebot konnte nicht gelöscht werden.",
 	},
-};
+} as const satisfies Record<string, { type: ToastType; message: string }>;
+
+export type ToastKey = keyof typeof toastMessages;
+
+/** Whether a key from the URL belongs to one of the toastMessages. */
+export function isToastKey(key: string): key is ToastKey {
+	return Object.hasOwn(toastMessages, key);
+}
