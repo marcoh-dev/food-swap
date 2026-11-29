@@ -160,7 +160,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 			<>
 				<div className="mt-10 mb-3 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
 					<h2 className="text-h3">
-						{isOwner ? "Meine Anzeigen" : `Anzeigen von ${user.name ?? user.username}`}
+						{isOwner ? "Meine Angebote" : `Angebote von ${user.name ?? user.username}`}
 					</h2>
 					{listingsData.data.length > 0 && (
 						<div className="ml-auto flex items-center gap-2">
@@ -172,7 +172,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 
 				{listingsData.data.length === 0 ? (
 					<p className="py-12 text-center text-gray-500">
-						Dieser User hat aktuell keine Anzeigen.
+						Diese Person hat gerade keine Angebote.
 					</p>
 				) : (
 					<>

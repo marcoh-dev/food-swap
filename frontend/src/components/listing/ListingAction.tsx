@@ -105,7 +105,7 @@ export default function ListingActions({
 					}}
 					defaultPlace={listing.place}
 					submitLabel="Speichern"
-					heading="Anzeige bearbeiten"
+					heading="Angebot bearbeiten"
 					focusHeading
 				/>
 
@@ -162,7 +162,7 @@ export default function ListingActions({
 			<AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Anzeige wirklich löschen?</AlertDialogTitle>
+						<AlertDialogTitle>Angebot wirklich löschen?</AlertDialogTitle>
 						<AlertDialogDescription>
 							Dieser Schritt kann nicht rückgängig gemacht werden.
 						</AlertDialogDescription>
