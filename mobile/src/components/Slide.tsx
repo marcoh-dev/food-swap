@@ -61,7 +61,9 @@ export default function Slide({
 					<Text className="font-bold text-3xl text-highlight-foreground">{title}</Text>
 					<Text className="text-highlight-foreground">{body}</Text>
 					{source ? (
-						<Text className="text-xs text-highlight-muted-foreground">{source}</Text>
+						<Text className="text-xs text-highlight-muted-foreground">
+							Quelle: {source}
+						</Text>
 					) : null}
 				</View>
 			</View>

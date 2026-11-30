@@ -20,7 +20,7 @@ export const SLIDES: SlideContent[] = [
 		type: "facts",
 		title: "Wegwerfen\nist keine Lösung!",
 		body: "In Deutschland wirft jede Person pro Jahr durchschnittlich 75 kg Lebensmittel weg. Das sind ungefähr 600 Tomaten. Lasst mal lieber tauschen und verschenken.",
-		source: "Quelle: Umweltbundesamt",
+		source: "Umweltbundesamt",
 	},
 	{
 		id: "mobile-app-release",
@@ -28,7 +28,7 @@ export const SLIDES: SlideContent[] = [
 		title: "Neues aus dem Beet",
 		body: "FoodSwap gibt's bald auch als Mobile App! Mehr dazu in Kürze.",
 		// image: "https://images.pexels.com/photos/8516717/pexels-photo-8516717.jpeg"
-		image: "https://images.pexels.com/photos/7723806/pexels-photo-7723806.jpeg"
+		image: "https://images.pexels.com/photos/7723806/pexels-photo-7723806.jpeg",
 	},
 	{
 		id: "the-strich",
@@ -41,6 +41,13 @@ export const SLIDES: SlideContent[] = [
 		type: "facts",
 		title: "Woher kommt das Wort Tomate?",
 		body: "Das Wort stammt aus dem Nahuatl: Die Azteken nannten die Frucht „tomatl“. In Deutschland war sie lange nur als Zierpflanze „Liebesapfel“ bekannt.",
-		source: "Quelle: DWDS",
+		source: "DWDS",
+	},
+	{
+		id: "tomato-variety",
+		type: "facts",
+		title: "Schätzungsweise 10.000 Sorten",
+		body: "Tomaten unterscheiden sich in Größe, Form, Farbe, Konsistenz und Geschmack. In den Handel kommen meist nur etwa 10 Sorten.",
+		source: "Verbraucherzentrale",
 	},
 ];
