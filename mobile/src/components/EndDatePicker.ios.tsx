@@ -3,7 +3,7 @@ import { accessibilityLabel, datePickerStyle } from "@expo/ui/swift-ui/modifiers
 import { formatIsoDate } from "@food-swap/shared/endDate";
 
 import { FormField } from "@/components/FormField";
-import { useEndDateRange } from "@/hooks/useEndDateRange";
+import { getEndDateRange } from "@/lib/endDateRange";
 
 type Props = {
 	label: string;
@@ -15,7 +15,7 @@ type Props = {
 
 /** iOS: the native date picker; it opens its calendar when tapped. */
 export function EndDatePicker({ label, value, onChange, error }: Props) {
-	const { shownDate, minimumDate, maximumDate } = useEndDateRange(value);
+	const { shownDate, minimumDate, maximumDate } = getEndDateRange(value);
 
 	return (
 		<FormField label={label} error={error}>

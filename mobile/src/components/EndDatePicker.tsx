@@ -4,7 +4,7 @@ import { Keyboard, Pressable } from "react-native";
 
 import { FormField } from "@/components/FormField";
 import { Text } from "@/components/ui/text";
-import { useEndDateRange } from "@/hooks/useEndDateRange";
+import { getEndDateRange } from "@/lib/endDateRange";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -17,7 +17,7 @@ type Props = {
 
 /** Android: a box that opens the system date dialog. iOS has its own picker. */
 export function EndDatePicker({ label, value, onChange, error }: Props) {
-	const { shownDay, shownDate, minimumDate, maximumDate } = useEndDateRange(value);
+	const { shownDay, shownDate, minimumDate, maximumDate } = getEndDateRange(value);
 
 	function handlePress() {
 		Keyboard.dismiss();
