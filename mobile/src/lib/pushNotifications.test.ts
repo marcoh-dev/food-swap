@@ -91,7 +91,7 @@ describe("askForPushPermission", () => {
 			return permission(true);
 		});
 
-		await push.askForPushPermission();
+		await push.askForPushPermission("message");
 
 		expect(Alert.alert).toHaveBeenCalledTimes(1);
 		expect(requestPermissionsAsync).toHaveBeenCalledTimes(1);
@@ -104,8 +104,8 @@ describe("askForPushPermission", () => {
 		answerExplanation("Aktivieren");
 		jest.mocked(requestPermissionsAsync).mockResolvedValue(permission(false));
 
-		await push.askForPushPermission();
-		await push.askForPushPermission();
+		await push.askForPushPermission("message");
+		await push.askForPushPermission("message");
 
 		expect(Alert.alert).toHaveBeenCalledTimes(1);
 		expect(requestPermissionsAsync).toHaveBeenCalledTimes(1);
@@ -115,20 +115,31 @@ describe("askForPushPermission", () => {
 		setPermission(false);
 		answerExplanation("Später");
 
-		await push.askForPushPermission();
-		await push.askForPushPermission();
+		await push.askForPushPermission("message");
+		await push.askForPushPermission("message");
 
 		expect(Alert.alert).toHaveBeenCalledTimes(1);
 		expect(requestPermissionsAsync).not.toHaveBeenCalled();
+	});
+
+	it("explains with the listing text after creating a listing, and still asks only once", async () => {
+		setPermission(false);
+		answerExplanation("Später");
+
+		await push.askForPushPermission("listing");
+		await push.askForPushPermission("message");
+
+		expect(Alert.alert).toHaveBeenCalledTimes(1);
+		expect(jest.mocked(Alert.alert).mock.calls[0]?.[1]).toContain("zu deinem Angebot");
 	});
 
 	it("doesn't ask when notifications are already allowed or Android can't ask anymore", async () => {
 		jest.spyOn(Alert, "alert");
 
 		setPermission(true);
-		await push.askForPushPermission();
+		await push.askForPushPermission("message");
 		setPermission(false, false);
-		await push.askForPushPermission();
+		await push.askForPushPermission("message");
 
 		expect(Alert.alert).not.toHaveBeenCalled();
 	});
@@ -229,7 +240,7 @@ describe("changeNotificationSettings", () => {
 		jest.mocked(requestPermissionsAsync).mockResolvedValue(permission(false));
 
 		await push.changeNotificationSettings();
-		await push.askForPushPermission();
+		await push.askForPushPermission("message");
 
 		expect(requestPermissionsAsync).toHaveBeenCalledTimes(1);
 		// Counts as asked, so sending a message doesn't ask again
@@ -260,7 +271,7 @@ describe("without push support", () => {
 			ios = loadPush();
 		});
 
-		await ios?.askForPushPermission();
+		await ios?.askForPushPermission("message");
 		await ios?.syncPushToken();
 
 		expect(ios?.PUSH_SUPPORTED).toBe(false);

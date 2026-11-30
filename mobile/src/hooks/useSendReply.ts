@@ -15,7 +15,7 @@ export function useSendReply(chatId: string) {
 			addMessageToCache(queryClient, message, { unread: false });
 			// Here and not in the reply bar, so it also happens if the user left the chat meanwhile
 			setChatDraft(chatId, "");
-			void askForPushPermission();
+			void askForPushPermission("message");
 		},
 	});
 }
