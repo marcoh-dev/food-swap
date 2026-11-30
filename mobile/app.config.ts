@@ -57,6 +57,10 @@ const config: ExpoConfig = {
 		],
 		// No grey contrast layer behind Android's 3-button navigation, so the tab bar shows through
 		["expo-navigation-bar", { enforceContrast: false }],
+		// Location, photos and camera for upcoming features (#178, #169, #170). The iOS permission
+		// texts come with the iOS app (#277); no microphone, we don't record videos
+		"expo-location",
+		["expo-image-picker", { microphonePermission: false }],
 	],
 	experiments: {
 		typedRoutes: true,
