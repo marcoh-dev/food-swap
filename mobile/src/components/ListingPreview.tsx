@@ -30,7 +30,7 @@ function PreviewImage({ uri }: { uri: string }) {
 	const [failed, setFailed] = useState(false);
 
 	return (
-		<View className="realtive aspect-video overflow-hidden rounded-md bg-muted">
+		<View className="relative aspect-video overflow-hidden rounded-md bg-muted">
 			{failed ? (
 				<ListingImagePlaceholder />
 			) : (
