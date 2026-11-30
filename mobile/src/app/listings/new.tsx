@@ -1,11 +1,11 @@
 import { formatPlace } from "@food-swap/shared/places";
 import { createListingSchema, type ListingFormValues } from "@food-swap/shared/schemas/listing";
-import type { Place } from "@food-swap/shared/types";
+import type { CurrentUser, Place } from "@food-swap/shared/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Stack, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Alert, Keyboard, View } from "react-native";
+import { ActivityIndicator, Alert, Keyboard, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { EndDatePicker } from "@/components/EndDatePicker";
@@ -21,9 +21,11 @@ import { TagSelect } from "@/components/TagSelect";
 import { TextField } from "@/components/TextField";
 import { useCategories } from "@/hooks/useCategories";
 import { useCreateListing } from "@/hooks/useCreateListing";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFirstErrorFocus } from "@/hooks/useFirstErrorFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useTags } from "@/hooks/useTags";
+import { useThemeColor } from "@/hooks/useThemeColor";
 
 const EMPTY_VALUES = {
 	title: "",
@@ -48,14 +50,31 @@ const LABELS = {
 export default function NewListing() {
 	return (
 		<RequireLogin>
-			<NewListingForm />
+			<NewListingContent />
 		</RequireLogin>
 	);
 }
 
-function NewListingForm() {
-	const [place, setPlace] = useState<Place | null>(null);
-	const [placeQuery, setPlaceQuery] = useState("");
+function NewListingContent() {
+	const { data: user } = useCurrentUser();
+	const mutedForeground = useThemeColor("--muted-foreground");
+
+	if (!user) {
+		return (
+			<View className="flex-1 items-center justify-center bg-background">
+				<ActivityIndicator size="large" color={mutedForeground} />
+			</View>
+		);
+	}
+
+	// Mounted only with loaded data, so the form starts with the profile's place, like on the web
+	return <NewListingForm user={user} />;
+}
+
+function NewListingForm({ user }: { user: CurrentUser }) {
+	const initialPlaceQuery = user.place ? formatPlace(user.place) : "";
+	const [place, setPlace] = useState<Place | null>(user.place ?? null);
+	const [placeQuery, setPlaceQuery] = useState(initialPlaceQuery);
 	const router = useRouter();
 	const isOnline = useIsOnline();
 	const createListing = useCreateListing();
@@ -64,7 +83,7 @@ function NewListingForm() {
 	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus(LABELS);
 	const form = useForm<ListingFormValues>({
 		resolver: zodResolver(createListingSchema()),
-		defaultValues: EMPTY_VALUES,
+		defaultValues: { ...EMPTY_VALUES, placeId: user.place?.id ?? "" },
 		mode: "onSubmit",
 		reValidateMode: "onChange",
 		// focusFirstError also scrolls to fields that aren't text inputs
@@ -72,7 +91,7 @@ function NewListingForm() {
 	});
 
 	// A typed place without a picked result leaves placeId empty, so the form doesn't see it
-	const hasChanges = form.formState.isDirty || placeQuery !== "";
+	const hasChanges = form.formState.isDirty || placeQuery !== initialPlaceQuery;
 	// Set when the screen may close (created, changes discarded)
 	const [isLeaving, setIsLeaving] = useState(false);
 
