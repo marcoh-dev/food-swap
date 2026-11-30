@@ -55,6 +55,8 @@ const config: ExpoConfig = {
 				defaultChannel: "chat-messages",
 			},
 		],
+		// No grey contrast layer behind Android's 3-button navigation, so the tab bar shows through
+		["expo-navigation-bar", { enforceContrast: false }],
 	],
 	experiments: {
 		typedRoutes: true,
