@@ -68,7 +68,7 @@ The phone and the computer need to be on the same Wi-Fi; otherwise use `pnpm mob
 
 **Preview build (Android):** a standalone APK with the JavaScript included that talks to the live backend, for presenting and testing without a computer: `eas build --profile preview --platform android` in `mobile/`. It gets the live backend URL from the EAS environment `preview` (variable `EXPO_PUBLIC_API_URL`).
 
-**Updates without a new build (EAS Update):** JavaScript changes reach installed preview builds without a new APK: run `pnpm update:preview` in `mobile/` on the branch to publish (usually `main`). The app downloads the update on start and shows it from the next start on, so close and reopen it twice. Native changes (see "New build" above) still need a new preview build; older builds simply keep their JavaScript.
+**Updates without a new build (EAS Update):** JavaScript changes reach installed preview builds without a new APK: run `pnpm update:preview` in `mobile/` on `main` after merging, not on PR branches: the preview build talks to the live backend, which deploys from `main`. Publishing before a demo is enough, since each update contains all of `main`. The app downloads the update on start and shows it from the next start on, so close and reopen it twice. Native changes (see "New build" above) still need a new preview build; older builds simply keep their JavaScript.
 
 - Always use the script: it publishes with the EAS environment `preview`, so the update talks to the live backend and not to the URL in your `.env.local`.
 - Publishing needs `mobile/google-services.json` (the same file as in EAS, ask the team). It's part of the app's runtime version; without it, the update reaches no build.
