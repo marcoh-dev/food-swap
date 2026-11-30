@@ -11,7 +11,7 @@ import { ActivityIndicator, Alert, Keyboard, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { z } from "zod";
 
-import { HeaderSaveButton } from "@/components/HeaderSaveButton";
+import { HeaderSubmitButton } from "@/components/HeaderSubmitButton";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { PlacePicker } from "@/components/PlacePicker";
 import { RequireLogin } from "@/components/RequireLogin";
@@ -136,7 +136,7 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 			<Stack.Screen
 				options={{
 					headerRight: () => (
-						<HeaderSaveButton
+						<HeaderSubmitButton
 							onPress={handleSubmit}
 							disabled={!isOnline || !hasChanges}
 							busy={updateProfile.isPending}

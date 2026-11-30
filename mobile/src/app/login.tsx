@@ -16,7 +16,7 @@ import { Text } from "@/components/ui/text";
 import { useFirstErrorFocus } from "@/hooks/useFirstErrorFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useLogin } from "@/hooks/useLogin";
-import { isAccountTab } from "@/lib/routes";
+import { isLoginRedirect } from "@/lib/routes";
 
 type FieldErrors = Partial<Record<keyof LoginValues, string[]>>;
 
@@ -68,7 +68,7 @@ export default function Login() {
 		login.mutate(result.data, {
 			onSuccess: () => {
 				router.back();
-				if (isAccountTab(redirect)) {
+				if (isLoginRedirect(redirect)) {
 					router.navigate(redirect);
 				}
 			},
