@@ -1,6 +1,7 @@
 import { useState } from "react";
 
-import { SelectField, type SelectProps, SelectTrigger } from "@/components/SelectField";
+import { FormField } from "@/components/FormField";
+import { type SelectProps, SelectTrigger } from "@/components/SelectTrigger";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -16,7 +17,7 @@ export function Select({ label, options, value, onValueChange, placeholder, erro
 	const selected = options.find((option) => option.value === value);
 
 	return (
-		<SelectField label={label} error={error}>
+		<FormField label={label} error={error}>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<SelectTrigger
@@ -37,6 +38,6 @@ export function Select({ label, options, value, onValueChange, placeholder, erro
 					</DropdownMenuRadioGroup>
 				</DropdownMenuContent>
 			</DropdownMenu>
-		</SelectField>
+		</FormField>
 	);
 }

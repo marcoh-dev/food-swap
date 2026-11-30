@@ -1,5 +1,6 @@
 import { Pressable, View } from "react-native";
 
+import { FormField } from "@/components/FormField";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +19,7 @@ type Props = {
 
 export function RadioGroup({ label, options, value, onValueChange, error }: Props) {
 	return (
-		<View className="gap-2">
-			<Text variant="small">{label}</Text>
+		<FormField label={label} error={error}>
 			<View accessibilityRole="radiogroup" className="flex-row gap-6">
 				{options.map((option) => {
 					const checked = option.value === value;
@@ -48,7 +48,6 @@ export function RadioGroup({ label, options, value, onValueChange, error }: Prop
 					);
 				})}
 			</View>
-			{error ? <Text className="text-body-small text-destructive">{error}</Text> : null}
-		</View>
+		</FormField>
 	);
 }

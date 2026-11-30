@@ -3,7 +3,8 @@ import { accessibilityLabel, pickerStyle, tag } from "@expo/ui/swift-ui/modifier
 import { useState } from "react";
 import { View } from "react-native";
 
-import { SelectField, type SelectProps, SelectTrigger } from "@/components/SelectField";
+import { FormField } from "@/components/FormField";
+import { type SelectProps, SelectTrigger } from "@/components/SelectTrigger";
 
 /** iOS: the native menu, opened by the same box as the dropdown on Android. */
 export function Select({ label, options, value, onValueChange, placeholder, error }: SelectProps) {
@@ -13,7 +14,7 @@ export function Select({ label, options, value, onValueChange, placeholder, erro
 	const selected = options.find((option) => option.value === value);
 
 	return (
-		<SelectField label={label} error={error}>
+		<FormField label={label} error={error}>
 			<View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
 				<Host matchContents>
 					<Menu
@@ -50,6 +51,6 @@ export function Select({ label, options, value, onValueChange, placeholder, erro
 					</Menu>
 				</Host>
 			</View>
-		</SelectField>
+		</FormField>
 	);
 }

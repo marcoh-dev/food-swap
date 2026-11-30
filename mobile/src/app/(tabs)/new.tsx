@@ -10,6 +10,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EndDatePicker } from "@/components/EndDatePicker";
+import { FormField } from "@/components/FormField";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { PlacePicker } from "@/components/PlacePicker";
 import { RadioGroup } from "@/components/RadioGroup";
@@ -214,10 +215,9 @@ function NewListingForm() {
 					name="tagIds"
 					control={form.control}
 					render={({ field }) => (
-						<View className="gap-2">
-							<Text variant="small">Tags</Text>
+						<FormField label="Tags">
 							<TagSelect tags={tags} value={field.value} onChange={field.onChange} />
-						</View>
+						</FormField>
 					)}
 				/>
 				<View {...fieldProps("type")}>

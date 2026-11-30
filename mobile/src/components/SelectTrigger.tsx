@@ -1,6 +1,6 @@
 import { SymbolView } from "expo-symbols";
-import type { ComponentProps, ReactNode } from "react";
-import { Keyboard, Pressable, View } from "react-native";
+import type { ComponentProps } from "react";
+import { Keyboard, Pressable } from "react-native";
 
 import { Text } from "@/components/ui/text";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -19,23 +19,6 @@ export type SelectProps = {
 	placeholder?: string;
 	error?: string;
 };
-
-type FieldProps = {
-	label: string;
-	error?: string;
-	children: ReactNode;
-};
-
-/** The label above and the error text below a select, the same on iOS and Android. */
-export function SelectField({ label, error, children }: FieldProps) {
-	return (
-		<View className="gap-2">
-			<Text variant="small">{label}</Text>
-			{children}
-			{error ? <Text className="text-body-small text-destructive">{error}</Text> : null}
-		</View>
-	);
-}
 
 type TriggerProps = ComponentProps<typeof Pressable> & {
 	label: string;
