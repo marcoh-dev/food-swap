@@ -102,6 +102,14 @@ export default function RootLayout() {
 										}}
 									/>
 									<Stack.Screen
+										name="search-results"
+										options={{
+											headerShown: true,
+											title: "Suchergebnisse",
+											headerBackButtonDisplayMode: "minimal",
+										}}
+									/>
+									<Stack.Screen
 										name="chats/[id]"
 										options={{
 											headerShown: true,
@@ -129,6 +137,15 @@ export default function RootLayout() {
 											presentation: "modal",
 											headerShown: true,
 											title: "Registrieren",
+											headerLeft: () => <CloseButton />,
+										}}
+									/>
+									<Stack.Screen
+										name="search"
+										options={{
+											presentation: "modal",
+											headerShown: true,
+											title: "Suchen",
 											headerLeft: () => <CloseButton />,
 										}}
 									/>
