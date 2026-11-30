@@ -147,7 +147,7 @@ export default function RootLayout() {
 										options={{
 											presentation: "modal",
 											headerShown: true,
-											title: "Suchen",
+											title: "Angebote finden",
 											headerLeft: () => <CloseButton />,
 										}}
 									/>
