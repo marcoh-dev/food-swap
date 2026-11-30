@@ -8,6 +8,9 @@ const config: ExpoConfig = {
 	slug: "food-swap",
 	owner: "food-swap",
 	version: "1.0.0",
+	// EAS Update: an update only reaches builds with the same native part (fingerprint)
+	runtimeVersion: { policy: "fingerprint" },
+	updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
 	orientation: "portrait",
 	icon: "./assets/images/icon.png",
 	scheme: "foodswap",
@@ -42,6 +45,11 @@ const config: ExpoConfig = {
 				backgroundColor: "#f7f3eb",
 				image: "./assets/images/android-icon-foreground.png",
 				imageWidth: 300,
+				// The dark theme's background (shared/theme.css)
+				dark: {
+					backgroundColor: "#1a282e",
+					image: "./assets/images/android-icon-foreground.png",
+				},
 			},
 		],
 		"expo-secure-store",
@@ -55,6 +63,12 @@ const config: ExpoConfig = {
 				defaultChannel: "chat-messages",
 			},
 		],
+		// No grey contrast layer behind Android's 3-button navigation, so the tab bar shows through
+		["expo-navigation-bar", { enforceContrast: false }],
+		// Location, photos and camera for upcoming features (#178, #169, #170). The iOS permission
+		// texts come with the iOS app (#277); no microphone, we don't record videos
+		"expo-location",
+		["expo-image-picker", { microphonePermission: false }],
 	],
 	experiments: {
 		typedRoutes: true,
