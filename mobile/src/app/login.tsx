@@ -13,11 +13,14 @@ import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { TextField } from "@/components/TextField";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { useFirstErrorFocus } from "@/hooks/useFirstErrorFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useLogin } from "@/hooks/useLogin";
 import { isAccountTab } from "@/lib/routes";
 
 type FieldErrors = Partial<Record<keyof LoginValues, string[]>>;
+
+const LABELS = { username: "Benutzername", password: "Passwort" };
 
 export default function Login() {
 	const router = useRouter();
@@ -26,6 +29,7 @@ export default function Login() {
 	const isOnline = useIsOnline();
 	const [values, setValues] = useState<LoginValues>({ username: "", password: "" });
 	const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus(LABELS);
 
 	// Errors the user can do something about; anything else shows the server error notice
 	const loginErrorMessage = isUnauthorizedError(login.error)
@@ -55,7 +59,9 @@ export default function Login() {
 
 		const result = loginSchema.safeParse(values);
 		if (!result.success) {
-			setFieldErrors(z.flattenError(result.error).fieldErrors);
+			const errors = z.flattenError(result.error).fieldErrors;
+			setFieldErrors(errors);
+			focusFirstError((name) => errors[name]?.[0]);
 			return;
 		}
 
@@ -72,6 +78,7 @@ export default function Login() {
 	return (
 		<View className="flex-1 bg-background">
 			<ScrollView
+				{...scrollProps}
 				className="flex-1 bg-background"
 				contentContainerClassName="gap-4 p-6"
 				contentInsetAdjustmentBehavior="automatic"
@@ -81,28 +88,34 @@ export default function Login() {
 				{isOnline && login.isError && !loginErrorMessage && (
 					<ServerErrorNotice message="Die Anmeldung hat nicht geklappt. Bitte versuche es später erneut." />
 				)}
-				<TextField
-					label="Benutzername"
-					placeholder="Pomodoro"
-					value={values.username}
-					onChangeText={(value) => update("username", value)}
-					error={fieldErrors.username?.[0]}
-					autoCapitalize="none"
-					autoCorrect={false}
-					autoComplete="username"
-					textContentType="username"
-				/>
-				<PasswordField
-					label="Passwort"
-					placeholder="********"
-					value={values.password}
-					onChangeText={(value) => update("password", value)}
-					error={fieldErrors.password?.[0]}
-					autoComplete="current-password"
-					textContentType="password"
-					returnKeyType="go"
-					onSubmitEditing={handleSubmit}
-				/>
+				<View {...fieldProps("username")}>
+					<TextField
+						ref={inputRef("username")}
+						label={LABELS.username}
+						placeholder="Pomodoro"
+						value={values.username}
+						onChangeText={(value) => update("username", value)}
+						error={fieldErrors.username?.[0]}
+						autoCapitalize="none"
+						autoCorrect={false}
+						autoComplete="username"
+						textContentType="username"
+					/>
+				</View>
+				<View {...fieldProps("password")}>
+					<PasswordField
+						ref={inputRef("password")}
+						label={LABELS.password}
+						placeholder="********"
+						value={values.password}
+						onChangeText={(value) => update("password", value)}
+						error={fieldErrors.password?.[0]}
+						autoComplete="current-password"
+						textContentType="password"
+						returnKeyType="go"
+						onSubmitEditing={handleSubmit}
+					/>
+				</View>
 				{loginErrorMessage && (
 					<Text className="text-destructive" accessibilityRole="alert">
 						{loginErrorMessage}
