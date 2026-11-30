@@ -9,6 +9,7 @@ import { Keyboard, Platform, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { EndDatePicker } from "@/components/EndDatePicker";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { PlacePicker } from "@/components/PlacePicker";
 import { RadioGroup } from "@/components/RadioGroup";
 import { RequireLogin } from "@/components/RequireLogin";
@@ -20,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useCategories } from "@/hooks/useCategories";
 import { useCreateListing } from "@/hooks/useCreateListing";
+import { useIsOnline } from "@/hooks/useIsOnline";
 import { useTags } from "@/hooks/useTags";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +47,7 @@ function NewListingForm() {
 	const [place, setPlace] = useState<Place | null>(null);
 	const [placeQuery, setPlaceQuery] = useState("");
 	const router = useRouter();
+	const isOnline = useIsOnline();
 	const createListing = useCreateListing();
 	const { data: categories = [], isError: categoriesFailed } = useCategories();
 	const { data: tags = [], isError: tagsFailed } = useTags();
@@ -210,11 +213,11 @@ function NewListingForm() {
 						/>
 					)}
 				/>
-				{createListing.isError && (
+				{isOnline && createListing.isError && (
 					<ServerErrorNotice message="Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal." />
 				)}
 				<Button
-					disabled={createListing.isPending}
+					disabled={!isOnline || createListing.isPending}
 					onPress={() => form.handleSubmit(onValid)()}
 				>
 					<Text>Erstellen</Text>
@@ -223,6 +226,7 @@ function NewListingForm() {
 					<Text>Abbrechen</Text>
 				</Button>
 			</KeyboardAwareScrollView>
+			<OfflineBanner />
 		</View>
 	);
 }
