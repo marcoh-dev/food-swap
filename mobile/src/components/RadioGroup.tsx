@@ -30,7 +30,9 @@ export function RadioGroup({ label, options, value, onValueChange, error }: Prop
 							accessibilityRole="radio"
 							accessibilityState={{ checked }}
 							onPress={() => onValueChange(option.value)}
-							className="min-h-11 flex-row items-center gap-2"
+							// A 44 px touch target without the extra space above and below the row
+							hitSlop={{ top: 8, bottom: 8 }}
+							className="flex-row items-center gap-2"
 						>
 							<View
 								className={cn(
