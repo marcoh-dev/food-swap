@@ -68,6 +68,7 @@ function NewListingForm() {
 		form.reset();
 		setPlace(null);
 		setPlaceQuery("");
+		createListing.reset();
 	}
 
 	return (
@@ -209,7 +210,13 @@ function NewListingForm() {
 						/>
 					)}
 				/>
-				<Button onPress={() => form.handleSubmit(onValid)()}>
+				{createListing.isError && (
+					<ServerErrorNotice message="Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal." />
+				)}
+				<Button
+					disabled={createListing.isPending}
+					onPress={() => form.handleSubmit(onValid)()}
+				>
 					<Text>Erstellen</Text>
 				</Button>
 				<Button variant="outline" onPress={resetForm}>
