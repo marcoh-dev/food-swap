@@ -12,13 +12,17 @@ import { Alert, type AlertButton, Linking, Platform } from "react-native";
 
 import { deletePushToken, savePushToken } from "@/api/push";
 
-// An in-memory SecureStore
+// In-memory SecureStore and AsyncStorage, sharing one map
 const mockStore = new Map<string, string>();
 
 jest.mock("expo-secure-store", () => ({
 	getItemAsync: (key: string) => Promise.resolve(mockStore.get(key) ?? null),
 	setItemAsync: (key: string, value: string) => Promise.resolve(void mockStore.set(key, value)),
 	deleteItemAsync: (key: string) => Promise.resolve(void mockStore.delete(key)),
+}));
+jest.mock("@react-native-async-storage/async-storage", () => ({
+	getItem: (key: string) => Promise.resolve(mockStore.get(key) ?? null),
+	setItem: (key: string, value: string) => Promise.resolve(void mockStore.set(key, value)),
 }));
 jest.mock("expo", () => ({ isRunningInExpoGo: () => false }));
 jest.mock("expo-constants", () => ({
