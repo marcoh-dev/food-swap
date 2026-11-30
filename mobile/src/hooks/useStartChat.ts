@@ -19,7 +19,7 @@ export function useStartChat(listingId: string) {
 			// A new or continued chat isn't in the list yet
 			void queryClient.invalidateQueries({ queryKey: CHAT_LIST_QUERY_KEY });
 			setChatDraft(listingDraftKey(listingId), "");
-			void askForPushPermission();
+			void askForPushPermission("message");
 		},
 	});
 }
