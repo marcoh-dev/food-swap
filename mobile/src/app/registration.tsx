@@ -24,7 +24,7 @@ import { Text } from "@/components/ui/text";
 import { useFirstErrorFocus } from "@/hooks/useFirstErrorFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useRegister } from "@/hooks/useRegister";
-import { isAccountTab } from "@/lib/routes";
+import { isLoginRedirect } from "@/lib/routes";
 
 type FieldErrors = Partial<Record<keyof RegistrationValues, string[]>>;
 
@@ -81,7 +81,7 @@ export default function Registration() {
 					"Registrierung erfolgreich! Willkommen bei FoodSwap.",
 				);
 				router.back();
-				if (isAccountTab(redirect)) {
+				if (isLoginRedirect(redirect)) {
 					router.navigate(redirect);
 				}
 			},

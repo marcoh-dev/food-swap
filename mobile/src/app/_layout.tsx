@@ -135,6 +135,17 @@ export default function RootLayout() {
 										}}
 									/>
 									<Stack.Screen
+										name="listings/new"
+										options={{
+											presentation: "modal",
+											headerShown: true,
+											title: "Neues Angebot",
+											headerLeft: () => <CloseButton />,
+											// Not transparent: on iOS, focusing a field scrolled it under a transparent header
+											headerTransparent: false,
+										}}
+									/>
+									<Stack.Screen
 										name="profile/edit"
 										options={{
 											presentation: "modal",
