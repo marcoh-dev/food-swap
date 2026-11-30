@@ -10,7 +10,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { EndDatePicker } from "@/components/EndDatePicker";
 import { FormField } from "@/components/FormField";
-import { HeaderSaveButton } from "@/components/HeaderSaveButton";
+import { HeaderSubmitButton } from "@/components/HeaderSubmitButton";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { PlacePicker } from "@/components/PlacePicker";
 import { RadioGroup } from "@/components/RadioGroup";
@@ -151,7 +151,7 @@ function NewListingForm({ initialPlace }: { initialPlace: Place | null }) {
 			<Stack.Screen
 				options={{
 					headerRight: () => (
-						<HeaderSaveButton
+						<HeaderSubmitButton
 							label="Erstellen"
 							onPress={handleSubmit}
 							// Kategorie is required, so the form can't be valid without categories

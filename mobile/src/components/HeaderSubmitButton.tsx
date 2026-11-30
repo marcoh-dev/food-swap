@@ -15,10 +15,10 @@ type Props = {
 };
 
 /**
- * The save button on the right of a form modal's header, as each platform's own apps do it: a ✓ on
+ * The submit button on the right of a form modal's header, as each platform's own apps do it: a ✓ on
  * iOS (the same size as `CloseButton` on the left), the label as text on Android.
  */
-export function HeaderSaveButton({
+export function HeaderSubmitButton({
 	onPress,
 	disabled = false,
 	busy = false,
