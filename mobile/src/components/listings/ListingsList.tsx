@@ -27,10 +27,8 @@ import { cn } from "@/lib/utils";
 type Props = {
 	/** Filters the listings; the sort is chosen in the list itself */
 	term?: string;
-	/** Above the listings; as a function, it gets the number of listings once they're loaded */
-	header: ReactNode | ((total: number | undefined) => ReactNode);
-	/** The count next to the sorting menu; off where the header shows it */
-	showCount?: boolean;
+	/** Above the listings: the screen's own content (heading, carousel, search) */
+	header: ReactNode;
 	/** On a stack screen with a native header, instead of a tab with only the status bar above */
 	hasNativeHeader?: boolean;
 	/** Shown when there are no listings */
@@ -43,13 +41,7 @@ const FOOTER_SHRINK_MS = 300;
 // The gap between the list's rows (gap-3)
 const LIST_GAP = 12;
 
-export function ListingsList({
-	term,
-	header,
-	showCount = true,
-	hasNativeHeader,
-	emptyText,
-}: Props) {
+export function ListingsList({ term, header, hasNativeHeader, emptyText }: Props) {
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
 		data,
@@ -226,17 +218,11 @@ export function ListingsList({
 								: "pt-6",
 						)}
 					>
-						{typeof header === "function" ? header(total) : header}
+						{header}
 						{errorNotice}
 						{data && (
-							<View
-								className={cn(
-									"flex-row items-center gap-2",
-									// Without the count, the sorting menu stays on the right
-									showCount ? "justify-between" : "justify-end",
-								)}
-							>
-								{showCount && total !== undefined && (
+							<View className="flex-row items-center justify-between gap-2">
+								{total !== undefined && (
 									<Text variant="muted" className="flex-1">
 										{formatListingCount(total)}
 									</Text>

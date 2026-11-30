@@ -1,8 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 
 import { ListingsList } from "@/components/listings/ListingsList";
-import { Text } from "@/components/ui/text";
-import { formatListingCount } from "@/lib/listing";
+import { SearchField } from "@/components/search/SearchField";
 
 export default function SearchResults() {
 	// The search comes in the URL, like on the web (?term=…), so the modal can change it later
@@ -12,16 +11,9 @@ export default function SearchResults() {
 		<ListingsList
 			term={term}
 			hasNativeHeader
-			showCount={false}
 			emptyText="Keine Angebote gefunden. Versuche, deine Suche anzupassen."
-			header={(total) =>
-				total === undefined ? null : (
-					<Text variant="muted">
-						{formatListingCount(total)}
-						{term ? ` für „${term}“` : null}
-					</Text>
-				)
-			}
+			// Shows the current search and opens the form with it, to change it
+			header={<SearchField term={term} />}
 		/>
 	);
 }
