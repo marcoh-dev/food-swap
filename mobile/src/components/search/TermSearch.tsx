@@ -10,9 +10,10 @@ type Props = {
 	onChangeText: (text: string) => void;
 	onSubmit: () => void;
 	onClear: () => void;
+	autoFocus?: boolean;
 };
 
-export function TermSearch({ value, onChangeText, onSubmit, onClear }: Props) {
+export function TermSearch({ value, onChangeText, onSubmit, onClear, autoFocus }: Props) {
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const inputRef = useRef<TextInputInstance>(null);
 
@@ -20,6 +21,7 @@ export function TermSearch({ value, onChangeText, onSubmit, onClear }: Props) {
 		<View className="justify-center">
 			<Input
 				ref={inputRef}
+				autoFocus={autoFocus}
 				value={value}
 				onChangeText={onChangeText}
 				onSubmitEditing={onSubmit}

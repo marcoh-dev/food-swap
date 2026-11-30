@@ -11,19 +11,17 @@ export type Search = {
 
 type Props = {
 	onSearch: (search: Search) => void;
+	/** The current search, when the form is opened again from the results */
+	defaultTerm?: string;
+	autoFocus?: boolean;
 };
 
-export function SearchBar({ onSearch }: Props) {
-	const [termInput, setTermInput] = useState("");
+export function SearchBar({ onSearch, defaultTerm = "", autoFocus }: Props) {
+	const [termInput, setTermInput] = useState(defaultTerm);
 
 	function submitSearch() {
 		onSearch({ term: termInput.trim() });
 		Keyboard.dismiss();
-	}
-
-	function clearSearch() {
-		setTermInput("");
-		onSearch({ term: "" });
 	}
 
 	return (
@@ -32,7 +30,9 @@ export function SearchBar({ onSearch }: Props) {
 				value={termInput}
 				onChangeText={setTermInput}
 				onSubmit={submitSearch}
-				onClear={clearSearch}
+				// In the form, the cross only empties the field; the search runs with "Suchen"
+				onClear={() => setTermInput("")}
+				autoFocus={autoFocus}
 			/>
 			<Button onPress={submitSearch}>
 				<Text>Suchen</Text>
