@@ -45,6 +45,11 @@ const config: ExpoConfig = {
 				backgroundColor: "#f7f3eb",
 				image: "./assets/images/android-icon-foreground.png",
 				imageWidth: 300,
+				// The dark theme's background (shared/theme.css)
+				dark: {
+					backgroundColor: "#1a282e",
+					image: "./assets/images/android-icon-foreground.png",
+				},
 			},
 		],
 		"expo-secure-store",
