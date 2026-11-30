@@ -7,6 +7,7 @@ import {
 	REGISTRATION_RATE_LIMITED_MESSAGE,
 	USERNAME_UNAVAILABLE_MESSAGE,
 } from "@food-swap/shared/messages";
+import { createListingSchema, type ListingFormValues } from "@food-swap/shared/schemas/listing";
 import {
 	loginSchema,
 	type LoginValues,
@@ -23,6 +24,7 @@ import { z } from "zod";
 
 import { loginUser, logoutEverywhere, registerUser, revokeRefreshToken } from "@/lib/auth.service";
 import { AUTH_COOKIE, deleteAuthCookies, REFRESH_COOKIE, setAuthCookies } from "@/lib/authCookies";
+import type { ToastKey } from "@/lib/constants/toast.constants";
 import {
 	createListing,
 	deleteListing,
@@ -37,11 +39,10 @@ import {
 	type WebPushSubscription,
 } from "@/lib/push.service";
 import { getRedirectTarget } from "@/lib/redirectTarget";
-import { createListingSchema, type ListingFormValues } from "@/lib/schemas/listing.schemas";
 import type { ActionResult, FormState } from "@/lib/types/common.types";
 import { deleteUser, getCurrentUser, updateUser } from "@/lib/users.service";
 
-function withToast(target: string, toast: string): string {
+function withToast(target: string, toast: ToastKey): string {
 	const separator = target.includes("?") ? "&" : "?";
 	return `${target}${separator}toast=${toast}`;
 }
@@ -125,13 +126,13 @@ export async function deleteUserAction() {
 	try {
 		await deleteUser(currentUser.id);
 	} catch {
-		redirect(`/users/${currentUser.id}?toast=user-delete-error`);
+		redirect(withToast(`/users/${currentUser.id}`, "user-delete-error"));
 	}
 
 	// The backend deleted the refresh tokens together with the account
 	deleteAuthCookies(await cookies());
 
-	redirect("/");
+	redirect(withToast("/", "user-deleted"));
 }
 
 // What a browser's PushSubscription.toJSON() contains; checked because it comes from the browser
@@ -172,7 +173,7 @@ export async function logoutAction() {
 	if (refreshToken) await revokeRefreshToken(refreshToken);
 	deleteAuthCookies(cookieStore);
 
-	redirect("/");
+	redirect(withToast("/", "logged-out"));
 }
 
 export async function logoutEverywhereAction() {
@@ -278,7 +279,7 @@ export async function createListingAction(values: ListingFormValues): Promise<Fo
 	}
 
 	revalidatePath("/listings");
-	redirect(`/listings/${listing.id}?toast=listing-created`);
+	redirect(withToast(`/listings/${listing.id}`, "listing-created"));
 }
 
 export async function updateListingAction(

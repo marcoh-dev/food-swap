@@ -57,9 +57,22 @@ The Expo app lives in `mobile/`. It uses the same colours as the web app (`share
 pnpm mobile
 ```
 
-Scan the QR code with **Expo Go** (App Store / Play Store; it must support Expo SDK 58). The phone and the computer need to be on the same Wi-Fi; otherwise use `pnpm mobile --tunnel`. The app needs the backend URL in `mobile/.env.local` (see below).
+The phone and the computer need to be on the same Wi-Fi; otherwise use `pnpm mobile --tunnel`. The app needs the backend URL in `mobile/.env.local` (see below).
+
+**Development build (Android):** the app runs in its own development build instead of Expo Go, because push notifications don't work in Expo Go. The build contains only the native part (libraries with native code, icon, permissions); the JavaScript still comes from `pnpm mobile`, so pulling and restarting is enough for code changes.
+
+- **Installing:** open the newest development build on [expo.dev](https://expo.dev) (organization `food-swap`, project `food-swap`, Builds) on the phone, or scan its QR code, and install the APK; Android asks once to allow installing apps from the browser. Ask the team to invite you to the organization. To update, install a newer build over the old one; login and data stay.
+- **Using:** start `pnpm mobile` and open the FoodSwap app; it lists the computer's dev server, or scan the QR code from the terminal with it.
+- **New build:** only needed for native changes: a new library with native code, plugins, icons or permissions in `mobile/app.config.ts`, an Expo SDK upgrade. Run `eas build --profile development --platform android` in `mobile/` (EAS CLI: `brew install eas-cli`, then `eas login`). The free plan allows 15 Android builds a month, so collect native changes and say in the team before starting one.
+- **Expo Go** (App Store / Play Store, it must support Expo SDK 58) still works for everything except push: press `s` in the terminal to switch `pnpm mobile` to Expo Go. On iPhones it's the only option for now, since iOS builds need the paid Apple Developer Program.
+
+**Preview build (Android):** a standalone APK with the JavaScript included that talks to the live backend, for presenting and testing without a computer: `eas build --profile preview --platform android` in `mobile/`. Every change needs a new preview build.
+
+**Build setup** (`mobile/eas.json`, `mobile/app.config.ts`): the EAS project `@food-swap/food-swap` belongs to the Expo organization `food-swap`. Android pushes go through Firebase Cloud Messaging (Firebase project `foodswap-eddc6`, Android app `dev.marcoh.foodswap`). Its config file `google-services.json` is not in the repo: EAS builds get it from the EAS environment variable `GOOGLE_SERVICES_JSON` (a file variable), and local native builds read `mobile/google-services.json` (git-ignored; ask the team). The Firebase service account key that Expo sends pushes with is uploaded to EAS only (`eas credentials`).
 
 Styling uses NativeWind 5, which is still a release candidate. `nativewind` and `react-native-css` are pinned to exact versions, and `lightningcss` is pinned to 1.30.1 for the whole workspace (`pnpm-workspace.yaml`). Don't update these three without testing the app.
+
+The **Neu** tab (`mobile/src/app/(tabs)/new.tsx`) has the listing form. It uses react-hook-form with the same `createListingSchema` as the web form (`@food-swap/shared/schemas/listing`), so the validation and the error messages are identical. Nothing is sent to the backend yet: "Erstellen" validates the form and shows the entered values below it (`ListingPreview`). The place search is the `PlacePicker` that the profile screen also uses. `Select` and `EndDatePicker` have one file per platform (`*.ios.tsx`): iOS uses the native menu and date picker from `@expo/ui`, Android a dropdown and the system date dialog.
 
 ### Shared package
 
@@ -151,6 +164,13 @@ In the web:
 - **Subscribing** (`frontend/src/lib/webPush.ts`): with the permission granted and notifications switched on in the profile, the browser subscribes with `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and sends the subscription to the backend through a server action (the login token stays in its cookie). This happens on every page load (`WebPushSubscriber`, which also renews it), after "Aktivieren" in the prompt and when the setting is turned on. Turning the setting off and logging out end it, on the backend first. If saving fails, the subscription ends again, so the in-tab notifications take over.
 - **Home screen:** `frontend/src/app/manifest.ts` and the icons (`frontend/public/icon-*.png`, `frontend/src/app/apple-icon.png`) let browsers add FoodSwap to the home screen; iPhones and iPads only get web push that way (iOS 16.4+).
 - **Differences between browsers:** how pushes arrive depends on the browser, not on FoodSwap. Some deliver them even when the browser is closed, others only while it's running; some install FoodSwap from the home screen as its own app, others only add a shortcut that opens in the browser; and not every browser lets a notification click switch to an open tab (the click then opens the chat in a new tab).
+
+In the app (`mobile/src/lib/pushNotifications.ts`): only in the Android development and preview builds (`PUSH_SUPPORTED`). In Expo Go and on iPhones, the app neither asks nor shows the profile setting.
+
+- **Permission:** after the first sent message, the app asks once with a short explanation ("Später" / "Aktivieren"), then with Android's dialog. The profile shows whether notifications are on; its "Benachrichtigungen" button shows Android's dialog while they're off and Android can still ask, otherwise it opens the app's notification settings.
+- **Token:** while logged in, the app syncs its Expo push token on every app start, after logging in and on every return to the app (`syncPushToken`): with the permission granted, it sends the token to `POST /push-subscriptions` (which renews it); without, it removes the token saved before. The saved token is kept in SecureStore, because Android restarts the app when notifications are turned off. Logging out removes it first, while the request is still authorised; if removing fails, the next sync tries again.
+- **Showing:** Android shows the notifications in the channel "Chat-Nachrichten" (created at app start) with the white tomato as the small icon. While the app is in the foreground, none are shown, since the chat updates live there. Tapping one opens the chat (`NotificationTapHandler`), also when the tap starts the app.
+- **Double notifications:** someone who uses the app and also allowed web notifications in a browser on the same phone gets each message twice (two separate subscriptions). Turn off the browser's notifications in the web profile when using the app.
 
 ### Environment variables
 
@@ -281,7 +301,8 @@ Put values containing `&`, `?`, `!`, `#` or `$` in single quotes, in the shell a
 | `pnpm --filter backend migration:generate src/migrations/<Name>` | creates a migration from entity changes                                           |
 | `pnpm --filter backend migration:run`                            | applies pending migrations                                                        |
 | `pnpm --filter backend migration:revert`                         | reverts the last migration                                                        |
-| `pnpm test`                                                      | runs the unit tests of both projects                                              |
+| `pnpm test`                                                      | runs the unit tests of all projects                                               |
+| `pnpm --filter mobile test`                                      | runs only the app tests (add a file name for one file, e.g. `chatSocket`)         |
 | `pnpm --filter backend test:integration`                         | runs the backend integration tests against the test database                      |
 | `pnpm --filter backend seed:mock`                                | adds or updates the mock data                                                     |
 | `pnpm --filter backend seed:mock:live`                           | adds or updates the mock data in the live database (`backend/.env.live`)          |
@@ -308,10 +329,18 @@ In VS Code, open the repository folder itself (not a parent folder), so `.vscode
 
 ### Tests
 
-- **Unit tests** check single functions without a database. They live next to the code: `*.spec.ts` in the backend, `*.test.ts` in the frontend and in `shared`, all run with Vitest (the app will use Jest with `jest-expo`, see #236). `pnpm test` runs them, and so does CI.
+- **Unit tests** check single functions or components without a database. They live next to the code: `*.spec.ts` in the backend and `*.test.ts` in the frontend and in `shared`, run with Vitest; `*.test.ts(x)` in the mobile app, run with Jest. `pnpm test` runs them, and so does CI.
 - **Integration tests** start the backend and send real HTTP requests against a test database. They live in `backend/test/*.integration-spec.ts` and need a database: locally the Docker database, in CI a Postgres service.
 
 `pnpm --filter backend test:integration` runs the backend integration tests against the database in `TEST_DATABASE_URL`. The first run creates it in the local Docker database, and every run applies pending migrations to it. The tests empty the listings, users and chats tables, so `TEST_DATABASE_URL` must never point to your local or the live database; the tests refuse to start if it equals `DATABASE_URL`. The config is `backend/vitest.config.integration.ts`; the test files run one after another because they share the database.
+
+**App tests:** the mobile app uses Jest with the `jest-expo` preset instead of Vitest, because React Native ships Flow-typed code, platform files (`.ios`/`.android`) and native modules that `jest-expo` handles and mocks. Things to know:
+
+- Tests run as iOS and without native code: native modules like `expo-notifications` or `expo-secure-store` are mocked in each test with `jest.mock`. Import `describe`, `it`, `expect` and `jest` from `@jest/globals`.
+- Components are tested with React Native Testing Library 14, where `render`, `rerender`, `fireEvent` and `act` are async and must be awaited. Use `userEvent` for typing and tapping, and find elements like a user or a screen reader would (`getByRole`, `getByLabelText`, `getByText`); a `testID` only where nothing else works, like the scroll list in `ChatMessages`.
+- Tests with TanStack Query create their own `QueryClient` with `retry: false` and `gcTime: Infinity`, so failed requests aren't retried and Jest can exit after the tests.
+- `transformIgnorePatterns` in `mobile/package.json` lists the packages Jest must transform (jest-expo's list plus `@rn-primitives`). If a new package fails with "Jest encountered an unexpected token", add it there.
+- Add test packages with `pnpm expo install <package> -- -D`. With `-- --dev`, pnpm installs only the dev dependencies and removes the app's other packages from `mobile/node_modules`.
 
 ### Updating a feature branch
 
