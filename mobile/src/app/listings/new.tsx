@@ -71,7 +71,7 @@ function NewListingContent() {
 		);
 	}
 
-	// Mounted after loading, so the form starts with the profile's place, like on the web
+	// Mounted after the first try, so the form starts with the profile's place, like on the web
 	return <NewListingForm initialPlace={user?.place ?? null} />;
 }
 
