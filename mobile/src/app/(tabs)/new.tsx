@@ -43,7 +43,7 @@ const LABELS = {
 	image: "Bild (URL)",
 	placeId: "Ort",
 	categoryId: "Kategorie",
-	type: "Ich möchte",
+	type: "Ich möchte …",
 	endDate: "Verfügbar bis",
 };
 
@@ -200,7 +200,7 @@ function NewListingForm() {
 								label={LABELS.categoryId}
 								placeholder="Kategorie wählen"
 								options={categories.map((item) => ({
-									value: String(item.id),
+									value: item.id,
 									label: item.name,
 								}))}
 								value={field.value}
@@ -226,7 +226,7 @@ function NewListingForm() {
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<RadioGroup
-								label="Ich möchte …"
+								label={LABELS.type}
 								options={[
 									{ value: "swap", label: "tauschen" },
 									{ value: "giveaway", label: "verschenken" },
