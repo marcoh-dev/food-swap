@@ -14,6 +14,7 @@ export class ListingsQueryDto extends OmitType(PaginationQueryDto, ["sort"] as c
 
 	@IsOptional()
 	@IsString()
+	// Same as SEARCH_TERM_MAX_LENGTH in @food-swap/shared (the backend can't import it)
 	@MaxLength(100)
 	term?: string;
 

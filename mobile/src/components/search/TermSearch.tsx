@@ -1,3 +1,4 @@
+import { SEARCH_TERM_MAX_LENGTH } from "@food-swap/shared/schemas/listing";
 import { SymbolView } from "expo-symbols";
 import { useRef } from "react";
 import { Pressable, type TextInputInstance, View } from "react-native";
@@ -26,7 +27,7 @@ export function TermSearch({ value, onChangeText, onSubmit, onClear }: Props) {
 				returnKeyType="search"
 				placeholder="Wonach suchst du?"
 				accessibilityLabel="Suchbegriff"
-				maxLength={100}
+				maxLength={SEARCH_TERM_MAX_LENGTH}
 				autoCorrect={false}
 				className="pr-11 pl-9"
 			/>
