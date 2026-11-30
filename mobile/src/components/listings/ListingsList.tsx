@@ -29,8 +29,8 @@ type Props = {
 	term?: string;
 	/** Above the listings; as a function, it gets the number of listings once they're loaded */
 	header: ReactNode | ((total: number | undefined) => ReactNode);
-	/** The count as a heading next to the sorting menu; off where the header shows it */
-	showCountHeading?: boolean;
+	/** The count next to the sorting menu; off where the header shows it */
+	showCount?: boolean;
 	/** On a stack screen with a native header, instead of a tab with only the status bar above */
 	hasNativeHeader?: boolean;
 	/** Shown when there are no listings */
@@ -46,7 +46,7 @@ const LIST_GAP = 12;
 export function ListingsList({
 	term,
 	header,
-	showCountHeading = true,
+	showCount = true,
 	hasNativeHeader,
 	emptyText,
 }: Props) {
@@ -231,13 +231,13 @@ export function ListingsList({
 						{data && (
 							<View
 								className={cn(
-									"mt-2 flex-row items-end gap-2",
-									// Without the heading, the sorting menu stays on the right
-									showCountHeading ? "justify-between" : "justify-end",
+									"flex-row items-center gap-2",
+									// Without the count, the sorting menu stays on the right
+									showCount ? "justify-between" : "justify-end",
 								)}
 							>
-								{showCountHeading && total !== undefined && (
-									<Text variant="h2" className="flex-1 font-heading text-section">
+								{showCount && total !== undefined && (
+									<Text variant="muted" className="flex-1">
 										{formatListingCount(total)}
 									</Text>
 								)}

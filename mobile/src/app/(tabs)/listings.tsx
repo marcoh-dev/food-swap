@@ -12,6 +12,9 @@ export default function Listings() {
 					<Text variant="h1">Food Swap</Text>
 					<SearchField />
 					<Carousel />
+					<Text variant="h2" className="mt-2 -mb-2 font-heading text-section">
+						Frisch geteilt
+					</Text>
 				</>
 			}
 		/>

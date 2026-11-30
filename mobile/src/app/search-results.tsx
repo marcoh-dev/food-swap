@@ -12,7 +12,7 @@ export default function SearchResults() {
 		<ListingsList
 			term={term}
 			hasNativeHeader
-			showCountHeading={false}
+			showCount={false}
 			emptyText="Keine Angebote gefunden. Versuche, deine Suche anzupassen."
 			header={(total) =>
 				total === undefined ? null : (
