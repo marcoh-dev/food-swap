@@ -6,6 +6,7 @@ import { InstrumentSerif_400Regular } from "@expo-google-fonts/instrument-serif/
 import { PortalHost } from "@rn-primitives/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
+import { NavigationBar } from "expo-navigation-bar";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "react-native";
@@ -87,6 +88,7 @@ export default function RootLayout() {
 						preserveEdgeToEdge
 					>
 						<StatusBar style="auto" />
+						<NavigationBar style="auto" />
 						{envError ? (
 							<EnvError message={envError} />
 						) : (

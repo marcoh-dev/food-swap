@@ -1,6 +1,7 @@
 "use server";
 
 import { getBerlinDay } from "@food-swap/shared/dates";
+import { toNewListing } from "@food-swap/shared/listing-payload";
 import {
 	LOGIN_FAILED_MESSAGE,
 	LOGIN_RATE_LIMITED_MESSAGE,
@@ -16,7 +17,7 @@ import {
 	registrationSchema,
 	type RegistrationValues,
 } from "@food-swap/shared/schemas/user";
-import type { ListingResponse, ListingStatus, NewListing, Place } from "@food-swap/shared/types";
+import type { ListingResponse, ListingStatus, Place } from "@food-swap/shared/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { notFound, redirect, unauthorized } from "next/navigation";
@@ -243,21 +244,6 @@ export async function findNearestPlaceAction(
 	} catch {
 		return { error: "Standort konnte nicht ermittelt werden." };
 	}
-}
-
-// The backend ends the listing at 23:59 Berlin time on that day and uses its
-// default duration when no day is sent.
-function toNewListing(values: ListingFormValues, endDate?: string): NewListing {
-	return {
-		title: values.title,
-		description: values.description,
-		image: values.image,
-		placeId: values.placeId,
-		type: values.type,
-		categoryId: values.categoryId || null,
-		tagIds: values.tagIds,
-		endDate: endDate || undefined,
-	};
 }
 
 export async function createListingAction(values: ListingFormValues): Promise<FormState> {
