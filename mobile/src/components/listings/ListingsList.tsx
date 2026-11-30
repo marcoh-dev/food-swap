@@ -29,6 +29,8 @@ type Props = {
 	term?: string;
 	/** Above the listings: the screen's own content (heading, carousel, search) */
 	header: ReactNode;
+	/** On a stack screen with a native header, instead of a tab with only the status bar above */
+	hasNativeHeader?: boolean;
 	/** Shown when there are no listings */
 	emptyText: string;
 };
@@ -39,7 +41,7 @@ const FOOTER_SHRINK_MS = 300;
 // The gap between the list's rows (gap-3)
 const LIST_GAP = 12;
 
-export function ListingsList({ term, header, emptyText }: Props) {
+export function ListingsList({ term, header, hasNativeHeader, emptyText }: Props) {
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
 		data,
@@ -208,8 +210,11 @@ export function ListingsList({ term, header, emptyText }: Props) {
 					<View
 						className={cn(
 							"gap-4 px-6 pb-1",
-							// iOS adds the status bar inset itself (contentInsetAdjustmentBehavior)
-							Platform.OS === "android" ? "pt-safe-offset-6" : "pt-6",
+							// iOS adds the status bar and header insets itself (contentInsetAdjustmentBehavior);
+							// on Android, a native header already keeps the content below the status bar
+							Platform.OS === "android" && !hasNativeHeader
+								? "pt-safe-offset-6"
+								: "pt-6",
 						)}
 					>
 						{header}
@@ -278,7 +283,10 @@ export function ListingsList({ term, header, emptyText }: Props) {
 					</Link>
 				)}
 			/>
-			<OfflineBanner loadedAt={data && dataUpdatedAt} />
+			<OfflineBanner
+				header={hasNativeHeader ? "native" : undefined}
+				loadedAt={data && dataUpdatedAt}
+			/>
 		</View>
 	);
 }

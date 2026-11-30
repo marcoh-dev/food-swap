@@ -1,11 +1,17 @@
-import { View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 
+import { ListingsList } from "@/components/listings/ListingsList";
 import { Text } from "@/components/ui/text";
 
 export default function SearchResults() {
+	// The search comes in the URL, like on the web (?term=…), so the modal can change it later
+	const { term = "" } = useLocalSearchParams<{ term?: string }>();
 	return (
-		<View className="flex-1 bg-background px-6 pt-6">
-			<Text>Suchergebnisse</Text>
-		</View>
+		<ListingsList
+			term={term}
+			hasNativeHeader
+			emptyText="Keine Angebote gefunden. Versuche, deine Suche anzupassen."
+			header={term ? <Text variant="muted">Suche: {term}</Text> : null}
+		/>
 	);
 }
