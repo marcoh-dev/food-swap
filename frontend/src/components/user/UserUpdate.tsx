@@ -12,6 +12,7 @@ import { Controller, useForm } from "react-hook-form";
 
 import { updateUserAction } from "@/app/actions";
 import PlaceCombobox from "@/components/places/PlaceCombobox";
+import { showToast } from "@/components/shared/Toast";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -51,6 +52,7 @@ export function UserUpdate({
 			return;
 		}
 		closeProfileEdit();
+		showToast("profile-saved");
 	}
 
 	return (

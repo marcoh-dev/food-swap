@@ -94,7 +94,7 @@ export default function ListingCard({
 								isDetail ? "p-4" : "p-2 text-xs sm:text-sm",
 							)}
 						>
-							Diese Anzeige ist nicht mehr verfügbar.
+							Dieses Angebot ist nicht mehr verfügbar.
 						</span>
 					</div>
 				)}

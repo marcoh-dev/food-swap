@@ -19,7 +19,8 @@ export function UserDelete() {
 					<Button variant="destructive">Konto löschen</Button>
 				</AlertDialogTrigger>
 				<AlertDialogContent>
-					<form action={deleteUserAction}>
+					{/* The form is the dialog's only child, so it needs the dialog's gap itself */}
+					<form action={deleteUserAction} className="grid gap-4">
 						<AlertDialogHeader>
 							<AlertDialogTitle>Konto wirklich löschen?</AlertDialogTitle>
 							<AlertDialogDescription>
