@@ -8,6 +8,9 @@ const config: ExpoConfig = {
 	slug: "food-swap",
 	owner: "food-swap",
 	version: "1.0.0",
+	// EAS Update: an update only reaches builds with the same native part (fingerprint)
+	runtimeVersion: { policy: "fingerprint" },
+	updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
 	orientation: "portrait",
 	icon: "./assets/images/icon.png",
 	scheme: "foodswap",
