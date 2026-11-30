@@ -70,5 +70,10 @@ export function useFirstErrorFocus<T extends string>(labels: Record<T, string>, 
 		AccessibilityInfo.announceForAccessibility(`${first.label}: ${first.error}`);
 	}
 
-	return { scrollProps, fieldProps, inputRef, focusFirstError };
+	/** Shows an error at the top of the form, e.g. when the server rejected the submit. */
+	function scrollToTop() {
+		scrollRef.current?.scrollTo({ y: 0, animated: true });
+	}
+
+	return { scrollProps, fieldProps, inputRef, focusFirstError, scrollToTop };
 }

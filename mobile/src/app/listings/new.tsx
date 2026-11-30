@@ -1,6 +1,6 @@
 import { formatPlace } from "@food-swap/shared/places";
 import { createListingSchema, type ListingFormValues } from "@food-swap/shared/schemas/listing";
-import type { CurrentUser, Place } from "@food-swap/shared/types";
+import type { Place } from "@food-swap/shared/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Stack, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
@@ -19,6 +19,8 @@ import { Select } from "@/components/Select";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { TagSelect } from "@/components/TagSelect";
 import { TextField } from "@/components/TextField";
+import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
 import { useCategories } from "@/hooks/useCategories";
 import { useCreateListing } from "@/hooks/useCreateListing";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -56,10 +58,12 @@ export default function NewListing() {
 }
 
 function NewListingContent() {
-	const { data: user } = useCurrentUser();
+	const { data: user, isLoading, failureCount } = useCurrentUser();
 	const mutedForeground = useThemeColor("--muted-foreground");
 
-	if (!user) {
+	// Only during the first try: when it fails or the app is offline, the form opens right away,
+	// without the place, instead of waiting for the retries
+	if (isLoading && failureCount === 0) {
 		return (
 			<View className="flex-1 items-center justify-center bg-background">
 				<ActivityIndicator size="large" color={mutedForeground} />
@@ -67,23 +71,26 @@ function NewListingContent() {
 		);
 	}
 
-	// Mounted only with loaded data, so the form starts with the profile's place, like on the web
-	return <NewListingForm user={user} />;
+	// Mounted after loading, so the form starts with the profile's place, like on the web
+	return <NewListingForm initialPlace={user?.place ?? null} />;
 }
 
-function NewListingForm({ user }: { user: CurrentUser }) {
-	const initialPlaceQuery = user.place ? formatPlace(user.place) : "";
-	const [place, setPlace] = useState<Place | null>(user.place ?? null);
+function NewListingForm({ initialPlace }: { initialPlace: Place | null }) {
+	const initialPlaceQuery = initialPlace ? formatPlace(initialPlace) : "";
+	const [place, setPlace] = useState(initialPlace);
 	const [placeQuery, setPlaceQuery] = useState(initialPlaceQuery);
 	const router = useRouter();
 	const isOnline = useIsOnline();
 	const createListing = useCreateListing();
-	const { data: categories = [], isError: categoriesFailed } = useCategories();
-	const { data: tags = [], isError: tagsFailed } = useTags();
-	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus(LABELS);
+	const categoriesQuery = useCategories();
+	const tagsQuery = useTags();
+	const categories = categoriesQuery.data ?? [];
+	const tags = tagsQuery.data ?? [];
+	const { scrollProps, fieldProps, inputRef, focusFirstError, scrollToTop } =
+		useFirstErrorFocus(LABELS);
 	const form = useForm<ListingFormValues>({
 		resolver: zodResolver(createListingSchema()),
-		defaultValues: { ...EMPTY_VALUES, placeId: user.place?.id ?? "" },
+		defaultValues: { ...EMPTY_VALUES, placeId: initialPlace?.id ?? "" },
 		mode: "onSubmit",
 		reValidateMode: "onChange",
 		// focusFirstError also scrolls to fields that aren't text inputs
@@ -119,6 +126,11 @@ function NewListingForm({ user }: { user: CurrentUser }) {
 		)();
 	}
 
+	function retryLoading() {
+		if (categoriesQuery.isError) void categoriesQuery.refetch();
+		if (tagsQuery.isError) void tagsQuery.refetch();
+	}
+
 	function onValid(values: ListingFormValues) {
 		createListing.mutate(values, {
 			onSuccess: (listing) => {
@@ -128,6 +140,8 @@ function NewListingForm({ user }: { user: CurrentUser }) {
 				router.back();
 				router.push(`/listings/${listing.id}`);
 			},
+			// The error shows at the top, which may be scrolled out of view
+			onError: scrollToTop,
 		});
 	}
 
@@ -140,7 +154,8 @@ function NewListingForm({ user }: { user: CurrentUser }) {
 						<HeaderSaveButton
 							label="Erstellen"
 							onPress={handleSubmit}
-							disabled={!isOnline}
+							// Kategorie is required, so the form can't be valid without categories
+							disabled={!isOnline || categories.length === 0}
 							busy={createListing.isPending}
 						/>
 					),
@@ -154,8 +169,20 @@ function NewListingForm({ user }: { user: CurrentUser }) {
 				keyboardShouldPersistTaps="handled"
 				bottomOffset={160}
 			>
-				{(categoriesFailed || tagsFailed) && (
-					<ServerErrorNotice message="Die Daten konnten nicht geladen werden." />
+				{isOnline && createListing.isError && (
+					<ServerErrorNotice message="Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal." />
+				)}
+				{(categoriesQuery.isError || tagsQuery.isError) && (
+					<ServerErrorNotice message="Teile des Formulars konnten nicht geladen werden.">
+						<Button
+							variant="outline"
+							className="self-start"
+							disabled={categoriesQuery.isFetching || tagsQuery.isFetching}
+							onPress={retryLoading}
+						>
+							<Text>Erneut versuchen</Text>
+						</Button>
+					</ServerErrorNotice>
 				)}
 				<View {...fieldProps("title")}>
 					<Controller
@@ -241,19 +268,30 @@ function NewListingForm({ user }: { user: CurrentUser }) {
 					<Controller
 						name="categoryId"
 						control={form.control}
-						render={({ field, fieldState }) => (
-							<Select
-								label={LABELS.categoryId}
-								placeholder="Kategorie wählen"
-								options={categories.map((item) => ({
-									value: item.id,
-									label: item.name,
-								}))}
-								value={field.value}
-								onValueChange={field.onChange}
-								error={fieldState.error?.message}
-							/>
-						)}
+						render={({ field, fieldState }) =>
+							// Like the tags: a short text instead of an empty select
+							categories.length === 0 ? (
+								<FormField label={LABELS.categoryId}>
+									<Text variant="muted">
+										{categoriesQuery.isError
+											? "Kategorien konnten nicht geladen werden."
+											: "Kategorien werden geladen …"}
+									</Text>
+								</FormField>
+							) : (
+								<Select
+									label={LABELS.categoryId}
+									placeholder="Kategorie wählen"
+									options={categories.map((item) => ({
+										value: item.id,
+										label: item.name,
+									}))}
+									value={field.value}
+									onValueChange={field.onChange}
+									error={fieldState.error?.message}
+								/>
+							)
+						}
 					/>
 				</View>
 				<Controller
@@ -261,7 +299,17 @@ function NewListingForm({ user }: { user: CurrentUser }) {
 					control={form.control}
 					render={({ field }) => (
 						<FormField label="Tags">
-							<TagSelect tags={tags} value={field.value} onChange={field.onChange} />
+							{tagsQuery.isPending ? (
+								<Text variant="muted">Tags werden geladen …</Text>
+							) : tags.length === 0 && tagsQuery.isError ? (
+								<Text variant="muted">Tags konnten nicht geladen werden.</Text>
+							) : (
+								<TagSelect
+									tags={tags}
+									value={field.value}
+									onChange={field.onChange}
+								/>
+							)}
 						</FormField>
 					)}
 				/>
@@ -297,9 +345,6 @@ function NewListingForm({ user }: { user: CurrentUser }) {
 						)}
 					/>
 				</View>
-				{isOnline && createListing.isError && (
-					<ServerErrorNotice message="Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal." />
-				)}
 			</KeyboardAwareScrollView>
 			<OfflineBanner header="opaque" />
 		</View>
