@@ -77,7 +77,7 @@
 		"android": "expo start --android",
 		"ios": "expo start --ios",
 		"web": "expo start --web",
-		"update:preview": "eas update --channel preview --environment preview --platform android",
+		"update:preview": "node scripts/update-preview.mjs",
 		"lint": "expo lint",
 		"lint:fix": "expo lint --fix",
 		"format": "prettier --write .",
