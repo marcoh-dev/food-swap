@@ -20,3 +20,8 @@ export const LISTING_STATUS_LABELS: Partial<Record<ListingStatus, string>> = {
 	reserved: "Reserviert",
 	deactivated: "Deaktiviert",
 };
+
+/** "1 Angebot", "16 Angebote" */
+export function formatListingCount(count: number) {
+	return `${count} ${count === 1 ? "Angebot" : "Angebote"}`;
+}

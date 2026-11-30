@@ -21,14 +21,16 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
-import { LISTING_STATUS_LABELS } from "@/lib/listing";
+import { formatListingCount, LISTING_STATUS_LABELS } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 type Props = {
 	/** Filters the listings; the sort is chosen in the list itself */
 	term?: string;
-	/** Above the listings: the screen's own content (heading, carousel, search) */
-	header: ReactNode;
+	/** Above the listings; as a function, it gets the number of listings once they're loaded */
+	header: ReactNode | ((total: number | undefined) => ReactNode);
+	/** The count as a heading next to the sorting menu; off where the header shows it */
+	showCountHeading?: boolean;
 	/** On a stack screen with a native header, instead of a tab with only the status bar above */
 	hasNativeHeader?: boolean;
 	/** Shown when there are no listings */
@@ -41,7 +43,13 @@ const FOOTER_SHRINK_MS = 300;
 // The gap between the list's rows (gap-3)
 const LIST_GAP = 12;
 
-export function ListingsList({ term, header, hasNativeHeader, emptyText }: Props) {
+export function ListingsList({
+	term,
+	header,
+	showCountHeading = true,
+	hasNativeHeader,
+	emptyText,
+}: Props) {
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
 		data,
@@ -57,6 +65,7 @@ export function ListingsList({ term, header, hasNativeHeader, emptyText }: Props
 		isFetchingNextPage,
 		isFetchNextPageError,
 	} = useListings({ sort, term });
+	const total = data?.pages[0]?.meta.total;
 
 	// A new sort or search brings the listings in a different order; keeping the first visible
 	// listing in place would jump to where it is now, so that's paused until they're shown
@@ -217,14 +226,21 @@ export function ListingsList({ term, header, hasNativeHeader, emptyText }: Props
 								: "pt-6",
 						)}
 					>
-						{header}
+						{typeof header === "function" ? header(total) : header}
 						{errorNotice}
 						{data && (
-							<View className="mt-2 flex-row items-end justify-between gap-2">
-								<Text variant="h2" className="font-heading text-section">
-									{data.pages[0]?.meta.total}{" "}
-									{data.pages[0]?.meta.total === 1 ? "Angebot" : "Angebote"}
-								</Text>
+							<View
+								className={cn(
+									"mt-2 flex-row items-end gap-2",
+									// Without the heading, the sorting menu stays on the right
+									showCountHeading ? "justify-between" : "justify-end",
+								)}
+							>
+								{showCountHeading && total !== undefined && (
+									<Text variant="h2" className="flex-1 font-heading text-section">
+										{formatListingCount(total)}
+									</Text>
+								)}
 								<View className="flex-row items-center gap-2">
 									<SortingMenu sort={sort} onSortChange={changeSort} />
 								</View>
