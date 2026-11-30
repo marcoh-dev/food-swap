@@ -1,10 +1,12 @@
+import { toNewListing } from "@food-swap/shared/listing-payload";
+import type { ListingFormValues } from "@food-swap/shared/schemas/listing";
 import type {
 	ListingResponse,
 	PaginatedListingsResponse,
 	SortOption,
 } from "@food-swap/shared/types";
 
-import { get } from "@/api/request";
+import { get, post } from "@/api/request";
 
 export const LISTINGS_QUERY_KEY = ["listings"];
 export const LISTINGS_LIST_QUERY_KEY = [...LISTINGS_QUERY_KEY, "list"];
@@ -20,4 +22,8 @@ export function fetchListings(page: number, { sort, term }: ListingsQuery, signa
 
 export function fetchListing(id: string, signal: AbortSignal) {
 	return get<ListingResponse>(`/listings/${id}`, signal);
+}
+
+export function createListing(values: ListingFormValues) {
+	return post<ListingResponse>("/listings", toNewListing(values, values.endDate));
 }
