@@ -11,12 +11,18 @@ import { get, post } from "@/api/request";
 export const LISTINGS_QUERY_KEY = ["listings"];
 export const LISTINGS_LIST_QUERY_KEY = [...LISTINGS_QUERY_KEY, "list"];
 
-/** Everything the offers list is loaded by: its order and, optionally, a search term. */
-export type ListingsQuery = { sort: SortOption; term?: string };
+/** Everything the offers list is loaded by: its order and, optionally, a search term and place. */
+export type ListingsQuery = { sort: SortOption; term?: string; place?: string };
 
-export function fetchListings(page: number, { sort, term }: ListingsQuery, signal: AbortSignal) {
+export function fetchListings(
+	page: number,
+	{ sort, term, place }: ListingsQuery,
+	signal: AbortSignal,
+) {
 	const params = new URLSearchParams({ sort, page: String(page) });
 	if (term) params.set("term", term);
+	// The place's slug (e.g. "20095-hamburg"); the backend filters by it
+	if (place) params.set("place", place);
 	return get<PaginatedListingsResponse>(`/listings?${params.toString()}`, signal);
 }
 
