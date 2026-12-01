@@ -1,3 +1,4 @@
+import { SEARCH_TERM_MAX_LENGTH } from "@food-swap/shared/schemas/listing";
 import { SymbolView } from "expo-symbols";
 import { useRef } from "react";
 import { Pressable, type TextInputInstance } from "react-native";
@@ -28,7 +29,7 @@ export function TermSearch({ value, onChangeText, onSubmit, onClear, autoFocus }
 			onChangeText={onChangeText}
 			onSubmitEditing={onSubmit}
 			returnKeyType="search"
-			maxLength={100}
+			maxLength={SEARCH_TERM_MAX_LENGTH}
 			autoCorrect={false}
 			icon={
 				<SymbolView

@@ -3,8 +3,17 @@ import type { ExpoConfig } from "expo/config";
 // The EAS project under the Expo organization "food-swap" (created with `eas init`)
 const EAS_PROJECT_ID = "84d9576c-2448-4203-b493-eb74284527e9";
 
+// The development build is a separate app ("FoodSwap Dev", plum icon), so it can sit next to the
+// preview build on one phone. eas.json sets APP_VARIANT for the development profile
+const IS_DEV_VARIANT = process.env.APP_VARIANT === "development";
+const APP_ID = IS_DEV_VARIANT ? "dev.marcoh.foodswap.dev" : "dev.marcoh.foodswap";
+const ICON = IS_DEV_VARIANT ? "./assets/images/icon-dev.png" : "./assets/images/icon.png";
+const ICON_FOREGROUND = IS_DEV_VARIANT
+	? "./assets/images/android-icon-foreground-dev.png"
+	: "./assets/images/android-icon-foreground.png";
+
 const config: ExpoConfig = {
-	name: "FoodSwap",
+	name: IS_DEV_VARIANT ? "FoodSwap Dev" : "FoodSwap",
 	slug: "food-swap",
 	owner: "food-swap",
 	version: "1.0.0",
@@ -12,23 +21,23 @@ const config: ExpoConfig = {
 	runtimeVersion: { policy: "fingerprint" },
 	updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
 	orientation: "portrait",
-	icon: "./assets/images/icon.png",
+	icon: ICON,
 	scheme: "foodswap",
 	userInterfaceStyle: "automatic",
 	ios: {
 		icon: "./assets/expo.icon",
-		bundleIdentifier: "dev.marcoh.foodswap",
+		bundleIdentifier: APP_ID,
 	},
 	android: {
 		adaptiveIcon: {
 			// The light theme's background (shared/theme.css), like the web icons
 			backgroundColor: "#f7f3eb",
-			foregroundImage: "./assets/images/android-icon-foreground.png",
+			foregroundImage: ICON_FOREGROUND,
 			backgroundImage: "./assets/images/android-icon-background.png",
 			monochromeImage: "./assets/images/android-icon-monochrome.png",
 		},
 		predictiveBackGestureEnabled: false,
-		package: "dev.marcoh.foodswap",
+		package: APP_ID,
 		// Links the app to the Firebase project for push (FCM). Not in the repo (it's public): EAS
 		// builds get it from the file variable GOOGLE_SERVICES_JSON, local builds read the
 		// git-ignored copy next to this file
@@ -43,12 +52,12 @@ const config: ExpoConfig = {
 			"expo-splash-screen",
 			{
 				backgroundColor: "#f7f3eb",
-				image: "./assets/images/android-icon-foreground.png",
+				image: ICON_FOREGROUND,
 				imageWidth: 300,
 				// The dark theme's background (shared/theme.css)
 				dark: {
 					backgroundColor: "#1a282e",
-					image: "./assets/images/android-icon-foreground.png",
+					image: ICON_FOREGROUND,
 				},
 			},
 		],

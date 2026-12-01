@@ -2,14 +2,23 @@ import { DatePicker, Host } from "@expo/ui/swift-ui";
 import { accessibilityLabel, datePickerStyle } from "@expo/ui/swift-ui/modifiers";
 import { formatIsoDate } from "@food-swap/shared/endDate";
 
-import { EndDateField, type EndDatePickerProps, useEndDateRange } from "@/components/EndDateField";
+import { FormField } from "@/components/FormField";
+import { getEndDateRange } from "@/lib/endDateRange";
+
+type Props = {
+	label: string;
+	/** "YYYY-MM-DD", or "" while no day was picked (the default day is shown, but not stored). */
+	value: string;
+	onChange: (value: string) => void;
+	error?: string;
+};
 
 /** iOS: the native date picker; it opens its calendar when tapped. */
-export function EndDatePicker({ label, value, onChange, error }: EndDatePickerProps) {
-	const { shownDate, minimumDate, maximumDate } = useEndDateRange(value);
+export function EndDatePicker({ label, value, onChange, error }: Props) {
+	const { shownDate, minimumDate, maximumDate } = getEndDateRange(value);
 
 	return (
-		<EndDateField label={label} error={error}>
+		<FormField label={label} error={error}>
 			<Host matchContents>
 				<DatePicker
 					selection={shownDate}
@@ -19,6 +28,6 @@ export function EndDatePicker({ label, value, onChange, error }: EndDatePickerPr
 					modifiers={[datePickerStyle("compact"), accessibilityLabel(label)]}
 				/>
 			</Host>
-		</EndDateField>
+		</FormField>
 	);
 }

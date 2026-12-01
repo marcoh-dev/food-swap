@@ -1,9 +1,10 @@
 export const HOME_ROUTE = "/listings";
 
-export const ACCOUNT_TABS = ["/favorites", "/new", "/chats", "/me"] as const;
+/** Where the login and registration lead after success: the tabs and screens that need an account. */
+export const LOGIN_REDIRECTS = ["/favorites", "/listings/new", "/chats", "/me"] as const;
 
-export type AccountTab = (typeof ACCOUNT_TABS)[number];
+export type LoginRedirect = (typeof LOGIN_REDIRECTS)[number];
 
-export function isAccountTab(value: unknown): value is AccountTab {
-	return ACCOUNT_TABS.some((tab) => tab === value);
+export function isLoginRedirect(value: unknown): value is LoginRedirect {
+	return LOGIN_REDIRECTS.some((route) => route === value);
 }

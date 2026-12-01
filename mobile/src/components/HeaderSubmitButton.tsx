@@ -10,13 +10,20 @@ type Props = {
 	disabled?: boolean;
 	/** Shows a spinner instead, e.g. while saving; also disables the button. */
 	busy?: boolean;
+	/** The text on Android and for screen readers, e.g. "Erstellen". */
+	label?: string;
 };
 
 /**
- * The save button on the right of a form modal's header, as each platform's own apps do it: a ✓ on
- * iOS (the same size as `CloseButton` on the left), "Speichern" as text on Android.
+ * The submit button on the right of a form modal's header, as each platform's own apps do it: a ✓ on
+ * iOS (the same size as `CloseButton` on the left), the label as text on Android.
  */
-export function HeaderSaveButton({ onPress, disabled = false, busy = false }: Props) {
+export function HeaderSubmitButton({
+	onPress,
+	disabled = false,
+	busy = false,
+	label = "Speichern",
+}: Props) {
 	const foreground = useThemeColor("--foreground");
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const isDisabled = disabled || busy;
@@ -35,7 +42,7 @@ export function HeaderSaveButton({ onPress, disabled = false, busy = false }: Pr
 	} else {
 		content = (
 			<Text className={cn("font-semibold", isDisabled && "text-muted-foreground")}>
-				Speichern
+				{label}
 			</Text>
 		);
 	}
@@ -45,7 +52,7 @@ export function HeaderSaveButton({ onPress, disabled = false, busy = false }: Pr
 			onPress={onPress}
 			disabled={isDisabled}
 			accessibilityRole="button"
-			accessibilityLabel="Speichern"
+			accessibilityLabel={label}
 			accessibilityState={{ disabled: isDisabled, busy }}
 			hitSlop={8}
 		>

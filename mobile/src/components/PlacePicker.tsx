@@ -17,6 +17,8 @@ type Props = {
 	error?: string;
 	onQueryChange: (query: string) => void;
 	onSelect: (place: Place) => void;
+	/** The search input, e.g. to focus it when the place has an error. */
+	ref?: (input: TextInputInstance | null) => void;
 };
 
 function placeRegion(place: Place) {
@@ -30,9 +32,10 @@ export function PlacePicker({
 	error,
 	onQueryChange,
 	onSelect,
+	ref,
 }: Props) {
 	const mutedForeground = useThemeColor("--muted-foreground");
-	const inputRef = useRef<TextInputInstance>(null);
+	const inputRef = useRef<TextInputInstance | null>(null);
 	const { search, isOutdated, dimResults } = usePlaceSearch(query, { enabled: !selectedPlace });
 	const canSearch = !selectedPlace && query.trim().length >= MIN_PLACE_QUERY_LENGTH;
 	const places = search.data ?? [];
@@ -82,7 +85,10 @@ export function PlacePicker({
 			label="Ort"
 			description={canSearch ? undefined : description}
 			placeholder="PLZ oder Ort"
-			ref={inputRef}
+			ref={(input) => {
+				inputRef.current = input;
+				ref?.(input);
+			}}
 			value={query}
 			onChangeText={onQueryChange}
 			error={error}

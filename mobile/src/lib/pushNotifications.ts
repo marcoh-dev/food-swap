@@ -105,11 +105,21 @@ export async function unregisterFromPush() {
 	}
 }
 
-function confirmAsking() {
+// Pushes are only sent for chat messages, so both texts are about messages
+const EXPLANATIONS = {
+	message:
+		"Erfahre sofort, wenn dir jemand schreibt. Du kannst das jederzeit in deinem Profil ändern.",
+	listing:
+		"Erfahre sofort, wenn dir jemand zu deinem Angebot schreibt. Du kannst das jederzeit in deinem Profil ändern.",
+};
+
+type AskReason = keyof typeof EXPLANATIONS;
+
+function confirmAsking(reason: AskReason) {
 	return new Promise<boolean>((resolve) => {
 		Alert.alert(
 			"Benachrichtigungen aktivieren?",
-			"Erfahre sofort, wenn dir jemand schreibt. Du kannst das jederzeit in deinem Profil ändern.",
+			EXPLANATIONS[reason],
 			[
 				{ text: "Später", style: "cancel", onPress: () => resolve(false) },
 				{ text: "Aktivieren", onPress: () => resolve(true) },
@@ -121,11 +131,11 @@ function confirmAsking() {
 }
 
 /**
- * Asks once for the notification permission, after the user sent a message: first with a short
- * explanation, then with the system dialog. Not again after "Später" or a denial; it can be turned
- * on from the profile.
+ * Asks once in total for the notification permission, after the user sent a message or created a
+ * listing: first with a short explanation, then with the system dialog. Not again after "Später"
+ * or a denial; it can be turned on from the profile.
  */
-export async function askForPushPermission() {
+export async function askForPushPermission(reason: AskReason) {
 	if (!PUSH_SUPPORTED) return;
 
 	try {
@@ -134,7 +144,7 @@ export async function askForPushPermission() {
 		if (await AsyncStorage.getItem(ASKED_KEY)) return;
 
 		await AsyncStorage.setItem(ASKED_KEY, "true");
-		if (!(await confirmAsking())) return;
+		if (!(await confirmAsking(reason))) return;
 
 		const { granted } = await requestPermissionsAsync();
 		if (granted) await syncPushToken();

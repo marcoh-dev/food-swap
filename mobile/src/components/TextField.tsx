@@ -1,8 +1,8 @@
 import type { ReactNode, Ref } from "react";
 import { type TextInputInstance, type TextInputProps, View } from "react-native";
 
+import { FormField } from "@/components/FormField";
 import { Input } from "@/components/ui/input";
-import { Text } from "@/components/ui/text";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ type Props = TextInputProps & {
 	ref?: Ref<TextInputInstance>;
 };
 
-/** A text input with a label above it, and an optional description and error text below it. */
+/** A text input in a `FormField`, with an optional accessory inside and content below it. */
 export function TextField({
 	label,
 	description,
@@ -34,11 +34,11 @@ export function TextField({
 	const Field = multiline ? Textarea : Input;
 
 	return (
-		<View className="gap-2">
-			<Text variant="small">{label}</Text>
+		<FormField label={label} description={description} error={error}>
 			<View className="justify-center">
 				<Field
 					accessibilityLabel={label}
+					// The screen reader reads the description with the field
 					accessibilityHint={description}
 					invalid={Boolean(error)}
 					className={cn(icon && "pl-9", accessory && "pr-11")}
@@ -53,9 +53,6 @@ export function TextField({
 				{accessory ? <View className="absolute right-0">{accessory}</View> : null}
 			</View>
 			{children}
-			{/* Below the field like on the web; the screen reader reads it with the field (hint) */}
-			{description ? <Text variant="muted">{description}</Text> : null}
-			{error ? <Text className="text-body-small text-destructive">{error}</Text> : null}
-		</View>
+		</FormField>
 	);
 }
