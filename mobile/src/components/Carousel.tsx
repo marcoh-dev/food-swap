@@ -66,9 +66,9 @@ export default function Carousel() {
 						key={slide.id}
 						className={cn(
 							"h-1.5 w-1.5 rounded-full",
-							i === index
-								? "bg-input dark:bg-foreground"
-								: "bg-border dark:bg-muted-foreground",
+							// Calm, in the page's colors, so they don't compete with the slides: the current
+							// one like muted text, the others like the borders
+							i === index ? "bg-muted-foreground" : "bg-border",
 						)}
 					/>
 				))}
