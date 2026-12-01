@@ -33,6 +33,8 @@ export function useNewListingTab(isLoggedIn: boolean) {
 	useEffect(() => {
 		if (isTabRoute(pathname)) {
 			previousTab.current = pathname;
+			// Also when the form led straight to a tab, so the next tap on Neu opens it again
+			formOpened.current = false;
 			scheduleTabSnapshot();
 			return;
 		}
