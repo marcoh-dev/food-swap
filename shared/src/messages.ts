@@ -1,5 +1,9 @@
 export const MISSING_PLACE_MESSAGE = "Bitte wähle einen Ort aus der Liste aus.";
 
+/** Shown when "Aktuellen Standort verwenden" can't find a place. */
+export const LOCATION_FAILED_MESSAGE =
+	"Standort konnte nicht ermittelt werden. Bitte gib einen Ort ein.";
+
 export const LOGIN_FAILED_MESSAGE =
 	"Anmeldung fehlgeschlagen. Benutzername oder Passwort ist falsch.";
 
