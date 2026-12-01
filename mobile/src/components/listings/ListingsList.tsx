@@ -35,6 +35,10 @@ type Props = {
 	hasNativeHeader?: boolean;
 	/** Shown when there are no listings */
 	emptyText: string;
+	/** The count's text next to the sorting menu; "132 Angebote" by default */
+	formatCount?: (total: number) => string;
+	/** The count on its own line above the sorting menu, for a long text (e.g. the search) */
+	countAboveSort?: boolean;
 };
 
 // Room for the spinner, the offline text or the error text with its button
@@ -43,7 +47,15 @@ const FOOTER_SHRINK_MS = 300;
 // The gap between the list's rows (gap-3)
 const LIST_GAP = 12;
 
-export function ListingsList({ term, place, header, hasNativeHeader, emptyText }: Props) {
+export function ListingsList({
+	term,
+	place,
+	header,
+	hasNativeHeader,
+	emptyText,
+	formatCount = formatListingCount,
+	countAboveSort,
+}: Props) {
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
 		data,
@@ -223,13 +235,27 @@ export function ListingsList({ term, place, header, hasNativeHeader, emptyText }
 						{header}
 						{errorNotice}
 						{data && (
-							<View className="flex-row items-center justify-between gap-2">
+							<View
+								className={cn(
+									"gap-2",
+									!countAboveSort && "flex-row items-center justify-between",
+								)}
+							>
 								{total !== undefined && (
-									<Text variant="muted" className="flex-1">
-										{formatListingCount(total)}
+									<Text
+										variant="muted"
+										className={cn(!countAboveSort && "flex-1")}
+									>
+										{formatCount(total)}
 									</Text>
 								)}
-								<View className="flex-row items-center gap-2">
+								<View
+									className={cn(
+										"flex-row items-center gap-2",
+										// Below the count, the menu stays on the right like next to it
+										countAboveSort && "self-end",
+									)}
+								>
 									<SortingMenu sort={sort} onSortChange={changeSort} />
 								</View>
 							</View>

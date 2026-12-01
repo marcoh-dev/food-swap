@@ -25,3 +25,11 @@ export const LISTING_STATUS_LABELS: Partial<Record<ListingStatus, string>> = {
 export function formatListingCount(count: number) {
 	return `${count} ${count === 1 ? "Angebot" : "Angebote"}`;
 }
+
+/** "10 Ergebnisse für „Tomate“ in „22301 Hamburg“"; the term and place only when searched for */
+export function formatResultCount(count: number, term?: string, place?: string) {
+	let text = `${count} ${count === 1 ? "Ergebnis" : "Ergebnisse"}`;
+	if (term) text += ` für „${term}“`;
+	if (place) text += ` in „${place}“`;
+	return text;
+}
