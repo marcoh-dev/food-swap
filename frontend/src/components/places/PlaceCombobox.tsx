@@ -1,7 +1,7 @@
 "use client";
 
-import { MISSING_PLACE_MESSAGE } from "@food-swap/shared/messages";
-import { formatPlace } from "@food-swap/shared/places";
+import { LOCATION_FAILED_MESSAGE, MISSING_PLACE_MESSAGE } from "@food-swap/shared/messages";
+import { formatPlace, roundCoordinate } from "@food-swap/shared/places";
 import type { Place } from "@food-swap/shared/types";
 import { cn } from "cn";
 import { LocateFixedIcon, MapPinIcon, XIcon } from "lucide-react";
@@ -16,14 +16,7 @@ const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 150;
 // Shorter waits would only make the list flicker while typing
 const DIM_AFTER_MS = 300;
-const COORDINATE_DECIMALS = 3;
 const LOCATION_TIMEOUT_MS = 15000;
-const LOCATION_ERROR = "Standort konnte nicht ermittelt werden. Bitte gib einen Ort ein.";
-
-function roundCoordinate(value: number) {
-	const factor = 10 ** COORDINATE_DECIMALS;
-	return Math.round(value * factor) / factor;
-}
 
 type Props = {
 	id?: string;
@@ -199,13 +192,13 @@ export default function PlaceCombobox({
 
 	function failLocating() {
 		cancelLocating();
-		setLocationError(LOCATION_ERROR);
+		setLocationError(LOCATION_FAILED_MESSAGE);
 	}
 
 	function locateUser() {
 		if (isLocating) return;
 		if (!navigator.geolocation) {
-			setLocationError(LOCATION_ERROR);
+			setLocationError(LOCATION_FAILED_MESSAGE);
 			return;
 		}
 
@@ -225,7 +218,7 @@ export default function PlaceCombobox({
 				if (locationAttemptRef.current !== attempt) return;
 				setIsLocating(false);
 				if (response.data) selectPlace(response.data);
-				else setLocationError(LOCATION_ERROR);
+				else setLocationError(LOCATION_FAILED_MESSAGE);
 			},
 			() => {
 				if (locationAttemptRef.current === attempt) failLocating();
