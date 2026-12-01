@@ -70,11 +70,29 @@ export function setTabSnapshotsEnabled(value: boolean) {
 	}
 }
 
+// A screenshot while the list moves makes it stutter, so one is only taken once it stopped
+let scrolling = false;
+
+function startScrolling() {
+	scrolling = true;
+	cancelTabSnapshot();
+}
+
+function stopScrolling() {
+	scrolling = false;
+	scheduleTabSnapshot();
+}
+
 /** Props for a tab's list: a new screenshot after scrolling and after the content changed. */
 export const tabSnapshotScrollProps = {
-	onScrollEndDrag: scheduleTabSnapshot,
-	onMomentumScrollEnd: scheduleTabSnapshot,
-	onContentSizeChange: scheduleTabSnapshot,
+	onScrollBeginDrag: startScrolling,
+	// Lifting the finger ends the drag; when the list keeps sliding, this cancels it again
+	onScrollEndDrag: stopScrolling,
+	onMomentumScrollBegin: startScrolling,
+	onMomentumScrollEnd: stopScrolling,
+	onContentSizeChange: () => {
+		if (!scrolling) scheduleTabSnapshot();
+	},
 };
 
 function subscribe(listener: () => void) {
