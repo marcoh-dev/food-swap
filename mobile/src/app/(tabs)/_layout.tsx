@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 
 import { useAuth } from "@/components/AuthProvider";
 import { useIsKeyboardVisible } from "@/hooks/useIsKeyboardVisible";
+import { useNewListingTab } from "@/hooks/useNewListingTab";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useUnreadChatsCount } from "@/hooks/useUnreadChatsCount";
 import type { LoginRedirect } from "@/lib/routes";
@@ -19,6 +20,7 @@ export default function TabLayout() {
 	const { data: unreadChats = 0 } = useUnreadChatsCount({ enabled: isLoggedIn });
 	const showBadge = isLoggedIn && unreadChats > 0;
 	const isKeyboardVisible = useIsKeyboardVisible();
+	useNewListingTab(isLoggedIn);
 
 	function requireLogin(target: LoginRedirect) {
 		return {
@@ -60,11 +62,14 @@ export default function TabLayout() {
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger
 				name="new"
-				// Never switches to the tab: it opens the listing form as a modal, like the other forms
-				disabled
+				// iOS selects the tab (see useNewListingTab). Android has no tab bar animation to avoid, so
+				// the tab is never selected there and opens the form directly
+				disabled={Platform.OS === "android" || !isLoggedIn}
 				listeners={{
-					tabPress: () =>
-						router.push(isLoggedIn ? "/listings/new" : "/login?redirect=/listings/new"),
+					tabPress: () => {
+						if (!isLoggedIn) router.push("/login?redirect=/listings/new");
+						else if (Platform.OS === "android") router.push("/listings/new");
+					},
 				}}
 			>
 				<NativeTabs.Trigger.Icon sf="plus" md="add_2" />

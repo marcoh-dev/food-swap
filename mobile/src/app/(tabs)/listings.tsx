@@ -24,6 +24,7 @@ import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
 import { LISTING_STATUS_LABELS } from "@/lib/listing";
+import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
 import { cn } from "@/lib/utils";
 
 // Room for the spinner, the offline text or the error text with its button
@@ -178,6 +179,7 @@ export default function Listings() {
 	return (
 		<View className="flex-1 bg-background">
 			<FlatList
+				{...tabSnapshotScrollProps}
 				className="bg-background"
 				contentContainerClassName="gap-3 pb-6"
 				contentInsetAdjustmentBehavior="automatic"
