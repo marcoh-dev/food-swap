@@ -11,7 +11,7 @@ import { findNearestPlace } from "@/api/places";
 import { findCurrentPlace } from "@/lib/currentPlace";
 
 jest.mock("expo-location", () => ({
-	Accuracy: { Balanced: 3 },
+	Accuracy: { High: 4 },
 	getCurrentPositionAsync: jest.fn(),
 	requestForegroundPermissionsAsync: jest.fn(),
 }));

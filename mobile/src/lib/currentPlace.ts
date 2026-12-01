@@ -11,7 +11,9 @@ import { findNearestPlace } from "@/api/places";
 const POSITION_TIMEOUT_MS = 15000;
 
 /** `blocked`: location access was denied and the app can't ask again, only the system settings can. */
-export type CurrentPlaceResult = { place: Place } | { error: "blocked" | "failed" };
+export type LocationError = "blocked" | "failed";
+
+type CurrentPlaceResult = { place: Place } | { error: LocationError };
 
 /**
  * The place nearest to the device. Asks for location access while the app is in use, gets the
@@ -22,9 +24,9 @@ export async function findCurrentPlace(): Promise<CurrentPlaceResult> {
 		const { granted, canAskAgain } = await requestForegroundPermissionsAsync();
 		if (!granted) return { error: canAskAgain ? "failed" : "blocked" };
 
-		const { coords } = await withTimeout(
-			getCurrentPositionAsync({ accuracy: Accuracy.Balanced }),
-		);
+		// Balanced took ~26 s on Android without a recent position, High a few seconds; the
+		// position is rounded to ~100 m anyway
+		const { coords } = await withTimeout(getCurrentPositionAsync({ accuracy: Accuracy.High }));
 		const place = await findNearestPlace(
 			roundCoordinate(coords.latitude),
 			roundCoordinate(coords.longitude),
