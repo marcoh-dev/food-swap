@@ -1,10 +1,12 @@
 import { useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
+import { Platform } from "react-native";
 
 import { useAuth } from "@/components/AuthProvider";
+import { useIsKeyboardVisible } from "@/hooks/useIsKeyboardVisible";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useUnreadChatsCount } from "@/hooks/useUnreadChatsCount";
-import type { AccountTab } from "@/lib/routes";
+import type { LoginRedirect } from "@/lib/routes";
 
 export default function TabLayout() {
 	const tabActive = useThemeColor("--tab-active");
@@ -16,12 +18,13 @@ export default function TabLayout() {
 	const { isLoggedIn } = useAuth();
 	const { data: unreadChats = 0 } = useUnreadChatsCount({ enabled: isLoggedIn });
 	const showBadge = isLoggedIn && unreadChats > 0;
+	const isKeyboardVisible = useIsKeyboardVisible();
 
-	function requireLogin(tab: AccountTab) {
+	function requireLogin(target: LoginRedirect) {
 		return {
 			tabPress: () => {
 				if (!isLoggedIn) {
-					router.push(`/login?redirect=${tab}`);
+					router.push(`/login?redirect=${target}`);
 				}
 			},
 		};
@@ -36,6 +39,9 @@ export default function TabLayout() {
 			badgeTextColor={primaryForeground}
 			minimizeBehavior="onScrollDown"
 			labelVisibilityMode="labeled"
+			// Android: the tab bar would sit above the keyboard; hidden while typing, like in other
+			// Android apps (iOS covers it with the keyboard itself)
+			hidden={Platform.OS === "android" && isKeyboardVisible}
 		>
 			<NativeTabs.Trigger name="listings">
 				<NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
@@ -52,7 +58,15 @@ export default function TabLayout() {
 				/>
 				<NativeTabs.Trigger.Label>Favoriten</NativeTabs.Trigger.Label>
 			</NativeTabs.Trigger>
-			<NativeTabs.Trigger name="new" disabled={!isLoggedIn} listeners={requireLogin("/new")}>
+			<NativeTabs.Trigger
+				name="new"
+				// Never switches to the tab: it opens the listing form as a modal, like the other forms
+				disabled
+				listeners={{
+					tabPress: () =>
+						router.push(isLoggedIn ? "/listings/new" : "/login?redirect=/listings/new"),
+				}}
+			>
 				<NativeTabs.Trigger.Icon sf="plus" md="add_2" />
 				<NativeTabs.Trigger.Label>Neu</NativeTabs.Trigger.Label>
 			</NativeTabs.Trigger>

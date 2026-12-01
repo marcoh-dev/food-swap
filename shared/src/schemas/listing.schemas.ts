@@ -1,7 +1,12 @@
-import { MISSING_PLACE_MESSAGE } from "@food-swap/shared/messages";
 import { z } from "zod";
 
-import { validateEndDate } from "@/utils/date";
+import { validateEndDate } from "../endDate";
+import { MISSING_PLACE_MESSAGE } from "../messages";
+
+const TITLE_MAX_LENGTH = 100;
+
+/** Longest search term: as long as a listing title, so a whole title can be searched. */
+export const SEARCH_TERM_MAX_LENGTH = TITLE_MAX_LENGTH;
 
 const imageUrlSchema = z.url({ protocol: /^https?$/ });
 
@@ -15,7 +20,10 @@ export function createListingSchema(originalEndDate?: string) {
 			.string()
 			.trim()
 			.min(1, "Bitte gib einen Namen ein.")
-			.max(100, "Der Name darf höchstens 100 Zeichen lang sein."),
+			.max(
+				TITLE_MAX_LENGTH,
+				`Der Name darf höchstens ${TITLE_MAX_LENGTH} Zeichen lang sein.`,
+			),
 		description: z
 			.string()
 			.trim()

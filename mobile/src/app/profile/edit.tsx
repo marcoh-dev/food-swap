@@ -11,7 +11,7 @@ import { ActivityIndicator, Alert, Keyboard, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { z } from "zod";
 
-import { HeaderSaveButton } from "@/components/HeaderSaveButton";
+import { HeaderSubmitButton } from "@/components/HeaderSubmitButton";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { PlacePicker } from "@/components/PlacePicker";
 import { RequireLogin } from "@/components/RequireLogin";
@@ -21,12 +21,15 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDeleteAccount } from "@/hooks/useDeleteAccount";
+import { useFirstErrorFocus } from "@/hooks/useFirstErrorFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 import { useUser } from "@/hooks/useUser";
 
 type FieldErrors = Partial<Record<keyof ProfileValues, string[]>>;
+
+const LABELS = { name: "Profilname", placeId: "Ort" };
 
 export default function ProfileEdit() {
 	return (
@@ -61,6 +64,7 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 	const [place, setPlace] = useState<Place | null>(user.place ?? null);
 	const [placeQuery, setPlaceQuery] = useState(initialPlaceQuery(user));
 	const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus(LABELS);
 	const deleteAccount = useDeleteAccount({ onDeleted: leave });
 	const hasChanges = name !== (profile.name ?? "") || placeQuery !== initialPlaceQuery(user);
 	// Set when the screen may close (saved, account deleted, changes discarded)
@@ -94,11 +98,14 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 	}
 
 	function handleSubmit() {
-		if (!isOnline) return;
+		// The same rules as the save button, which the keyboard's done key bypasses
+		if (!isOnline || !hasChanges || updateProfile.isPending) return;
 
 		const result = profileSchema.safeParse({ name, placeId: place?.id ?? "", placeQuery });
 		if (!result.success) {
-			setFieldErrors(z.flattenError(result.error).fieldErrors);
+			const errors = z.flattenError(result.error).fieldErrors;
+			setFieldErrors(errors);
+			focusFirstError((name) => errors[name]?.[0]);
 			return;
 		}
 
@@ -129,7 +136,7 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 			<Stack.Screen
 				options={{
 					headerRight: () => (
-						<HeaderSaveButton
+						<HeaderSubmitButton
 							onPress={handleSubmit}
 							disabled={!isOnline || !hasChanges}
 							busy={updateProfile.isPending}
@@ -138,6 +145,7 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 				}}
 			/>
 			<KeyboardAwareScrollView
+				{...scrollProps}
 				className="flex-1 bg-background"
 				contentContainerClassName="gap-4 p-6"
 				contentInsetAdjustmentBehavior="automatic"
@@ -147,36 +155,42 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 				{isOnline && updateProfile.isError && (
 					<ServerErrorNotice message="Dein Profil konnte nicht gespeichert werden. Bitte versuche es später noch mal." />
 				)}
-				<TextField
-					label="Profilname"
-					description={PROFILE_NAME_HINT}
-					placeholder="z. B. Tomato"
-					value={name}
-					onChangeText={(value) => {
-						setName(value);
-						setFieldErrors((previous) => ({ ...previous, name: undefined }));
-					}}
-					error={fieldErrors.name?.[0]}
-					returnKeyType="done"
-					onSubmitEditing={handleSubmit}
-				/>
-				<PlacePicker
-					query={placeQuery}
-					selectedPlace={place}
-					description="Wird beim Erstellen eines Angebots vorausgefüllt. Nur für dich sichtbar."
-					error={fieldErrors.placeId?.[0]}
-					onQueryChange={(value) => {
-						setPlaceQuery(value);
-						setPlace(null);
-						setFieldErrors((previous) => ({ ...previous, placeId: undefined }));
-					}}
-					onSelect={(selected) => {
-						setPlace(selected);
-						setPlaceQuery(formatPlace(selected));
-						setFieldErrors((previous) => ({ ...previous, placeId: undefined }));
-						Keyboard.dismiss();
-					}}
-				/>
+				<View {...fieldProps("name")}>
+					<TextField
+						ref={inputRef("name")}
+						label={LABELS.name}
+						description={PROFILE_NAME_HINT}
+						placeholder="z. B. Tomato"
+						value={name}
+						onChangeText={(value) => {
+							setName(value);
+							setFieldErrors((previous) => ({ ...previous, name: undefined }));
+						}}
+						error={fieldErrors.name?.[0]}
+						returnKeyType="done"
+						onSubmitEditing={handleSubmit}
+					/>
+				</View>
+				<View {...fieldProps("placeId")}>
+					<PlacePicker
+						ref={inputRef("placeId")}
+						query={placeQuery}
+						selectedPlace={place}
+						description="Wird beim Erstellen eines Angebots vorausgefüllt. Nur für dich sichtbar."
+						error={fieldErrors.placeId?.[0]}
+						onQueryChange={(value) => {
+							setPlaceQuery(value);
+							setPlace(null);
+							setFieldErrors((previous) => ({ ...previous, placeId: undefined }));
+						}}
+						onSelect={(selected) => {
+							setPlace(selected);
+							setPlaceQuery(formatPlace(selected));
+							setFieldErrors((previous) => ({ ...previous, placeId: undefined }));
+							Keyboard.dismiss();
+						}}
+					/>
+				</View>
 				<View className="mt-10 gap-2 border-t border-border pt-4">
 					<View className="flex-row items-center justify-between gap-3">
 						<Text variant="muted" className="flex-1">

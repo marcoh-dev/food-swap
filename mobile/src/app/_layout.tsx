@@ -2,9 +2,11 @@ import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
 import { Geist_500Medium } from "@expo-google-fonts/geist/500Medium";
 import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
 import { Geist_700Bold } from "@expo-google-fonts/geist/700Bold";
+import { InstrumentSerif_400Regular } from "@expo-google-fonts/instrument-serif/400Regular";
 import { PortalHost } from "@rn-primitives/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
+import { NavigationBar } from "expo-navigation-bar";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "react-native";
@@ -18,8 +20,10 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { ChatSocketConnector } from "@/components/ChatSocketConnector";
 import { CloseButton } from "@/components/CloseButton";
 import { EnvError } from "@/components/EnvError";
+import { NotificationTapHandler } from "@/components/NotificationTapHandler";
 import { envError } from "@/env";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { setUpNotifications } from "@/lib/pushNotifications";
 import "@/global.css";
 
 const MAX_RETRIES = 3;
@@ -39,6 +43,7 @@ const queryClient = new QueryClient({
 
 syncAppFocus();
 syncOnlineStatus();
+setUpNotifications();
 
 export default function RootLayout() {
 	const isDark = useColorScheme() === "dark";
@@ -52,6 +57,7 @@ export default function RootLayout() {
 		Geist_500Medium,
 		Geist_600SemiBold,
 		Geist_700Bold,
+		InstrumentSerif_400Regular,
 	});
 
 	const theme = {
@@ -82,6 +88,7 @@ export default function RootLayout() {
 						preserveEdgeToEdge
 					>
 						<StatusBar style="auto" />
+						<NavigationBar style="auto" />
 						{envError ? (
 							<EnvError message={envError} />
 						) : (
@@ -93,6 +100,14 @@ export default function RootLayout() {
 										options={{
 											headerShown: true,
 											title: "Angebot",
+											headerBackButtonDisplayMode: "minimal",
+										}}
+									/>
+									<Stack.Screen
+										name="search-results"
+										options={{
+											headerShown: true,
+											title: "Suchergebnisse",
 											headerBackButtonDisplayMode: "minimal",
 										}}
 									/>
@@ -128,6 +143,29 @@ export default function RootLayout() {
 										}}
 									/>
 									<Stack.Screen
+										name="search"
+										options={{
+											presentation: "modal",
+											headerShown: true,
+											title: "Angebote finden",
+											headerLeft: () => <CloseButton />,
+											// Not transparent: the keyboard-aware scroll view sets its own insets, so iOS no longer
+											// keeps the content below a transparent header
+											headerTransparent: false,
+										}}
+									/>
+									<Stack.Screen
+										name="listings/new"
+										options={{
+											presentation: "modal",
+											headerShown: true,
+											title: "Neues Angebot",
+											headerLeft: () => <CloseButton />,
+											// Not transparent: on iOS, focusing a field scrolled it under a transparent header
+											headerTransparent: false,
+										}}
+									/>
+									<Stack.Screen
 										name="profile/edit"
 										options={{
 											presentation: "modal",
@@ -139,6 +177,7 @@ export default function RootLayout() {
 										}}
 									/>
 								</Stack>
+								<NotificationTapHandler />
 							</AuthProvider>
 						)}
 						<PortalHost />

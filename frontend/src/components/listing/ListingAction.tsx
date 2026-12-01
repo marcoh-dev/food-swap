@@ -1,6 +1,7 @@
 "use client";
 
 import { getBerlinDay } from "@food-swap/shared/dates";
+import type { ListingFormValues } from "@food-swap/shared/schemas/listing";
 import type { Category, ListingResponse, ListingStatus, Tag } from "@food-swap/shared/types";
 import { PencilIcon } from "lucide-react";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { useState } from "react";
 
 import { deleteListingAction, updateListingAction, updateListingStatusAction } from "@/app/actions";
 import ListingForm from "@/components/listing/ListingForm";
+import { showToast } from "@/components/shared/Toast";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -19,7 +21,6 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import type { ListingFormValues } from "@/lib/schemas/listing.schemas";
 
 import ListingStatusMenu from "./ListingStatusMenu";
 
@@ -54,6 +55,7 @@ export default function ListingActions({
 		if (!result.error && !result.fieldErrors) {
 			setIsEditing(false);
 			scrollToImage();
+			showToast("listing-saved");
 		}
 
 		return result;
@@ -103,7 +105,7 @@ export default function ListingActions({
 					}}
 					defaultPlace={listing.place}
 					submitLabel="Speichern"
-					heading="Anzeige bearbeiten"
+					heading="Angebot bearbeiten"
 					focusHeading
 				/>
 
@@ -160,7 +162,7 @@ export default function ListingActions({
 			<AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Anzeige wirklich löschen?</AlertDialogTitle>
+						<AlertDialogTitle>Angebot wirklich löschen?</AlertDialogTitle>
 						<AlertDialogDescription>
 							Dieser Schritt kann nicht rückgängig gemacht werden.
 						</AlertDialogDescription>

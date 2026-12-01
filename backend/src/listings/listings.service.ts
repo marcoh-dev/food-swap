@@ -27,6 +27,7 @@ import {
 	shiftDay,
 	TIME_ZONE,
 } from "../common/utils/berlin-date";
+import { escapeLike } from "../common/utils/escape-like";
 import { Place } from "../places/entities/place.entity";
 import { PlacesService } from "../places/places.service";
 import { TagsService } from "../tags/tags.service";
@@ -107,8 +108,8 @@ export class ListingsService implements OnApplicationBootstrap {
 
 		const whereFilter: FindOptionsWhere<Listing>[] = term
 			? [
-					{ ...baseFilter, title: ILike(`%${term}%`) },
-					{ ...baseFilter, description: ILike(`%${term}%`) },
+					{ ...baseFilter, title: ILike(`%${escapeLike(term)}%`) },
+					{ ...baseFilter, description: ILike(`%${escapeLike(term)}%`) },
 				]
 			: [baseFilter];
 

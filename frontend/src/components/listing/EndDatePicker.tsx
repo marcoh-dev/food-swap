@@ -1,11 +1,5 @@
 "use client";
 
-import { CalendarIcon, ChevronDownIcon } from "lucide-react";
-import { useState } from "react";
-
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
 	formatDay,
 	formatIsoDate,
@@ -14,7 +8,13 @@ import {
 	getMinEndDay,
 	parseEndDate,
 	toLocalDate,
-} from "@/utils/date";
+} from "@food-swap/shared/endDate";
+import { CalendarIcon, ChevronDownIcon } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type Props = {
 	value: string;
@@ -36,6 +36,8 @@ export default function EndDatePicker({ value, onChange, ref, ...ariaProps }: Pr
 		onChange(selectedDate ? formatIsoDate(selectedDate) : "");
 		setIsOpen(false);
 	}
+	// Without a picked day the default day is shown and selected, like in the app
+	const shownDate = date ?? toLocalDate(getDefaultEndDay());
 	const label = formatDay(date ? value : getDefaultEndDay());
 	const minDate = toLocalDate(getMinEndDay());
 	const maxDate = toLocalDate(getMaxEndDay());
@@ -61,7 +63,8 @@ export default function EndDatePicker({ value, onChange, ref, ...ariaProps }: Pr
 			<PopoverContent className="w-auto p-0">
 				<Calendar
 					mode="single"
-					selected={date}
+					selected={shownDate}
+					defaultMonth={shownDate}
 					onSelect={handleSelect}
 					disabled={{ before: minDate, after: maxDate }}
 				/>

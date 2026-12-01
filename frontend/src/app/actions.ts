@@ -1,12 +1,14 @@
 "use server";
 
 import { getBerlinDay } from "@food-swap/shared/dates";
+import { toNewListing } from "@food-swap/shared/listing-payload";
 import {
 	LOGIN_FAILED_MESSAGE,
 	LOGIN_RATE_LIMITED_MESSAGE,
 	REGISTRATION_RATE_LIMITED_MESSAGE,
 	USERNAME_UNAVAILABLE_MESSAGE,
 } from "@food-swap/shared/messages";
+import { createListingSchema, type ListingFormValues } from "@food-swap/shared/schemas/listing";
 import {
 	loginSchema,
 	type LoginValues,
@@ -15,7 +17,7 @@ import {
 	registrationSchema,
 	type RegistrationValues,
 } from "@food-swap/shared/schemas/user";
-import type { ListingResponse, ListingStatus, NewListing, Place } from "@food-swap/shared/types";
+import type { ListingResponse, ListingStatus, Place } from "@food-swap/shared/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { notFound, redirect, unauthorized } from "next/navigation";
@@ -23,6 +25,7 @@ import { z } from "zod";
 
 import { loginUser, logoutEverywhere, registerUser, revokeRefreshToken } from "@/lib/auth.service";
 import { AUTH_COOKIE, deleteAuthCookies, REFRESH_COOKIE, setAuthCookies } from "@/lib/authCookies";
+import type { ToastKey } from "@/lib/constants/toast.constants";
 import {
 	createListing,
 	deleteListing,
@@ -31,12 +34,16 @@ import {
 	updateListingStatus,
 } from "@/lib/listings.service";
 import { findNearestPlace, searchPlaces } from "@/lib/places.service";
+import {
+	deletePushSubscription,
+	savePushSubscription,
+	type WebPushSubscription,
+} from "@/lib/push.service";
 import { getRedirectTarget } from "@/lib/redirectTarget";
-import { createListingSchema, type ListingFormValues } from "@/lib/schemas/listing.schemas";
 import type { ActionResult, FormState } from "@/lib/types/common.types";
 import { deleteUser, getCurrentUser, updateUser } from "@/lib/users.service";
 
-function withToast(target: string, toast: string): string {
+function withToast(target: string, toast: ToastKey): string {
 	const separator = target.includes("?") ? "&" : "?";
 	return `${target}${separator}toast=${toast}`;
 }
@@ -120,13 +127,44 @@ export async function deleteUserAction() {
 	try {
 		await deleteUser(currentUser.id);
 	} catch {
-		redirect(`/users/${currentUser.id}?toast=user-delete-error`);
+		redirect(withToast(`/users/${currentUser.id}`, "user-delete-error"));
 	}
 
 	// The backend deleted the refresh tokens together with the account
 	deleteAuthCookies(await cookies());
 
-	redirect("/");
+	redirect(withToast("/", "user-deleted"));
+}
+
+// What a browser's PushSubscription.toJSON() contains; checked because it comes from the browser
+const pushSubscriptionSchema = z.object({
+	endpoint: z.url(),
+	keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
+});
+
+/** Saves (or renews) this browser's push subscription for the logged-in user. */
+export async function savePushSubscriptionAction(
+	subscription: WebPushSubscription,
+): Promise<ActionResult<null>> {
+	const result = pushSubscriptionSchema.safeParse(subscription);
+	if (!result.success) return { error: "Ungültige Push-Anmeldung." };
+
+	try {
+		await savePushSubscription(result.data);
+		return { data: null };
+	} catch {
+		return { error: "Push-Benachrichtigungen konnten nicht eingerichtet werden." };
+	}
+}
+
+/** Deletes this browser's push subscription, e.g. when notifications are turned off. */
+export async function deletePushSubscriptionAction(endpoint: string): Promise<ActionResult<null>> {
+	try {
+		await deletePushSubscription(endpoint);
+		return { data: null };
+	} catch {
+		return { error: "Push-Benachrichtigungen konnten nicht abgemeldet werden." };
+	}
 }
 
 export async function logoutAction() {
@@ -136,7 +174,7 @@ export async function logoutAction() {
 	if (refreshToken) await revokeRefreshToken(refreshToken);
 	deleteAuthCookies(cookieStore);
 
-	redirect("/");
+	redirect(withToast("/", "logged-out"));
 }
 
 export async function logoutEverywhereAction() {
@@ -208,21 +246,6 @@ export async function findNearestPlaceAction(
 	}
 }
 
-// The backend ends the listing at 23:59 Berlin time on that day and uses its
-// default duration when no day is sent.
-function toNewListing(values: ListingFormValues, endDate?: string): NewListing {
-	return {
-		title: values.title,
-		description: values.description,
-		image: values.image,
-		placeId: values.placeId,
-		type: values.type,
-		categoryId: values.categoryId || null,
-		tagIds: values.tagIds,
-		endDate: endDate || undefined,
-	};
-}
-
 export async function createListingAction(values: ListingFormValues): Promise<FormState> {
 	const currentUser = await getCurrentUser();
 	if (!currentUser) unauthorized();
@@ -242,7 +265,7 @@ export async function createListingAction(values: ListingFormValues): Promise<Fo
 	}
 
 	revalidatePath("/listings");
-	redirect(`/listings/${listing.id}?toast=listing-created`);
+	redirect(withToast(`/listings/${listing.id}`, "listing-created"));
 }
 
 export async function updateListingAction(

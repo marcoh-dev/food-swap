@@ -9,3 +9,8 @@ export function searchPlaces(query: string, signal: AbortSignal) {
 	const params = new URLSearchParams({ q: query, withPostalCode: "true" });
 	return get<Place[]>(`/places?${params.toString()}`, signal);
 }
+
+/** The place with the given slug, e.g. from a search in the URL. */
+export function fetchPlace(slug: string, signal: AbortSignal) {
+	return get<Place>(`/places/${encodeURIComponent(slug)}`, signal);
+}

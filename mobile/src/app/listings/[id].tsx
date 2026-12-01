@@ -188,7 +188,7 @@ export default function ListingDetail() {
 					{isUnavailable && (
 						<View className="absolute inset-0 items-center justify-center bg-gray-500/60 p-4">
 							<Text className="text-center font-semibold text-white">
-								Diese Anzeige ist nicht mehr verfügbar.
+								Dieses Angebot ist nicht mehr verfügbar.
 							</Text>
 						</View>
 					)}
