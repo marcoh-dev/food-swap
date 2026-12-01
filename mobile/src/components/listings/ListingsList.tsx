@@ -27,6 +27,8 @@ import { cn } from "@/lib/utils";
 type Props = {
 	/** Filters the listings; the sort is chosen in the list itself */
 	term?: string;
+	/** The place's slug; also filters the listings */
+	place?: string;
 	/** Above the listings: the screen's own content (heading, carousel, search) */
 	header: ReactNode;
 	/** On a stack screen with a native header, instead of a tab with only the status bar above */
@@ -41,7 +43,7 @@ const FOOTER_SHRINK_MS = 300;
 // The gap between the list's rows (gap-3)
 const LIST_GAP = 12;
 
-export function ListingsList({ term, header, hasNativeHeader, emptyText }: Props) {
+export function ListingsList({ term, place, header, hasNativeHeader, emptyText }: Props) {
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
 		data,
@@ -56,7 +58,7 @@ export function ListingsList({ term, header, hasNativeHeader, emptyText }: Props
 		isPlaceholderData,
 		isFetchingNextPage,
 		isFetchNextPageError,
-	} = useListings({ sort, term });
+	} = useListings({ sort, term, place });
 	const total = data?.pages[0]?.meta.total;
 
 	// A new sort or search brings the listings in a different order; keeping the first visible
@@ -79,10 +81,10 @@ export function ListingsList({ term, header, hasNativeHeader, emptyText }: Props
 	const footerHeight = useSharedValue(hasNextPage ? FOOTER_HEIGHT : 0);
 	const footerStyle = useAnimatedStyle(() => ({ minHeight: footerHeight.get() }));
 
-	// A new search term comes from the screen; like a new sort, it pauses keeping the position
-	const [shownTerm, setShownTerm] = useState(term);
-	if (term !== shownTerm) {
-		setShownTerm(term);
+	// A new search comes from the screen; like a new sort, it pauses keeping the position
+	const [shownSearch, setShownSearch] = useState({ term, place });
+	if (term !== shownSearch.term || place !== shownSearch.place) {
+		setShownSearch({ term, place });
 		setIsQueryChanging(true);
 	}
 
