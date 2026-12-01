@@ -149,6 +149,9 @@ export default function RootLayout() {
 											headerShown: true,
 											title: "Angebote finden",
 											headerLeft: () => <CloseButton />,
+											// Not transparent: the keyboard-aware scroll view sets its own insets, so iOS no longer
+											// keeps the content below a transparent header
+											headerTransparent: false,
 										}}
 									/>
 									<Stack.Screen
