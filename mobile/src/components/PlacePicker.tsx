@@ -94,6 +94,13 @@ export function PlacePicker({
 			error={error}
 			autoCorrect={false}
 			autoComplete="off"
+			icon={
+				<SymbolView
+					name={{ ios: "mappin.and.ellipse", android: "location_on" }}
+					size={16}
+					tintColor={mutedForeground}
+				/>
+			}
 			accessory={
 				query ? (
 					<Pressable
