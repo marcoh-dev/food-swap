@@ -10,7 +10,7 @@ const EDGE = 24;
 const GAP = 24;
 
 // Long enough to read a slide's text
-const AUTOPLAY_MS = 7000;
+const AUTOPLAY_MS = 10000;
 
 export default function Carousel() {
 	const [width, setWidth] = useState(0);
