@@ -4,11 +4,14 @@ import { type TextInputInstance, type TextInputProps, View } from "react-native"
 import { FormField } from "@/components/FormField";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 type Props = TextInputProps & {
 	label: string;
 	description?: string;
 	error?: string;
+	/** Shown inside the field on the left, e.g. a location pin. */
+	icon?: ReactNode;
 	/** Shown inside the field on the right, e.g. a button that shows the password. */
 	accessory?: ReactNode;
 	/** Shown directly below the field, before the description and error, e.g. search results. */
@@ -22,6 +25,7 @@ export function TextField({
 	label,
 	description,
 	error,
+	icon,
 	accessory,
 	multiline,
 	children,
@@ -37,9 +41,15 @@ export function TextField({
 					// The screen reader reads the description with the field
 					accessibilityHint={description}
 					invalid={Boolean(error)}
-					className={accessory ? "pr-11" : undefined}
+					className={cn(icon && "pl-9", accessory && "pr-11")}
 					{...props}
 				/>
+				{/* Lies over the field's left edge; taps on it go through to the input */}
+				{icon ? (
+					<View pointerEvents="none" className="absolute left-3">
+						{icon}
+					</View>
+				) : null}
 				{accessory ? <View className="absolute right-0">{accessory}</View> : null}
 			</View>
 			{children}
