@@ -36,7 +36,7 @@ export default function Slide({
 
 	return (
 		<View
-			className="rounded-2xl border border-highlight-border bg-highlight-muted shadow-md shadow-black/25"
+			className="rounded-2xl border border-highlight-border bg-highlight shadow-md shadow-black/25"
 			accessible
 			accessibilityLabel={label}
 		>

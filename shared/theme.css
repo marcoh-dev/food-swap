@@ -24,7 +24,6 @@
 	--color-highlight: var(--highlight);
 	--color-highlight-foreground: var(--highlight-foreground);
 	--color-highlight-muted-foreground: var(--highlight-muted-foreground);
-	--color-highlight-muted: var(--highlight-muted);
 	--color-highlight-border: var(--highlight-border);
 	--color-info: var(--info);
 
@@ -58,7 +57,6 @@
 	--highlight: #6b2d5c;
 	--highlight-foreground: #fdfbf7;
 	--highlight-muted-foreground: #ead9e5;
-	--highlight-muted: #94608a;
 	--highlight-border: #824a76;
 	--info: #2866bb;
 	--border: #ddd6c8;
@@ -90,8 +88,7 @@
 		--highlight: #55294f;
 		--highlight-foreground: #f7f3eb;
 		--highlight-muted-foreground: #dfcbdb;
-		--highlight-muted: #764a70;
-		--highlight-border: #946a8e;
+		--highlight-border: #683d62;
 		--info: #6ea2ea;
 		--border: #3e555e;
 		--input: #889398;
