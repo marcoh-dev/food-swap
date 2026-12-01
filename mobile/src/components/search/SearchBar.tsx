@@ -18,14 +18,27 @@ type Props = {
 	onSearch: (search: Search) => void;
 	/** The current search, when the form is opened again from the results */
 	defaultTerm?: string;
+	/** The current place, when the form is opened again from the results; may arrive after opening */
+	defaultPlace?: Place;
 	autoFocus?: boolean;
 };
 
-export function SearchBar({ onSearch, defaultTerm = "", autoFocus }: Props) {
+export function SearchBar({ onSearch, defaultTerm = "", defaultPlace, autoFocus }: Props) {
 	const [termInput, setTermInput] = useState(defaultTerm);
 	// The text in the place field and the place picked from its results; typing again unselects it
-	const [placeQuery, setPlaceQuery] = useState("");
-	const [place, setPlace] = useState<Place | null>(null);
+	const [placeQuery, setPlaceQuery] = useState(defaultPlace ? formatPlace(defaultPlace) : "");
+	const [place, setPlace] = useState<Place | null>(defaultPlace ?? null);
+
+	// The place is loaded after the form opens: it's filled in when it arrives, unless the field
+	// was already typed in
+	const [shownDefaultPlace, setShownDefaultPlace] = useState(defaultPlace);
+	if (defaultPlace !== shownDefaultPlace) {
+		setShownDefaultPlace(defaultPlace);
+		if (defaultPlace && !placeQuery) {
+			setPlace(defaultPlace);
+			setPlaceQuery(formatPlace(defaultPlace));
+		}
+	}
 
 	function submitSearch() {
 		onSearch({

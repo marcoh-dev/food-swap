@@ -9,14 +9,22 @@ import { cn } from "@/lib/utils";
 type Props = {
 	/** The current search, shown instead of the placeholder and passed on to the form */
 	term?: string;
+	/** The current place's slug, passed on to the form */
+	place?: string;
 };
 
 /** Looks like the search input, but opens the search form; no keyboard on the page itself. */
-export function SearchField({ term }: Props) {
+export function SearchField({ term, place }: Props) {
 	const mutedForeground = useThemeColor("--muted-foreground");
 
 	return (
-		<Link href={{ pathname: "/search", params: term ? { term } : {} }} asChild>
+		<Link
+			href={{
+				pathname: "/search",
+				params: { ...(term && { term }), ...(place && { place }) },
+			}}
+			asChild
+		>
 			<Pressable
 				accessibilityRole="button"
 				accessibilityLabel={term ? `Suche: ${term}` : "Wonach suchst du?"}

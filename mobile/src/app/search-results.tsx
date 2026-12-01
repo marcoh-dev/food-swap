@@ -14,7 +14,7 @@ export default function SearchResults() {
 			hasNativeHeader
 			emptyText="Keine Angebote gefunden. Versuche, deine Suche anzupassen."
 			// Shows the current search and opens the form with it, to change it
-			header={<SearchField term={term} />}
+			header={<SearchField term={term} place={place} />}
 		/>
 	);
 }
