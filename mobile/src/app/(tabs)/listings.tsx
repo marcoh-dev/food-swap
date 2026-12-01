@@ -1,3 +1,6 @@
+import { Image } from "expo-image";
+import { View } from "react-native";
+
 import Carousel from "@/components/Carousel";
 import { ListingsList } from "@/components/listings/ListingsList";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
@@ -9,7 +12,16 @@ export default function Listings() {
 			emptyText="Gerade gibt es keine Angebote."
 			header={
 				<>
-					<Text variant="h1">Food Swap</Text>
+					<View className="flex-row items-center gap-5">
+						{/* Like on the web: the tomato before the name; decorative, the heading names the app */}
+						<Image
+							source={require("@/assets/images/logo.svg")}
+							contentFit="contain"
+							style={{ width: 50, height: 44 }}
+							accessible={false}
+						/>
+						<Text variant="h1">FoodSwap</Text>
+					</View>
 					<SearchTrigger />
 					<Carousel />
 					<Text variant="h2" className="mt-2 -mb-2 font-heading text-section">
