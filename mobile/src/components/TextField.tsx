@@ -29,6 +29,7 @@ export function TextField({
 	accessory,
 	multiline,
 	children,
+	className,
 	...props
 }: Props) {
 	const Field = multiline ? Textarea : Input;
@@ -41,8 +42,9 @@ export function TextField({
 					// The screen reader reads the description with the field
 					accessibilityHint={description}
 					invalid={Boolean(error)}
-					className={cn(icon && "pl-9", accessory && "pr-11")}
 					{...props}
+					// A className from outside adds to the padding for the icon and accessory
+					className={cn(icon && "pl-9", accessory && "pr-11", className)}
 				/>
 				{/* Lies over the field's left edge; taps on it go through to the input */}
 				{icon ? (
