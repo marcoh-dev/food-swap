@@ -2,7 +2,7 @@ import { formatPlace } from "@food-swap/shared/places";
 import { useLocalSearchParams } from "expo-router";
 
 import { ListingsList } from "@/components/listings/ListingsList";
-import { SearchField } from "@/components/search/SearchField";
+import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { usePlace } from "@/hooks/usePlace";
 import { formatResultCount } from "@/lib/listing";
 
@@ -23,7 +23,7 @@ export default function SearchResults() {
 			}
 			countAboveSort
 			// Opens the form with the current search, to change it
-			header={<SearchField term={term} place={place} placeholder="Suche anpassen" />}
+			header={<SearchTrigger term={term} place={place} placeholder="Suche anpassen" />}
 		/>
 	);
 }

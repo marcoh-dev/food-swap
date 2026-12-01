@@ -1,6 +1,6 @@
 import Carousel from "@/components/Carousel";
 import { ListingsList } from "@/components/listings/ListingsList";
-import { SearchField } from "@/components/search/SearchField";
+import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { Text } from "@/components/ui/text";
 
 export default function Listings() {
@@ -10,7 +10,7 @@ export default function Listings() {
 			header={
 				<>
 					<Text variant="h1">Food Swap</Text>
-					<SearchField />
+					<SearchTrigger />
 					<Carousel />
 					<Text variant="h2" className="mt-2 -mb-2 font-heading text-section">
 						Frisch geteilt

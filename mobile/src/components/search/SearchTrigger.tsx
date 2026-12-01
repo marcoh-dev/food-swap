@@ -15,7 +15,7 @@ type Props = {
 };
 
 /** Looks like the search input, but opens the search form; no keyboard on the page itself. */
-export function SearchField({ term, place, placeholder = "Wonach suchst du?" }: Props) {
+export function SearchTrigger({ term, place, placeholder = "Wonach suchst du?" }: Props) {
 	const mutedForeground = useThemeColor("--muted-foreground");
 
 	return (
