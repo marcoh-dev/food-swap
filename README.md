@@ -26,7 +26,7 @@ Every day, perfectly good food ends up in the bin. Food Swap connects people who
 
 ### Requirements
 
-- Node.js 24 (see `.nvmrc`, run `fnm use` or `nvm use`)
+- Node.js 26 (see `.nvmrc`, run `fnm use` or `nvm use`)
 - pnpm 12 (`brew install pnpm`, see `devEngines` in `package.json`; npm is blocked)
 - Docker (for the local database)
 
