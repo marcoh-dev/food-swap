@@ -4,7 +4,7 @@ import { Cron } from "@nestjs/schedule";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Expo, type ExpoPushMessage } from "expo-server-sdk";
 import { LessThan, Repository } from "typeorm";
-import webpush, { WebPushError } from "web-push";
+import { sendNotification, setVapidDetails, WebPushError } from "web-push";
 
 import type { CreatePushSubscriptionDto } from "./dtos/createPushSubscription.dto";
 import { PushSubscription, PushSubscriptionType } from "./entities/pushSubscription.entity";
@@ -38,7 +38,7 @@ export class PushService implements OnApplicationBootstrap {
 
 		// Without keys (e.g. locally or in tests) everything works, only no web push is sent
 		if (publicKey && privateKey && subject) {
-			webpush.setVapidDetails(subject, publicKey, privateKey);
+			setVapidDetails(subject, publicKey, privateKey);
 			this.webPushEnabled = true;
 		} else {
 			this.webPushEnabled = false;
@@ -174,7 +174,7 @@ export class PushService implements OnApplicationBootstrap {
 
 	private async sendWebPush(subscription: PushSubscription, payload: string): Promise<void> {
 		try {
-			await webpush.sendNotification(
+			await sendNotification(
 				{
 					endpoint: subscription.endpoint,
 					keys: { p256dh: subscription.p256dh ?? "", auth: subscription.auth ?? "" },
