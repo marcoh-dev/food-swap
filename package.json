@@ -25,8 +25,8 @@
 		"typecheck": "pnpm -r typecheck",
 		"build": "pnpm -r build",
 		"test": "pnpm -r test",
-		"sync": "git switch main && git pull && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
-		"sync:branch": "git fetch origin && git merge --no-commit origin/main && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
+		"sync": "git switch main && git pull --prune && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
+		"sync:branch": "git fetch --prune origin && git merge --no-commit origin/main && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
 		"check": "pnpm lint && pnpm format:check && pnpm typecheck",
 		"mobile": "pnpm --filter mobile start"
 	},
