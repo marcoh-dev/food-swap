@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 
 import Slide, { INITIAL_SLIDE_HEIGHT, SLIDE_PADDING_HEIGHT } from "@/components/Slide";
 import { SLIDES } from "@/lib/slides";
@@ -7,6 +8,9 @@ import { cn } from "@/lib/utils";
 
 const EDGE = 24;
 const GAP = 24;
+
+// Long enough to read a slide's text
+const AUTOPLAY_MS = 10000;
 
 export default function Carousel() {
 	const [width, setWidth] = useState(0);
@@ -17,6 +21,22 @@ export default function Carousel() {
 
 	const slideWidth = Math.max(width - EDGE * 2, 0);
 	const interval = slideWidth + GAP;
+
+	const listRef = useRef<FlatList<(typeof SLIDES)[number]>>(null);
+	// With "Reduce motion" turned on, nothing moves by itself
+	const reduceMotion = useReducedMotion();
+	// Once swiped by hand, the slides stay where the user put them
+	const [isAutoplaying, setIsAutoplaying] = useState(true);
+
+	// A few seconds after each slide change, on to the next one; after the last, back to the first
+	useEffect(() => {
+		if (!isAutoplaying || reduceMotion || !interval) return;
+		const timeout = setTimeout(() => {
+			const next = (index + 1) % SLIDES.length;
+			listRef.current?.scrollToOffset({ offset: next * interval, animated: true });
+		}, AUTOPLAY_MS);
+		return () => clearTimeout(timeout);
+	}, [index, interval, isAutoplaying, reduceMotion]);
 	return (
 		<View className="gap-1">
 			<FlatList
@@ -25,6 +45,9 @@ export default function Carousel() {
 				data={SLIDES}
 				keyExtractor={(slide) => slide.id}
 				horizontal
+				ref={listRef}
+				// Swiping by hand stops the autoplay
+				onScrollBeginDrag={() => setIsAutoplaying(false)}
 				showsHorizontalScrollIndicator={false}
 				snapToInterval={interval}
 				snapToAlignment="start"
@@ -66,9 +89,9 @@ export default function Carousel() {
 						key={slide.id}
 						className={cn(
 							"h-1.5 w-1.5 rounded-full",
-							i === index
-								? "bg-input dark:bg-foreground"
-								: "bg-border dark:bg-muted-foreground",
+							// Calm, in the page's colors, so they don't compete with the slides: the current
+							// one like muted text, the others like the borders
+							i === index ? "bg-muted-foreground" : "bg-border",
 						)}
 					/>
 				))}
