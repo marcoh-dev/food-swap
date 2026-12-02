@@ -314,7 +314,7 @@ Put values containing `&`, `?`, `!`, `#` or `$` in single quotes, in the shell a
 | `pnpm --filter backend seed:mock:live`                           | adds or updates the mock data in the live database (`backend/.env.live`)          |
 | `pnpm --filter backend seed:mock:remove`                         | removes the mock data                                                             |
 
-`pnpm sync` switches to `main`, pulls, installs exactly the locked dependencies (`pnpm install`, which skips quickly when nothing changed), starts the database and runs pending migrations. It stops if you have uncommitted changes that conflict, and it migrates the database in your `backend/.env`, so make sure that points to your local database.
+`pnpm sync` switches to `main`, pulls (and removes local references to branches deleted on GitHub), installs exactly the locked dependencies (`pnpm install`, which skips quickly when nothing changed), starts the database and runs pending migrations. It stops if you have uncommitted changes that conflict, and it migrates the database in your `backend/.env`, so make sure that points to your local database.
 
 If the dependencies changed and you use VS Code, run **Developer: Reload Window** (Cmd/Ctrl+Shift+P) afterwards, because the TypeScript and ESLint servers keep using the old files until they restart.
 
