@@ -25,7 +25,7 @@ function uniqueById(pages: PaginatedListingsResponse[]): ListingResponse[] {
 }
 
 /**
- * The offers list in the given order, optionally filtered by a search term and a place, loaded
+ * The offers list in the given order, optionally filtered by a search term, a place and a category, loaded
  * page by page. `listings` are all loaded listings without duplicates; `reload` loads the first
  * page again (pull to refresh, try again).
  */
