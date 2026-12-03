@@ -65,3 +65,15 @@
 		stroke-dashoffset: -1;
 	}
 }
+
+/* Fades content out within the card's side padding, e.g. a row of tags that scrolls sideways */
+@utility mask-card-edges {
+	--fade-solid: calc(var(--card-spacing) * 0.35);
+	mask-image: linear-gradient(
+		to right,
+		transparent var(--fade-solid),
+		black var(--card-spacing),
+		black calc(100% - var(--card-spacing)),
+		transparent calc(100% - var(--fade-solid))
+	);
+}
