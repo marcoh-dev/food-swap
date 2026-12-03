@@ -28,7 +28,8 @@
 		"sync": "git switch main && git pull --prune && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
 		"sync:branch": "git fetch --prune origin && git merge --no-commit origin/main && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
 		"check": "pnpm lint && pnpm format:check && pnpm typecheck",
-		"mobile": "pnpm --filter mobile start"
+		"mobile": "pnpm --filter mobile start",
+		"update:preview": "pnpm --filter mobile update:preview"
 	},
 	"devDependencies": {
 		"concurrently": "^10.0.7",
