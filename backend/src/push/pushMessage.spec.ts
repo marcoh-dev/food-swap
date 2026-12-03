@@ -1,4 +1,4 @@
-import { chatPushMessage } from "./pushMessage";
+import { chatPushMessage } from "./pushMessage.ts";
 
 describe("chatPushMessage", () => {
 	const input = {

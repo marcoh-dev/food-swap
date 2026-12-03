@@ -4,6 +4,7 @@
 	"description": "",
 	"author": "",
 	"private": true,
+	"type": "module",
 	"license": "UNLICENSED",
 	"engines": {
 		"node": "26.x"
@@ -23,16 +24,16 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:integration": "vitest run --config vitest.config.integration.ts",
-		"typeorm": "typeorm-ts-node-commonjs -d ./src/data-source.ts",
-		"migration:generate": "typeorm-ts-node-commonjs -d ./src/data-source.ts migration:generate",
+		"typeorm": "nest build && typeorm -d dist/data-source.js",
+		"migration:generate": "pnpm typeorm migration:generate",
 		"migration:run": "pnpm typeorm migration:run",
 		"migration:revert": "pnpm typeorm migration:revert",
 		"migration:show": "pnpm typeorm migration:show",
 		"migration:run:prod": "typeorm migration:run -d dist/data-source.js",
 		"places:build": "node scripts/build-places.mjs",
-		"seed:mock": "ts-node src/seeds/mock/seed.ts",
-		"seed:mock:live": "DOTENV_CONFIG_PATH=.env.live ts-node src/seeds/mock/seed.ts",
-		"seed:mock:remove": "ts-node src/seeds/mock/seed.ts --remove"
+		"seed:mock": "nest build && node dist/seeds/mock/seed.js",
+		"seed:mock:live": "nest build && DOTENV_CONFIG_PATH=.env.live node dist/seeds/mock/seed.js",
+		"seed:mock:remove": "nest build && node dist/seeds/mock/seed.js --remove"
 	},
 	"dependencies": {
 		"@nestjs/common": "^12.6.3",
@@ -81,8 +82,6 @@
 		"prettier": "^3.10.1",
 		"supertest": "^7.3.2",
 		"ts-loader": "^9.6.2",
-		"ts-node": "^10.9.2",
-		"tsconfig-paths": "^4.2.0",
 		"typescript": "~6.0.3",
 		"typescript-eslint": "^8.74.0",
 		"vitest": "^5.1.2"

@@ -10,10 +10,11 @@ import {
 	PrimaryGeneratedColumn,
 	Unique,
 } from "typeorm";
+import type { Relation } from "typeorm";
 
-import { Message } from "./message.entity";
-import { Listing } from "../../listings/entities/listing.entity";
-import { User } from "../../users/entities/user.entity";
+import { Message } from "./message.entity.ts";
+import { Listing } from "../../listings/entities/listing.entity.ts";
+import { User } from "../../users/entities/user.entity.ts";
 
 @Entity("chats")
 @Unique("UQ_chats_listing_owner_user", ["listingId", "ownerId", "userId"])
@@ -27,7 +28,7 @@ export class Chat {
 
 	@ManyToOne(() => Listing, { onDelete: "SET NULL", nullable: true })
 	@JoinColumn({ name: "listingId" })
-	listing!: Listing | null;
+	listing!: Relation<Listing | null>;
 
 	@Index()
 	@Column({ type: "uuid", nullable: true })
@@ -35,7 +36,7 @@ export class Chat {
 
 	@ManyToOne(() => User, { onDelete: "SET NULL", nullable: true })
 	@JoinColumn({ name: "ownerId" })
-	owner!: User | null;
+	owner!: Relation<User | null>;
 
 	@Index()
 	@Column({ type: "uuid", nullable: true })
@@ -43,7 +44,7 @@ export class Chat {
 
 	@ManyToOne(() => User, { onDelete: "SET NULL", nullable: true })
 	@JoinColumn({ name: "userId" })
-	user!: User | null;
+	user!: Relation<User | null>;
 
 	@Column({ type: "boolean", default: false })
 	deletedByOwner!: boolean;
@@ -64,5 +65,5 @@ export class Chat {
 	createdAt!: Date;
 
 	@OneToMany(() => Message, (message) => message.chat)
-	messages!: Message[];
+	messages!: Relation<Message[]>;
 }

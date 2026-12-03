@@ -9,11 +9,12 @@ import {
 	PrimaryGeneratedColumn,
 	UpdateDateColumn,
 } from "typeorm";
+import type { Relation } from "typeorm";
 
-import { Category } from "../../categories/entities/category.entity";
-import { Place } from "../../places/entities/place.entity";
-import { Tag } from "../../tags/entities/tag.entity";
-import { User } from "../../users/entities/user.entity";
+import { Category } from "../../categories/entities/category.entity.ts";
+import { Place } from "../../places/entities/place.entity.ts";
+import { Tag } from "../../tags/entities/tag.entity.ts";
+import { User } from "../../users/entities/user.entity.ts";
 
 export enum ListingType {
 	SWAP = "swap",
@@ -50,7 +51,7 @@ export class Listing {
 		name: "place_id",
 		foreignKeyConstraintName: "FK_listings_place_id",
 	})
-	place!: Place;
+	place!: Relation<Place>;
 
 	@Column({
 		type: "enum",
@@ -69,7 +70,7 @@ export class Listing {
 		nullable: false,
 		onDelete: "CASCADE",
 	})
-	owner!: User;
+	owner!: Relation<User>;
 
 	@Column({ name: "category_id", nullable: true })
 	categoryId!: string | null;
@@ -79,7 +80,7 @@ export class Listing {
 		onDelete: "SET NULL",
 	})
 	@JoinColumn({ name: "category_id" })
-	category!: Category | null;
+	category!: Relation<Category | null>;
 
 	@ManyToMany(() => Tag, (tag) => tag.listings)
 	@JoinTable({
@@ -87,7 +88,7 @@ export class Listing {
 		joinColumn: { name: "listing_id", referencedColumnName: "id" },
 		inverseJoinColumn: { name: "tag_id", referencedColumnName: "id" },
 	})
-	tags!: Tag[];
+	tags!: Relation<Tag[]>;
 
 	@Column({ type: "timestamptz", default: () => "CURRENT_TIMESTAMP" })
 	createdAt!: Date;

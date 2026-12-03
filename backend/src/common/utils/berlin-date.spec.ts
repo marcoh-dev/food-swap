@@ -1,4 +1,4 @@
-import { berlinDay, endOfDay, shiftDay } from "./berlin-date";
+import { berlinDay, endOfDay, shiftDay } from "./berlin-date.ts";
 
 describe("berlin-date", () => {
 	it("uses the Berlin calendar day, not the UTC day", () => {

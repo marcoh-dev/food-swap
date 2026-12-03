@@ -1,11 +1,11 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { User } from "./entities/user.entity";
-import { UsersController } from "./users.controller";
-import { UsersService } from "./users.service";
-import { ListingsModule } from "../listings/listings.module";
-import { PlacesModule } from "../places/places.module";
+import { User } from "./entities/user.entity.ts";
+import { UsersController } from "./users.controller.ts";
+import { UsersService } from "./users.service.ts";
+import { ListingsModule } from "../listings/listings.module.ts";
+import { PlacesModule } from "../places/places.module.ts";
 
 @Module({
 	imports: [TypeOrmModule.forFeature([User]), ListingsModule, PlacesModule],

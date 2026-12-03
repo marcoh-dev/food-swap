@@ -3,11 +3,11 @@ import { validate } from "class-validator";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { CreateUserDto, USERNAME_PATTERN } from "./createUser.dto";
+import { CreateUserDto, USERNAME_PATTERN } from "./createUser.dto.ts";
 
 // Read as text: the backend's TypeScript setup can't import files outside the backend
 const sharedSchemas = readFileSync(
-	join(__dirname, "../../../../shared/src/schemas/user.schemas.ts"),
+	join(import.meta.dirname, "../../../../shared/src/schemas/user.schemas.ts"),
 	"utf8",
 );
 

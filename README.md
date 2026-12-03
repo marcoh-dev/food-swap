@@ -333,6 +333,17 @@ Other rules: `any` and unused variables or imports are errors, the frontend uses
 
 In VS Code, open the repository folder itself (not a parent folder), so `.vscode/settings.json` applies, and install the recommended extensions (ESLint, Prettier, Tailwind CSS IntelliSense; CSS files open in Tailwind mode, so `@theme` and similar rules are not flagged). Wrong imports are then shown right away, saving a file formats it and fixes the import order (`.vscode/settings.json`), and auto-imports use `@/…`. From the terminal, `pnpm lint:fix` and `pnpm format` do the same. Only `../…` imports are not fixed automatically; change them to `@/…` by hand. This also applies to the shadcn files in `components/ui/`, so run both commands after `pnpm --filter frontend shadcn add`. The same applies to the React Native Reusables files in `mobile/src/components/ui/`.
 
+### Backend as ES module
+
+The backend is an ES module (`"type": "module"`), like the other projects. What that means when writing code:
+
+- Relative imports end in `.ts` (`import { AuthService } from "./auth.service.ts"`); the build turns them into `.js`. VS Code adds the ending to auto-imports, and `pnpm typecheck` reports a missing one.
+- Entity relations use `Relation<…>` (`owner!: Relation<User>`, `listings!: Relation<Listing[]>`). Entities import each other, and without it the backend crashes on start with `Cannot access 'User' before initialization`. The tests don't notice, so CI loads the built backend to catch it.
+- `import.meta.dirname` instead of `__dirname`.
+- If a named import from an older CommonJS package is `undefined` in Vitest, use its default import (see `auth/local.strategy.ts`).
+
+Node can't run the entities' decorators directly, so the seeds and the TypeORM commands (`migration:*`) build the backend first and run from `dist`. That takes a few seconds longer.
+
 ### Tests
 
 - **Unit tests** check single functions or components without a database. They live next to the code: `*.spec.ts` in the backend and `*.test.ts` in the frontend and in `shared`, run with Vitest; `*.test.ts(x)` in the mobile app, run with Jest. `pnpm test` runs them, and so does CI.

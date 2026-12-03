@@ -3,8 +3,8 @@ import { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
 
-import type { Payload } from "./login.types";
-import { UsersService } from "../users/users.service";
+import type { Payload } from "./login.types.ts";
+import { UsersService } from "../users/users.service.ts";
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {

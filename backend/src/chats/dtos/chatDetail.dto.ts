@@ -1,6 +1,6 @@
 import { Expose, Type } from "class-transformer";
 
-import { MessageResponseDto } from "./messageResponse.dto";
+import { MessageResponseDto } from "./messageResponse.dto.ts";
 
 export class ChatDetailDto {
 	@Expose()

@@ -1,7 +1,7 @@
 import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 
-import { UpdateUserDto } from "./updateUser.dto";
+import { UpdateUserDto } from "./updateUser.dto.ts";
 
 describe("UpdateUserDto", () => {
 	// The profile name is optional: without one, the apps show the username (`name ?? username`)

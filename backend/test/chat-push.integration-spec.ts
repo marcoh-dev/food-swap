@@ -1,16 +1,16 @@
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { App } from "supertest/types";
+import type { App } from "supertest/types.js";
 import { DataSource, IsNull, Not } from "typeorm";
 import type { MockInstance } from "vitest";
 
-import { AppModule } from "../src/app.module";
-import { resetRateLimits } from "./setup/rate-limits";
-import { Listing, ListingType } from "../src/listings/entities/listing.entity";
-import { Place } from "../src/places/entities/place.entity";
-import { PushService } from "../src/push/push.service";
-import { User } from "../src/users/entities/user.entity";
+import { AppModule } from "../src/app.module.ts";
+import { resetRateLimits } from "./setup/rate-limits.ts";
+import { Listing, ListingType } from "../src/listings/entities/listing.entity.ts";
+import { Place } from "../src/places/entities/place.entity.ts";
+import { PushService } from "../src/push/push.service.ts";
+import { User } from "../src/users/entities/user.entity.ts";
 
 const PASSWORD = "Tomate123!";
 const IN_ONE_WEEK = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);

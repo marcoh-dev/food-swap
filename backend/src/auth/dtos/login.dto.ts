@@ -1,7 +1,7 @@
 import { Transform } from "class-transformer";
 import { IsNotEmpty, IsString } from "class-validator";
 
-import { trimString } from "../../common/utils/trim-string";
+import { trimString } from "../../common/utils/trim-string.ts";
 
 export class LoginDto {
 	@IsString()
