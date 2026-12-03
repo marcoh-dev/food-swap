@@ -36,7 +36,14 @@ export default function SearchResults() {
 			}
 			countAboveSort
 			// Opens the form with the current search, to change it
-			header={<SearchTrigger term={term} place={place} placeholder="Suche anpassen" />}
+			header={
+				<SearchTrigger
+					term={term}
+					place={place}
+					category={category}
+					placeholder="Suche anpassen"
+				/>
+			}
 		/>
 	);
 }
