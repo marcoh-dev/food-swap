@@ -37,13 +37,14 @@ export default function Search() {
 				<SearchBar
 					defaultTerm={term}
 					defaultPlace={place}
+					defaultCategory={category}
 					autoFocus
 					onSearch={(search) =>
 						// Back to the open results screen with the new search; otherwise the results
 						// screen takes the modal's place
 						router.dismissTo({
 							pathname: "/search-results",
-							params: { ...search, ...(category && { category }) },
+							params: search,
 						})
 					}
 				/>
