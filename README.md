@@ -91,6 +91,7 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 | `@food-swap/shared/schemas/user`      | zod schemas for login, registration and profile, with their validation messages                                                                             |
 | `@food-swap/shared/dates`             | dates and times in Berlin time (`getDaysUntil`, `getBerlinDay`, `formatTime`, `formatDate`), the "ends soon" limit and the end date and deletion labels     |
 | `@food-swap/shared/places`            | places as text: `formatPlace` shows a place as "PLZ Ort" (e.g. `22765 Hamburg`), or just the name if it has no postal code                                  |
+| `@food-swap/shared/radius`            | radius search around a place: the steps (`RADIUS_OPTIONS_KM`, `RADIUS_STEPS`), `parseRadius` for search parameters and `radiusLabel` (e.g. "+5 km")         |
 | `@food-swap/shared/sorting`           | sort options as text: `SORT_LABELS` names each sort option for the menu (e.g. `endingSoon` → "Endet bald")                                                  |
 | `@food-swap/shared/chat-notification` | `chatNotification`: title and text of the notification for a new chat message (web in-tab notification and push), long messages shortened to 100 characters |
 | `@food-swap/shared/reserved-names`    | `isReservedName`: usernames and profile names reserved for the team or mistakable for app texts (e.g. `admin`, `Gelöschtes Konto`)                          |

@@ -1,4 +1,5 @@
 import { formatPlace } from "@food-swap/shared/places";
+import { parseRadius } from "@food-swap/shared/radius";
 import type { SortOption } from "@food-swap/shared/types";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -14,11 +15,7 @@ import SearchBar from "@/components/search/SearchBar";
 import { SearchPlaceProvider } from "@/components/search/SearchPlaceContext";
 import { Announcement } from "@/components/shared/Announcement";
 import { getCategories } from "@/lib/categories.service";
-import {
-	LISTING_VIEW_CLASSES,
-	parseRadius,
-	SEARCH_FORM_ID,
-} from "@/lib/constants/listing.constants";
+import { LISTING_VIEW_CLASSES, SEARCH_FORM_ID } from "@/lib/constants/listing.constants";
 import { pageTitles } from "@/lib/constants/titles.constants";
 import { WELCOME_DISMISSED_COOKIE } from "@/lib/constants/welcome.constants";
 import { getListings } from "@/lib/listings.service";

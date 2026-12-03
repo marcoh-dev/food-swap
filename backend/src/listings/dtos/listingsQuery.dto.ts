@@ -1,3 +1,4 @@
+import { RADIUS_OPTIONS_KM } from "@food-swap/shared/radius";
 import { SEARCH_TERM_MAX_LENGTH } from "@food-swap/shared/schemas/listing";
 import { SORT_OPTIONS } from "@food-swap/shared/sorting";
 import type { SortOption } from "@food-swap/shared/types";
@@ -7,8 +8,6 @@ import { IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator"
 
 import { PaginationQueryDto } from "../../common/dtos/paginationQuery.dto.ts";
 import { toSlugArray } from "../../common/utils/trim-string.ts";
-
-const RADIUS_OPTIONS_KM = [5, 10, 20, 50];
 
 export class ListingsQueryDto extends OmitType(PaginationQueryDto, ["sort"] as const) {
 	@IsOptional()
