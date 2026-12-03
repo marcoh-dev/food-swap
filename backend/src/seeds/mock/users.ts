@@ -1,5 +1,7 @@
-// `createdAt` is "today-N HH:mm": registered N days before the seed runs, in
-// Berlin time.
+/**
+ * `createdAt` is "today-N HH:mm": registered N days before the seed runs, in
+ * Berlin time.
+ */
 export type MockUser = {
 	key: string;
 	username: string;

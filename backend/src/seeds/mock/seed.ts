@@ -1,12 +1,19 @@
+import { getBerlinDay, shiftDay } from "@food-swap/shared/dates";
+import { endDateRules } from "@food-swap/shared/endDate";
+import {
+	PASSWORD_MAX_LENGTH,
+	PASSWORD_MIN_LENGTH,
+	PASSWORD_PATTERNS,
+} from "@food-swap/shared/schemas/user";
 import * as bcrypt from "bcrypt";
 import { createHash } from "crypto";
 import { EntityManager } from "typeorm";
 
-import { mockChats } from "./chats";
-import { MockListing, mockListings } from "./listings";
-import { MOCK_USERNAME_PREFIX, MockUser, mockUsers } from "./users";
-import { berlinDay, berlinTime, endOfDay, shiftDay } from "../../common/utils/berlin-date";
-import { AppDataSource } from "../../data-source";
+import { mockChats } from "./chats.ts";
+import { MockListing, mockListings } from "./listings.ts";
+import { MOCK_USERNAME_PREFIX, MockUser, mockUsers } from "./users.ts";
+import { berlinTime, endOfDay } from "../../common/utils/berlin-date.ts";
+import { AppDataSource } from "../../data-source.ts";
 
 // Seeds mock users, listings and chats, or removes them again with --remove.
 // Every row gets a fixed id derived from its key, so running the seed twice
@@ -14,7 +21,6 @@ import { AppDataSource } from "../../data-source";
 
 const SALT_ROUNDS = 12;
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
-const MAX_END_MONTHS = 6;
 
 type Places = Map<string, string>;
 type Lookup = Map<string, string>;
@@ -31,7 +37,7 @@ function resolveDay(value: string, now: Date): string {
 	const match = /^today(?:-(\d+))?/.exec(value);
 	if (!match) return value;
 
-	const day = shiftDay(berlinDay(now), { days: -Number(match[1] ?? 0) });
+	const day = shiftDay(getBerlinDay(now), { days: -Number(match[1] ?? 0) });
 	return day + value.slice(match[0].length);
 }
 
@@ -67,15 +73,14 @@ function check(condition: boolean, message: string): void {
 
 function checkPassword(password: string | undefined): string {
 	check(
-		password !== undefined && password.length >= 8 && password.length <= 64,
-		"Set SEED_PASSWORD to the password of the mock users (8–64 characters).",
+		password !== undefined &&
+			password.length >= PASSWORD_MIN_LENGTH &&
+			password.length <= PASSWORD_MAX_LENGTH,
+		`Set SEED_PASSWORD to the password of the mock users (${PASSWORD_MIN_LENGTH}–${PASSWORD_MAX_LENGTH} characters).`,
 	);
 	const value = password as string;
 	check(
-		/[A-Z]/.test(value) &&
-			/[a-z]/.test(value) &&
-			/[0-9]/.test(value) &&
-			/[^A-Za-z0-9]/.test(value),
+		Object.values(PASSWORD_PATTERNS).every((pattern) => pattern.test(value)),
 		"SEED_PASSWORD needs an uppercase and a lowercase letter, a number and a special character.",
 	);
 	return value;
@@ -170,8 +175,8 @@ function validate(now: Date, places: Places, categories: Lookup, tags: Lookup): 
 			`${where}: has to last at least one day`,
 		);
 		check(
-			lastDay <= shiftDay(createdDay, { months: MAX_END_MONTHS }),
-			`${where}: ends more than ${MAX_END_MONTHS} months after creation`,
+			lastDay <= shiftDay(createdDay, { months: endDateRules.maxMonths }),
+			`${where}: ends more than ${endDateRules.maxMonths} months after creation`,
 		);
 	}
 

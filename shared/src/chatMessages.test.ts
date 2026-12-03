@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { isSameMessageGroup } from "./chatMessages";
-import type { ChatMessage } from "./types";
+import { isSameMessageGroup } from "./chatMessages.ts";
+import type { ChatMessage } from "./types/index.ts";
 
 function message(senderId: string | null, createdAt: string): ChatMessage {
 	return { id: createdAt, chatId: "chat-1", senderId, content: "Hallo", createdAt };

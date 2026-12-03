@@ -2,8 +2,8 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { DataSource, type MigrationInterface } from "typeorm";
 
-import { testDatabaseUrl } from "./test-database";
-import { AppDataSource } from "../../src/data-source";
+import { testDatabaseUrl } from "./test-database.ts";
+import { AppDataSource } from "../../src/data-source.ts";
 
 async function createDatabaseIfMissing(url: string): Promise<void> {
 	const serverUrl = new URL(url);

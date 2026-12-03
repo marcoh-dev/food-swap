@@ -3,12 +3,12 @@ import { Test } from "@nestjs/testing";
 import { ThrottlerStorage, type ThrottlerStorageService } from "@nestjs/throttler";
 import { createHash } from "node:crypto";
 import request from "supertest";
-import { App } from "supertest/types";
+import type { App } from "supertest/types.js";
 import { DataSource } from "typeorm";
 
-import { AppModule } from "../src/app.module";
-import { resetRateLimits } from "./setup/rate-limits";
-import { GENERAL_LIMIT, LOGIN_LIMIT, REGISTRATION_LIMIT } from "../src/common/rateLimits";
+import { AppModule } from "../src/app.module.ts";
+import { resetRateLimits } from "./setup/rate-limits.ts";
+import { GENERAL_LIMIT, LOGIN_LIMIT, REGISTRATION_LIMIT } from "../src/common/rateLimits.ts";
 
 const PASSWORD = "Tomate123!";
 

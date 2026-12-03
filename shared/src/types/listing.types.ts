@@ -1,8 +1,8 @@
-import type { Category } from "./category.types";
-import type { PaginationMetaResponse } from "./pagination.types";
-import type { Place } from "./place.types";
-import type { Tag } from "./tag.types";
-import type { User } from "./user.types";
+import type { Category } from "./category.types.ts";
+import type { PaginationMetaResponse } from "./pagination.types.ts";
+import type { Place } from "./place.types.ts";
+import type { Tag } from "./tag.types.ts";
+import type { User } from "./user.types.ts";
 
 export type ListingResponse = {
 	id: string;

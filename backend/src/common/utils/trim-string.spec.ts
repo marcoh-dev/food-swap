@@ -1,6 +1,6 @@
 import type { TransformFnParams } from "class-transformer";
 
-import { toSlugArray, trimString } from "./trim-string";
+import { toSlugArray, trimString } from "./trim-string.ts";
 
 // trimString is used in @Transform(), which passes more than the value
 const trim = (value: unknown) => trimString({ value } as TransformFnParams);

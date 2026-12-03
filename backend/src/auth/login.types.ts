@@ -1,6 +1,6 @@
 import { Request } from "express";
 
-import { User } from "../users/entities/user.entity";
+import { User } from "../users/entities/user.entity.ts";
 
 export type Payload = {
 	sub: string;

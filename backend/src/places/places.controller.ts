@@ -10,11 +10,11 @@ import {
 	SerializeOptions,
 } from "@nestjs/common";
 
-import { NearestPlaceDto } from "./dtos/nearestPlace.dto";
-import { PlaceResponseDto } from "./dtos/placeResponse.dto";
-import { PlacesQueryDto } from "./dtos/placesQuery.dto";
-import { PlacesService } from "./places.service";
-import { Public } from "../common/decorators/public.decorator";
+import { NearestPlaceDto } from "./dtos/nearestPlace.dto.ts";
+import { PlaceResponseDto } from "./dtos/placeResponse.dto.ts";
+import { PlacesQueryDto } from "./dtos/placesQuery.dto.ts";
+import { PlacesService } from "./places.service.ts";
+import { Public } from "../common/decorators/public.decorator.ts";
 
 @Controller("places")
 export class PlacesController {

@@ -1,3 +1,4 @@
+import { REFRESH_TOKEN_DAYS } from "@food-swap/shared/auth";
 import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -5,12 +6,11 @@ import * as bcrypt from "bcrypt";
 import { createHash, randomBytes } from "node:crypto";
 import { LessThan, MoreThan, Repository } from "typeorm";
 
-import { REFRESH_TOKEN_DAYS } from "./auth.constants";
-import { RefreshToken } from "./entities/refreshToken.entity";
-import { ChatsGateway } from "../chats/chats.gateway";
-import { PushService } from "../push/push.service";
-import { User } from "../users/entities/user.entity";
-import { UsersService } from "../users/users.service";
+import { RefreshToken } from "./entities/refreshToken.entity.ts";
+import { ChatsGateway } from "../chats/chats.gateway.ts";
+import { PushService } from "../push/push.service.ts";
+import { User } from "../users/entities/user.entity.ts";
+import { UsersService } from "../users/users.service.ts";
 
 const USED_REFRESH_TOKEN_SECONDS = 60;
 

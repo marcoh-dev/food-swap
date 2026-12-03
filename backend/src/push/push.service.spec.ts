@@ -3,8 +3,8 @@ import type { ConfigService } from "@nestjs/config";
 import type { Repository } from "typeorm";
 import { sendNotification, WebPushError } from "web-push";
 
-import { PushSubscription, PushSubscriptionType } from "./entities/pushSubscription.entity";
-import { CHAT_CHANNEL_ID, PushService } from "./push.service";
+import { PushSubscription, PushSubscriptionType } from "./entities/pushSubscription.entity.ts";
+import { CHAT_CHANNEL_ID, PushService } from "./push.service.ts";
 
 // The real WebPushError stays (for instanceof); nothing is sent to a real push service
 vi.mock("web-push", async (importOriginal) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isReservedName, normalizeName } from "./reservedNames";
+import { isReservedName, normalizeName } from "./reservedNames.ts";
 
 describe("normalizeName", () => {
 	it("ignores case, separators and common digit replacements", () => {

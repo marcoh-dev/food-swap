@@ -7,8 +7,9 @@ import {
 	ManyToOne,
 	PrimaryGeneratedColumn,
 } from "typeorm";
+import type { Relation } from "typeorm";
 
-import { User } from "../../users/entities/user.entity";
+import { User } from "../../users/entities/user.entity.ts";
 
 /** Where a push goes: a browser (web push, #112) or the app (Expo push token, #176). */
 export enum PushSubscriptionType {
@@ -31,7 +32,7 @@ export class PushSubscription {
 
 	@ManyToOne(() => User, { onDelete: "CASCADE" })
 	@JoinColumn({ name: "userId" })
-	user!: User;
+	user!: Relation<User>;
 
 	@Column({ type: "enum", enum: PushSubscriptionType })
 	type!: PushSubscriptionType;

@@ -15,6 +15,7 @@
 		"rootDir": "./",
 		"outDir": "./dist",
 		"incremental": true,
+		"rewriteRelativeImportExtensions": true,
 		"skipLibCheck": true,
 		"strict": true,
 		"noUncheckedIndexedAccess": true,
