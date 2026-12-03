@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import { View } from "react-native";
 
 import Carousel from "@/components/Carousel";
+import { CategoryRow } from "@/components/categories/CategoryRow";
 import { ListingsList } from "@/components/listings/ListingsList";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { Text } from "@/components/ui/text";
@@ -23,6 +24,7 @@ export default function Listings() {
 						<Text variant="h1">FoodSwap</Text>
 					</View>
 					<SearchTrigger />
+					<CategoryRow />
 					<Carousel />
 					<Text variant="h2" className="mt-2 -mb-2 font-heading text-section">
 						Frisch geteilt

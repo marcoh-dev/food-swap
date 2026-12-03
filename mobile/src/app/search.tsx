@@ -9,9 +9,14 @@ import { usePlace } from "@/hooks/usePlace";
 export default function Search() {
 	const router = useRouter();
 	// Prefilled when opened from the results screen with the current search
-	const { term = "", place: placeSlug } = useLocalSearchParams<{
+	const {
+		term = "",
+		place: placeSlug,
+		category,
+	} = useLocalSearchParams<{
 		term?: string;
 		place?: string;
+		category?: string;
 	}>();
 	// The URL only has the place's slug; the field shows the whole place
 	const { data: place } = usePlace(placeSlug);
@@ -32,11 +37,15 @@ export default function Search() {
 				<SearchBar
 					defaultTerm={term}
 					defaultPlace={place}
+					defaultCategory={category}
 					autoFocus
 					onSearch={(search) =>
 						// Back to the open results screen with the new search; otherwise the results
 						// screen takes the modal's place
-						router.dismissTo({ pathname: "/search-results", params: search })
+						router.dismissTo({
+							pathname: "/search-results",
+							params: search,
+						})
 					}
 				/>
 			</KeyboardAwareScrollView>
