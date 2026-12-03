@@ -45,3 +45,6 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter backend test:integration
       - run: pnpm build
+      # Catches what tests miss, e.g. an entity relation without Relation<…> (see "Backend as ES module" in the README)
+      - name: Check that the built backend loads
+        run: node --input-type=module -e "await import('./backend/dist/app.module.js')"
