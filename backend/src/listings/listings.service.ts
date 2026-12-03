@@ -1,3 +1,4 @@
+import { getBerlinDay, shiftDay, TIME_ZONE } from "@food-swap/shared/dates";
 import {
 	BadRequestException,
 	ConflictException,
@@ -19,14 +20,7 @@ import { Listing, ListingStatus } from "./entities/listing.entity.ts";
 import { CategoriesService } from "../categories/category.service.ts";
 import { PaginationMetaResponseDto } from "../common/dtos/paginationMetaResponse.dto.ts";
 import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto.ts";
-import {
-	berlinDay,
-	berlinTime,
-	endOfDay,
-	isCalendarDay,
-	shiftDay,
-	TIME_ZONE,
-} from "../common/utils/berlin-date.ts";
+import { berlinTime, endOfDay, isCalendarDay } from "../common/utils/berlin-date.ts";
 import { escapeLike } from "../common/utils/escape-like.ts";
 import { Place } from "../places/entities/place.entity.ts";
 import { PlacesService } from "../places/places.service.ts";
@@ -280,7 +274,7 @@ export class ListingsService implements OnApplicationBootstrap {
 
 	async create(listingPayload: CreateListingDto, currentUser: User) {
 		const createdAt = new Date();
-		const today = berlinDay(createdAt);
+		const today = getBerlinDay(createdAt);
 		const endDate = this.toEndDate(
 			listingPayload.endDate ?? shiftDay(today, { days: END_DATE_RULES.defaultDays }),
 			today,
@@ -331,7 +325,7 @@ export class ListingsService implements OnApplicationBootstrap {
 		}
 
 		const endDate = listingPayload.endDate
-			? this.toEndDate(listingPayload.endDate, berlinDay(new Date()))
+			? this.toEndDate(listingPayload.endDate, getBerlinDay())
 			: undefined;
 
 		if (
@@ -444,7 +438,7 @@ export class ListingsService implements OnApplicationBootstrap {
 	}
 
 	async deleteExpired(now: Date, trigger: CleanupTrigger): Promise<number> {
-		const firstKeptDay = shiftDay(berlinDay(now), {
+		const firstKeptDay = shiftDay(getBerlinDay(now), {
 			days: -END_DATE_RULES.deleteAfterDays,
 		});
 		const result = await this.listings.delete({

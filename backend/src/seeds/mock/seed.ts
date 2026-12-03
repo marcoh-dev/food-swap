@@ -1,3 +1,4 @@
+import { getBerlinDay, shiftDay } from "@food-swap/shared/dates";
 import {
 	PASSWORD_MAX_LENGTH,
 	PASSWORD_MIN_LENGTH,
@@ -10,7 +11,7 @@ import { EntityManager } from "typeorm";
 import { mockChats } from "./chats.ts";
 import { MockListing, mockListings } from "./listings.ts";
 import { MOCK_USERNAME_PREFIX, MockUser, mockUsers } from "./users.ts";
-import { berlinDay, berlinTime, endOfDay, shiftDay } from "../../common/utils/berlin-date.ts";
+import { berlinTime, endOfDay } from "../../common/utils/berlin-date.ts";
 import { AppDataSource } from "../../data-source.ts";
 
 // Seeds mock users, listings and chats, or removes them again with --remove.
@@ -36,7 +37,7 @@ function resolveDay(value: string, now: Date): string {
 	const match = /^today(?:-(\d+))?/.exec(value);
 	if (!match) return value;
 
-	const day = shiftDay(berlinDay(now), { days: -Number(match[1] ?? 0) });
+	const day = shiftDay(getBerlinDay(now), { days: -Number(match[1] ?? 0) });
 	return day + value.slice(match[0].length);
 }
 
