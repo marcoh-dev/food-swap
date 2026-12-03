@@ -16,6 +16,8 @@ const END_DATE = "2026-11-20T22:59:59.999Z";
 
 describe("getBerlinDay", () => {
 	it("returns the Berlin day, not the UTC day", () => {
+		// 22:59 UTC is 23:59 in Berlin (winter time): still the same day
+		expect(getBerlinDay(new Date("2026-11-19T22:59:00Z"))).toBe("2026-11-19");
 		// 23:30 UTC is already 00:30 the next day in Berlin
 		expect(getBerlinDay(new Date("2026-11-19T23:30:00Z"))).toBe("2026-11-20");
 	});

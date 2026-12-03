@@ -1,4 +1,5 @@
 import { getBerlinDay, shiftDay } from "@food-swap/shared/dates";
+import { endDateRules } from "@food-swap/shared/endDate";
 import {
 	PASSWORD_MAX_LENGTH,
 	PASSWORD_MIN_LENGTH,
@@ -20,7 +21,6 @@ import { AppDataSource } from "../../data-source.ts";
 
 const SALT_ROUNDS = 12;
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
-const MAX_END_MONTHS = 6;
 
 type Places = Map<string, string>;
 type Lookup = Map<string, string>;
@@ -175,8 +175,8 @@ function validate(now: Date, places: Places, categories: Lookup, tags: Lookup): 
 			`${where}: has to last at least one day`,
 		);
 		check(
-			lastDay <= shiftDay(createdDay, { months: MAX_END_MONTHS }),
-			`${where}: ends more than ${MAX_END_MONTHS} months after creation`,
+			lastDay <= shiftDay(createdDay, { months: endDateRules.maxMonths }),
+			`${where}: ends more than ${endDateRules.maxMonths} months after creation`,
 		);
 	}
 
