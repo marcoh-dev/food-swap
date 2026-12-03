@@ -1,3 +1,4 @@
+import { isReservedName } from "@food-swap/shared/reserved-names";
 import {
 	BadRequestException,
 	ConflictException,
@@ -12,7 +13,6 @@ import { QueryFailedError, Repository } from "typeorm";
 import { CreateUserDto } from "./dtos/createUser.dto.ts";
 import { UpdateUserDto } from "./dtos/updateUser.dto.ts";
 import { User } from "./entities/user.entity.ts";
-import { isReservedName } from "./reservedNames.ts";
 import { Chat } from "../chats/entities/chat.entity.ts";
 import { PlacesService } from "../places/places.service.ts";
 

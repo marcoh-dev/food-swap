@@ -1,3 +1,4 @@
+import { SEARCH_TERM_MAX_LENGTH } from "@food-swap/shared/schemas/listing";
 import { OmitType } from "@nestjs/mapped-types";
 import { Transform, Type } from "class-transformer";
 import { IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator";
@@ -14,8 +15,7 @@ export class ListingsQueryDto extends OmitType(PaginationQueryDto, ["sort"] as c
 
 	@IsOptional()
 	@IsString()
-	// Same as SEARCH_TERM_MAX_LENGTH in @food-swap/shared (the backend can't import it)
-	@MaxLength(100)
+	@MaxLength(SEARCH_TERM_MAX_LENGTH)
 	term?: string;
 
 	@IsOptional()

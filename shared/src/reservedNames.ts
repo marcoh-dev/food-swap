@@ -1,5 +1,4 @@
-// Stored normalized (see normalizeName). The backend has a copy in
-// backend/src/users/reservedNames.ts; a backend test checks that both lists match.
+// Stored normalized (see normalizeName)
 const RESERVED_NAMES = [
 	"admin",
 	"administrator",

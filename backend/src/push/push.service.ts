@@ -1,3 +1,4 @@
+import { REFRESH_TOKEN_DAYS } from "@food-swap/shared/auth";
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Cron } from "@nestjs/schedule";
@@ -9,7 +10,6 @@ import { sendNotification, setVapidDetails, WebPushError } from "web-push";
 import type { CreatePushSubscriptionDto } from "./dtos/createPushSubscription.dto.ts";
 import { PushSubscription, PushSubscriptionType } from "./entities/pushSubscription.entity.ts";
 import type { PushMessage } from "./pushMessage.ts";
-import { REFRESH_TOKEN_DAYS } from "../auth/auth.constants.ts";
 import { TIME_ZONE } from "../common/utils/berlin-date.ts";
 
 // The push service's answer when a subscription no longer exists (unsubscribed or expired)

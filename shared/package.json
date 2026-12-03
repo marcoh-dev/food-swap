@@ -5,6 +5,7 @@
 	"exports": {
 		"./theme.css": "./theme.css",
 		"./types": "./src/types/index.ts",
+		"./auth": "./src/auth.ts",
 		"./chat-cache": "./src/chatCache.ts",
 		"./chat-messages": "./src/chatMessages.ts",
 		"./dates": "./src/dates.ts",
@@ -15,6 +16,7 @@
 		"./endDate": "./src/endDate.ts",
 		"./listing-payload": "./src/listingPayload.ts",
 		"./places": "./src/places.ts",
+		"./reserved-names": "./src/reservedNames.ts",
 		"./sorting": "./src/sorting.ts"
 	},
 	"scripts": {

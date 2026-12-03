@@ -1,15 +1,20 @@
+import {
+	PASSWORD_MAX_LENGTH,
+	PASSWORD_MIN_LENGTH,
+	PROFILE_NAME_MAX_LENGTH,
+	USERNAME_MAX_LENGTH,
+	USERNAME_MIN_LENGTH,
+	USERNAME_PATTERN,
+} from "@food-swap/shared/schemas/user";
 import { Transform } from "class-transformer";
 import { IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
 
 import { trimString } from "../../common/utils/trim-string.ts";
 
-/** Copy of USERNAME_PATTERN in shared/src/schemas/user.schemas.ts; createUser.dto.spec.ts compares them. */
-export const USERNAME_PATTERN = /^[A-Za-z0-9äöüÄÖÜß_.-]+$/;
-
 export class CreateUserDto {
 	@IsString()
-	@MinLength(5)
-	@MaxLength(20)
+	@MinLength(USERNAME_MIN_LENGTH)
+	@MaxLength(USERNAME_MAX_LENGTH)
 	@Transform(trimString)
 	@Matches(USERNAME_PATTERN, {
 		message: "Username may only contain letters, digits, _ . and -",
@@ -17,8 +22,8 @@ export class CreateUserDto {
 	username!: string;
 
 	@IsString()
-	@MinLength(8)
-	@MaxLength(64)
+	@MinLength(PASSWORD_MIN_LENGTH)
+	@MaxLength(PASSWORD_MAX_LENGTH)
 	@Transform(trimString)
 	@Matches(/[A-Z]/, {
 		message: "Password must contain at least one uppercase letter",
@@ -34,10 +39,9 @@ export class CreateUserDto {
 	})
 	password!: string;
 
-	// PROFILE_NAME_MAX_LENGTH in shared/src/schemas/user.schemas.ts
 	@IsOptional()
 	@IsString()
-	@MaxLength(40)
+	@MaxLength(PROFILE_NAME_MAX_LENGTH)
 	@Transform(trimString)
 	name?: string | null;
 }
