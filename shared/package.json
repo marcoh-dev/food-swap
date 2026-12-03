@@ -19,7 +19,8 @@
 		"./places": "./src/places.ts",
 		"./radius": "./src/radius.ts",
 		"./reserved-names": "./src/reservedNames.ts",
-		"./sorting": "./src/sorting.ts"
+		"./sorting": "./src/sorting.ts",
+		"./toasts": "./src/toasts.ts"
 	},
 	"scripts": {
 		"lint": "eslint .",
