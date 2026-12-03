@@ -10,12 +10,13 @@ export function useUpdateProfile(id: string) {
 
 	return useMutation({
 		mutationFn: (values: ProfileUpdate) => updateUser(id, values),
-		onSuccess: () => {
-			showToast("profile-saved");
-			return Promise.all([
+		onSuccess: async () => {
+			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY }),
 				queryClient.invalidateQueries({ queryKey: [...USERS_QUERY_KEY, id] }),
 			]);
+			// Now, when the form closes right after, not while it waits for the reload
+			showToast("profile-saved");
 		},
 	});
 }
