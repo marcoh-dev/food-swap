@@ -7,7 +7,7 @@ import { Text } from "@/components/ui/text";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { cn } from "@/lib/utils";
 
-// Sorting by distance isn't offered in the app yet, not even in a search with a place
+/** Sorting by distance isn't offered in the app yet, not even in a search with a place. */
 export const SORT_OPTIONS = sortOptions(false);
 
 type Props = ButtonProps & {
