@@ -17,6 +17,7 @@
 		"./endDate": "./src/endDate.ts",
 		"./listing-payload": "./src/listingPayload.ts",
 		"./places": "./src/places.ts",
+		"./radius": "./src/radius.ts",
 		"./reserved-names": "./src/reservedNames.ts",
 		"./sorting": "./src/sorting.ts"
 	},

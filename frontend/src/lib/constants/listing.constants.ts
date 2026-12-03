@@ -40,13 +40,6 @@ export const statusLabels: Record<ListingStatus, string> = {
 
 export const statusOrder: ListingStatus[] = ["pending", "active", "reserved", "deactivated"];
 
-export const RADIUS_OPTIONS_KM = [5, 10, 20, 50];
-
-export function parseRadius(value: string | undefined): number | undefined {
-	const radius = Number(value);
-	return RADIUS_OPTIONS_KM.includes(radius) ? radius : undefined;
-}
-
 export const SEARCH_FORM_ID = "listing-search";
 
 export const LISTING_VIEW_CLASSES: Record<"grid" | "list", string> = {

@@ -3,7 +3,10 @@ import { z } from "zod";
 import { validateEndDate } from "../endDate.ts";
 import { MISSING_PLACE_MESSAGE } from "../messages.ts";
 
-const TITLE_MAX_LENGTH = 100;
+// Limits of a listing; the backend checks the same
+export const TITLE_MAX_LENGTH = 100;
+export const DESCRIPTION_MAX_LENGTH = 2000;
+export const IMAGE_URL_MAX_LENGTH = 500;
 
 /** Longest search term: as long as a listing title, so a whole title can be searched. */
 export const SEARCH_TERM_MAX_LENGTH = TITLE_MAX_LENGTH;
@@ -28,11 +31,17 @@ export function createListingSchema(originalEndDate?: string) {
 			.string()
 			.trim()
 			.min(1, "Bitte gib eine Beschreibung ein.")
-			.max(2000, "Die Beschreibung darf höchstens 2000 Zeichen lang sein."),
+			.max(
+				DESCRIPTION_MAX_LENGTH,
+				`Die Beschreibung darf höchstens ${DESCRIPTION_MAX_LENGTH} Zeichen lang sein.`,
+			),
 		image: z
 			.string()
 			.trim()
-			.max(500, "Die URL darf höchstens 500 Zeichen lang sein.")
+			.max(
+				IMAGE_URL_MAX_LENGTH,
+				`Die URL darf höchstens ${IMAGE_URL_MAX_LENGTH} Zeichen lang sein.`,
+			)
 			.refine(isEmptyOrImageUrl, "Bitte gib eine gültige URL ein."),
 		placeId: z.string().min(1, MISSING_PLACE_MESSAGE),
 		categoryId: z.string().min(1, "Bitte wähle eine Kategorie."),

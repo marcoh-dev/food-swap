@@ -1,6 +1,7 @@
 import {
 	PASSWORD_MAX_LENGTH,
 	PASSWORD_MIN_LENGTH,
+	PASSWORD_PATTERNS,
 	PROFILE_NAME_MAX_LENGTH,
 	USERNAME_MAX_LENGTH,
 	USERNAME_MIN_LENGTH,
@@ -25,16 +26,16 @@ export class CreateUserDto {
 	@MinLength(PASSWORD_MIN_LENGTH)
 	@MaxLength(PASSWORD_MAX_LENGTH)
 	@Transform(trimString)
-	@Matches(/[A-Z]/, {
+	@Matches(PASSWORD_PATTERNS.uppercase, {
 		message: "Password must contain at least one uppercase letter",
 	})
-	@Matches(/[a-z]/, {
+	@Matches(PASSWORD_PATTERNS.lowercase, {
 		message: "Password must contain at least one lowercase letter",
 	})
-	@Matches(/[0-9]/, {
+	@Matches(PASSWORD_PATTERNS.digit, {
 		message: "Password must contain at least one number",
 	})
-	@Matches(/[^A-Za-z0-9]/, {
+	@Matches(PASSWORD_PATTERNS.specialCharacter, {
 		message: "Password must contain at least one special character",
 	})
 	password!: string;

@@ -1,5 +1,6 @@
 import { formatPlace } from "@food-swap/shared/places";
-import type { SortOption } from "@food-swap/shared/types";
+import { parseRadius } from "@food-swap/shared/radius";
+import { parseSort } from "@food-swap/shared/sorting";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -14,11 +15,7 @@ import SearchBar from "@/components/search/SearchBar";
 import { SearchPlaceProvider } from "@/components/search/SearchPlaceContext";
 import { Announcement } from "@/components/shared/Announcement";
 import { getCategories } from "@/lib/categories.service";
-import {
-	LISTING_VIEW_CLASSES,
-	parseRadius,
-	SEARCH_FORM_ID,
-} from "@/lib/constants/listing.constants";
+import { LISTING_VIEW_CLASSES, SEARCH_FORM_ID } from "@/lib/constants/listing.constants";
 import { pageTitles } from "@/lib/constants/titles.constants";
 import { WELCOME_DISMISSED_COOKIE } from "@/lib/constants/welcome.constants";
 import { getListings } from "@/lib/listings.service";
@@ -41,12 +38,7 @@ export default async function ListingsPage({ searchParams }: PageProps<"/listing
 	const term = getParam(params.term);
 	const placeSlug = getParam(params.place);
 	const selectedPlace = placeSlug ? await getPlaceBySlug(placeSlug) : null;
-	const sort: SortOption =
-		params.sort === "endingSoon"
-			? "endingSoon"
-			: params.sort === "nearest" && selectedPlace
-				? "nearest"
-				: "newest";
+	const sort = parseSort(params.sort, Boolean(selectedPlace));
 
 	const view = params.view === "list" ? "list" : "grid";
 	const radius = selectedPlace ? parseRadius(getParam(params.radius)) : undefined;

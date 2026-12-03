@@ -1,11 +1,9 @@
+import { CHAT_MESSAGE_MAX_LENGTH } from "@food-swap/shared/chat-messages";
 import { SymbolView } from "expo-symbols";
 import { TextInput, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { useThemeColor } from "@/hooks/useThemeColor";
-
-// The same limit as the web and the backend
-const MAX_LENGTH = 2000;
 
 type ChatInputProps = {
 	value: string;
@@ -30,7 +28,7 @@ export function ChatInput({ value, onChangeText, onSend, canSend, placeholder }:
 					className="max-h-28 p-0 text-base text-foreground"
 					placeholderTextColor={mutedForeground}
 					multiline
-					maxLength={MAX_LENGTH}
+					maxLength={CHAT_MESSAGE_MAX_LENGTH}
 					placeholder={placeholder}
 					accessibilityLabel="Nachricht"
 					value={value}
