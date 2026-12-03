@@ -1,6 +1,6 @@
 import { formatPlace } from "@food-swap/shared/places";
 import { parseRadius } from "@food-swap/shared/radius";
-import type { SortOption } from "@food-swap/shared/types";
+import { parseSort } from "@food-swap/shared/sorting";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -38,12 +38,7 @@ export default async function ListingsPage({ searchParams }: PageProps<"/listing
 	const term = getParam(params.term);
 	const placeSlug = getParam(params.place);
 	const selectedPlace = placeSlug ? await getPlaceBySlug(placeSlug) : null;
-	const sort: SortOption =
-		params.sort === "endingSoon"
-			? "endingSoon"
-			: params.sort === "nearest" && selectedPlace
-				? "nearest"
-				: "newest";
+	const sort = parseSort(params.sort, Boolean(selectedPlace));
 
 	const view = params.view === "list" ? "list" : "grid";
 	const radius = selectedPlace ? parseRadius(getParam(params.radius)) : undefined;

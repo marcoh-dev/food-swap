@@ -1,4 +1,4 @@
-import { SORT_OPTIONS } from "@food-swap/shared/sorting";
+import { sortOptions } from "@food-swap/shared/sorting";
 import type { SortOption } from "@food-swap/shared/types";
 import { Type } from "class-transformer";
 import { IsEnum, IsIn, IsInt, IsOptional, Max, Min } from "class-validator";
@@ -25,6 +25,6 @@ export class PaginationQueryDto {
 
 	// A user's listings have no place to sort by distance from
 	@IsOptional()
-	@IsIn(SORT_OPTIONS.filter((option) => option !== "nearest"))
+	@IsIn(sortOptions(false))
 	sort?: Exclude<SortOption, "nearest">;
 }

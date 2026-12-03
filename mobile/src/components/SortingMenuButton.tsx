@@ -1,4 +1,4 @@
-import { SORT_LABELS } from "@food-swap/shared/sorting";
+import { SORT_LABELS, sortOptions } from "@food-swap/shared/sorting";
 import type { SortOption } from "@food-swap/shared/types";
 import { SymbolView } from "expo-symbols";
 
@@ -7,8 +7,8 @@ import { Text } from "@/components/ui/text";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { cn } from "@/lib/utils";
 
-// The app has no search place, so it can't sort by distance
-export const SORT_OPTIONS = ["newest", "endingSoon"] as const satisfies readonly SortOption[];
+// Sorting by distance isn't offered in the app yet, not even in a search with a place
+export const SORT_OPTIONS = sortOptions(false);
 
 type Props = ButtonProps & {
 	sort: SortOption;
