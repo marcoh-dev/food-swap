@@ -101,6 +101,9 @@ export default function RootLayout() {
 											headerShown: true,
 											title: "Angebot",
 											headerBackButtonDisplayMode: "minimal",
+											// Not transparent: on iOS, opening the native status menu moved the content under a
+											// transparent header
+											headerTransparent: false,
 										}}
 									/>
 									<Stack.Screen

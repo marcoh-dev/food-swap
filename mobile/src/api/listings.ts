@@ -7,7 +7,7 @@ import type {
 	SortOption,
 } from "@food-swap/shared/types";
 
-import { del, get, patch, post } from "@/api/request";
+import { del, get, patch, patchWithoutResponse, post } from "@/api/request";
 
 export const LISTINGS_QUERY_KEY = ["listings"];
 export const LISTINGS_LIST_QUERY_KEY = [...LISTINGS_QUERY_KEY, "list"];
@@ -53,8 +53,9 @@ export function updateListing({
 	return patch<ListingResponse>(`/listings/${id}`, toNewListing(values, endDate));
 }
 
+// The backend answers with the listing without place, category and tags, so the answer isn't used
 export function updateListingStatus({ id, status }: { id: string; status: ListingStatus }) {
-	return patch<ListingResponse>(`/listings/${id}/status`, { status });
+	return patchWithoutResponse(`/listings/${id}/status`, { status });
 }
 
 export function deleteListing(id: string) {
