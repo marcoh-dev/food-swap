@@ -18,7 +18,7 @@ export function CategoryRow() {
 			</Text>
 			<FlatList
 				className="-mx-6"
-				contentContainerClassName="gap-2 px-6"
+				contentContainerClassName="gap-2 pr-6 pl-4"
 				data={categories}
 				keyExtractor={(category) => category.id}
 				horizontal
