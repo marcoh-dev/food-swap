@@ -1,8 +1,8 @@
 import { Controller, Get, SerializeOptions } from "@nestjs/common";
 
-import { TagResponseDto } from "./dtos/tagResponse.dto";
-import { TagsService } from "./tags.service";
-import { Public } from "../common/decorators/public.decorator";
+import { TagResponseDto } from "./dtos/tagResponse.dto.ts";
+import { TagsService } from "./tags.service.ts";
+import { Public } from "../common/decorators/public.decorator.ts";
 
 @Controller("tags")
 export class TagsController {

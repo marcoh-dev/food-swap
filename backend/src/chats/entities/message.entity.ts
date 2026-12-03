@@ -8,9 +8,10 @@ import {
 	ManyToOne,
 	PrimaryGeneratedColumn,
 } from "typeorm";
+import type { Relation } from "typeorm";
 
-import { Chat } from "./chat.entity";
-import { User } from "../../users/entities/user.entity";
+import { Chat } from "./chat.entity.ts";
+import { User } from "../../users/entities/user.entity.ts";
 
 @Entity("messages")
 @Index(["chatId", "createdAt"])
@@ -27,14 +28,14 @@ export class Message {
 		nullable: false,
 	})
 	@JoinColumn({ name: "chatId" })
-	chat!: Chat;
+	chat!: Relation<Chat>;
 
 	@Column({ type: "uuid", nullable: true })
 	senderId!: string | null;
 
 	@ManyToOne(() => User, { onDelete: "SET NULL", nullable: true })
 	@JoinColumn({ name: "senderId" })
-	sender!: User | null;
+	sender!: Relation<User | null>;
 
 	@Column({ type: "varchar", length: 2000 })
 	content!: string;

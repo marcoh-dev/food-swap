@@ -4,21 +4,30 @@ import {
 	MISSING_PLACE_MESSAGE,
 	NAME_UNAVAILABLE_MESSAGE,
 	USERNAME_UNAVAILABLE_MESSAGE,
-} from "../messages";
-import { isReservedName } from "../reservedNames";
+} from "../messages.ts";
+import { isReservedName } from "../reservedNames.ts";
 
 /**
  * Letters (incl. ä, ö, ü, ß), digits, "_", "." and "-": no lookalike letters from other scripts
- * (e.g. a Cyrillic "А" in "Аdmin"). The backend has a copy in createUser.dto.ts.
+ * (e.g. a Cyrillic "А" in "Аdmin").
  */
 export const USERNAME_PATTERN = /^[A-Za-z0-9äöüÄÖÜß_.-]+$/;
 
-// Limits of a new account; the backend has a copy in createUser.dto.ts
+// Limits of a new account
 export const USERNAME_MIN_LENGTH = 5;
 export const USERNAME_MAX_LENGTH = 20;
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 64;
-// Long enough for e.g. "Gemüsegarten Familie Müller", short enough for chat headers and lists
+
+/** What a password must contain besides its length; the backend checks the same patterns. */
+export const PASSWORD_PATTERNS = {
+	uppercase: /[A-Z]/,
+	lowercase: /[a-z]/,
+	digit: /[0-9]/,
+	specialCharacter: /[^A-Za-z0-9]/,
+};
+
+/** Long enough for e.g. "Gemüsegarten Familie Müller", short enough for chat headers and lists. */
 export const PROFILE_NAME_MAX_LENGTH = 40;
 
 /** Shown below the username field when registering: the rules of `registrationSchema`. */
@@ -67,10 +76,19 @@ export const registrationSchema = z.object({
 			PASSWORD_MAX_LENGTH,
 			`Das Passwort darf höchstens ${PASSWORD_MAX_LENGTH} Zeichen lang sein.`,
 		)
-		.regex(/[A-Z]/, "Das Passwort muss mindestens einen Großbuchstaben enthalten.")
-		.regex(/[a-z]/, "Das Passwort muss mindestens einen Kleinbuchstaben enthalten.")
-		.regex(/[0-9]/, "Das Passwort muss mindestens eine Zahl enthalten.")
-		.regex(/[^A-Za-z0-9]/, "Das Passwort muss mindestens ein Sonderzeichen enthalten."),
+		.regex(
+			PASSWORD_PATTERNS.uppercase,
+			"Das Passwort muss mindestens einen Großbuchstaben enthalten.",
+		)
+		.regex(
+			PASSWORD_PATTERNS.lowercase,
+			"Das Passwort muss mindestens einen Kleinbuchstaben enthalten.",
+		)
+		.regex(PASSWORD_PATTERNS.digit, "Das Passwort muss mindestens eine Zahl enthalten.")
+		.regex(
+			PASSWORD_PATTERNS.specialCharacter,
+			"Das Passwort muss mindestens ein Sonderzeichen enthalten.",
+		),
 });
 
 export const profileSchema = z

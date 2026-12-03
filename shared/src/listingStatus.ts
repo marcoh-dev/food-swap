@@ -1,4 +1,4 @@
-import type { ListingStatus } from "./types";
+import type { ListingStatus } from "./types/index.ts";
 
 /** The statuses a listing can change to, like in the backend; "pending" can't be changed. */
 export const statusTransitions: Partial<Record<ListingStatus, ListingStatus[]>> = {

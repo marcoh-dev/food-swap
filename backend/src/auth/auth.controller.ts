@@ -12,15 +12,15 @@ import {
 import { AuthGuard } from "@nestjs/passport";
 import { Throttle } from "@nestjs/throttler";
 
-import { AuthService } from "./auth.service";
-import { LoginDto } from "./dtos/login.dto";
-import { RefreshTokenDto } from "./dtos/refreshToken.dto";
-import type { AuthenticatedRequest } from "./login.types";
-import { Public } from "../common/decorators/public.decorator";
-import { LOGIN_LIMIT, REGISTRATION_LIMIT } from "../common/rateLimits";
-import { CreateUserDto } from "../users/dtos/createUser.dto";
-import { CurrentUserResponseDto } from "../users/dtos/currentUserResponse.dto";
-import { UsersService } from "../users/users.service";
+import { AuthService } from "./auth.service.ts";
+import { LoginDto } from "./dtos/login.dto.ts";
+import { RefreshTokenDto } from "./dtos/refreshToken.dto.ts";
+import type { AuthenticatedRequest } from "./login.types.ts";
+import { Public } from "../common/decorators/public.decorator.ts";
+import { LOGIN_LIMIT, REGISTRATION_LIMIT } from "../common/rateLimits.ts";
+import { CreateUserDto } from "../users/dtos/createUser.dto.ts";
+import { CurrentUserResponseDto } from "../users/dtos/currentUserResponse.dto.ts";
+import { UsersService } from "../users/users.service.ts";
 
 @Controller("auth")
 export class AuthController {

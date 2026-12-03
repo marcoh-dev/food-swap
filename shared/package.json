@@ -1,11 +1,14 @@
 {
 	"name": "@food-swap/shared",
 	"private": true,
+	"type": "module",
 	"exports": {
 		"./theme.css": "./theme.css",
 		"./types": "./src/types/index.ts",
+		"./auth": "./src/auth.ts",
 		"./chat-cache": "./src/chatCache.ts",
 		"./chat-messages": "./src/chatMessages.ts",
+		"./chat-notification": "./src/chatNotification.ts",
 		"./dates": "./src/dates.ts",
 		"./messages": "./src/messages.ts",
 		"./schemas/user": "./src/schemas/user.schemas.ts",
@@ -14,6 +17,8 @@
 		"./endDate": "./src/endDate.ts",
 		"./listing-payload": "./src/listingPayload.ts",
 		"./places": "./src/places.ts",
+		"./radius": "./src/radius.ts",
+		"./reserved-names": "./src/reservedNames.ts",
 		"./sorting": "./src/sorting.ts",
 		"./listing-status": "./src/listingStatus.ts"
 	},

@@ -1,17 +1,18 @@
+import { getBerlinDay, shiftDay } from "@food-swap/shared/dates";
 import { INestApplication, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { App } from "supertest/types";
+import type { App } from "supertest/types.js";
 import { DataSource, IsNull, Not, Repository } from "typeorm";
 
-import { AppModule } from "../src/app.module";
-import { Chat } from "../src/chats/entities/chat.entity";
-import { berlinDay, berlinTime, endOfDay, shiftDay } from "../src/common/utils/berlin-date";
-import { Listing, ListingStatus, ListingType } from "../src/listings/entities/listing.entity";
-import { ListingsService } from "../src/listings/listings.service";
-import { Place } from "../src/places/entities/place.entity";
-import { User } from "../src/users/entities/user.entity";
+import { AppModule } from "../src/app.module.ts";
+import { Chat } from "../src/chats/entities/chat.entity.ts";
+import { berlinTime, endOfDay } from "../src/common/utils/berlin-date.ts";
+import { Listing, ListingStatus, ListingType } from "../src/listings/entities/listing.entity.ts";
+import { ListingsService } from "../src/listings/listings.service.ts";
+import { Place } from "../src/places/entities/place.entity.ts";
+import { User } from "../src/users/entities/user.entity.ts";
 
 // A listing ending on 20.11. is kept on end day + 28 (18.12.) and deleted on end day + 29 (19.12.)
 const END_DAY = "2026-11-20";
@@ -23,7 +24,7 @@ const CLEANUP_SECRET = "test-cleanup-secret";
 // The nightly cron job runs at 03:00 Berlin time
 const runAt = (day: string) => berlinTime(`${day} 03:00`);
 // Ended 29 days ago, so it is due today
-const overdueDay = () => shiftDay(berlinDay(new Date()), { days: -29 });
+const overdueDay = () => shiftDay(getBerlinDay(), { days: -29 });
 
 describe("Deleting expired listings (integration)", () => {
 	let app: INestApplication<App>;

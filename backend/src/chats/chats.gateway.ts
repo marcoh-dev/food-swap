@@ -3,8 +3,8 @@ import { OnGatewayConnection, WebSocketGateway, WebSocketServer } from "@nestjs/
 import { instanceToPlain } from "class-transformer";
 import { Server, Socket } from "socket.io";
 
-import { MessageResponseDto } from "./dtos/messageResponse.dto";
-import type { Payload } from "../auth/login.types";
+import { MessageResponseDto } from "./dtos/messageResponse.dto.ts";
+import type { Payload } from "../auth/login.types.ts";
 
 @WebSocketGateway({
 	cors: {

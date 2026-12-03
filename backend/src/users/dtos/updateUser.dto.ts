@@ -1,7 +1,7 @@
 import { OmitType, PartialType } from "@nestjs/mapped-types";
 import { IsOptional, IsUUID, ValidateIf } from "class-validator";
 
-import { CreateUserDto } from "./createUser.dto";
+import { CreateUserDto } from "./createUser.dto.ts";
 
 export class UpdateUserDto extends PartialType(OmitType(CreateUserDto, ["username"] as const)) {
 	@IsOptional()

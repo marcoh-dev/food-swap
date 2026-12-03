@@ -1,7 +1,7 @@
 import { Expose, Type } from "class-transformer";
 
-import { ListingResponseDto } from "./listingResponse.dto";
-import { PaginationMetaResponseDto } from "../../common/dtos/paginationMetaResponse.dto";
+import { ListingResponseDto } from "./listingResponse.dto.ts";
+import { PaginationMetaResponseDto } from "../../common/dtos/paginationMetaResponse.dto.ts";
 
 export class PaginatedListingsResponseDto {
 	@Expose()

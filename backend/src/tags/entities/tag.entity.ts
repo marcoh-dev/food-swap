@@ -1,6 +1,7 @@
 import { Column, Entity, ManyToMany, PrimaryGeneratedColumn } from "typeorm";
+import type { Relation } from "typeorm";
 
-import { Listing } from "../../listings/entities/listing.entity";
+import { Listing } from "../../listings/entities/listing.entity.ts";
 
 @Entity("tags")
 export class Tag {
@@ -14,5 +15,5 @@ export class Tag {
 	name!: string;
 
 	@ManyToMany(() => Listing, (listing) => listing.tags)
-	listings!: Listing[];
+	listings!: Relation<Listing[]>;
 }

@@ -13,14 +13,14 @@ import {
 	SerializeOptions,
 } from "@nestjs/common";
 
-import { UserResponseDto } from "./dtos/userResponse.dto";
-import { UsersService } from "./users.service";
-import type { AuthenticatedRequest } from "../auth/login.types";
-import { UpdateUserDto } from "./dtos/updateUser.dto";
-import { Public } from "../common/decorators/public.decorator";
-import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto";
-import { PaginatedListingsResponseDto } from "../listings/dtos/paginatedListingsResponse.dto";
-import { ListingsService } from "../listings/listings.service";
+import { UserResponseDto } from "./dtos/userResponse.dto.ts";
+import { UsersService } from "./users.service.ts";
+import type { AuthenticatedRequest } from "../auth/login.types.ts";
+import { UpdateUserDto } from "./dtos/updateUser.dto.ts";
+import { Public } from "../common/decorators/public.decorator.ts";
+import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto.ts";
+import { PaginatedListingsResponseDto } from "../listings/dtos/paginatedListingsResponse.dto.ts";
+import { ListingsService } from "../listings/listings.service.ts";
 
 @Controller("users")
 export class UsersController {

@@ -1,7 +1,9 @@
+import { sortOptions } from "@food-swap/shared/sorting";
+import type { SortOption } from "@food-swap/shared/types";
 import { Type } from "class-transformer";
 import { IsEnum, IsIn, IsInt, IsOptional, Max, Min } from "class-validator";
 
-import { ListingType } from "../../listings/entities/listing.entity";
+import { ListingType } from "../../listings/entities/listing.entity.ts";
 
 export class PaginationQueryDto {
 	@IsOptional()
@@ -21,7 +23,8 @@ export class PaginationQueryDto {
 	@IsEnum(ListingType)
 	type?: ListingType;
 
+	// A user's listings have no place to sort by distance from
 	@IsOptional()
-	@IsIn(["newest", "endingSoon"])
-	sort?: "newest" | "endingSoon";
+	@IsIn(sortOptions(false))
+	sort?: Exclude<SortOption, "nearest">;
 }

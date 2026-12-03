@@ -1,8 +1,8 @@
 import { Controller, Get, SerializeOptions } from "@nestjs/common";
 
-import { CategoriesService } from "./category.service";
-import { CategoryResponseDto } from "./dtos/categoryResponse.dto";
-import { Public } from "../common/decorators/public.decorator";
+import { CategoriesService } from "./category.service.ts";
+import { CategoryResponseDto } from "./dtos/categoryResponse.dto.ts";
+import { Public } from "../common/decorators/public.decorator.ts";
 
 @Controller("categories")
 export class CategoriesController {

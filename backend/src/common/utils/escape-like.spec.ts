@@ -1,4 +1,4 @@
-import { escapeLike } from "./escape-like";
+import { escapeLike } from "./escape-like.ts";
 
 describe("escapeLike", () => {
 	it("escapes the wildcards", () => {

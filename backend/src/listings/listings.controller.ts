@@ -15,16 +15,16 @@ import {
 	UseGuards,
 } from "@nestjs/common";
 
-import { CleanupSecretGuard } from "./cleanupSecret.guard";
-import { CreateListingDto } from "./dtos/createListing.dto";
-import { ListingResponseDto } from "./dtos/listingResponse.dto";
-import { ListingsQueryDto } from "./dtos/listingsQuery.dto";
-import { PaginatedListingsResponseDto } from "./dtos/paginatedListingsResponse.dto";
-import { ListingsService } from "./listings.service";
-import type { AuthenticatedRequest } from "../auth/login.types";
-import { UpdateListingDto } from "./dtos/updateListing.dto";
-import { UpdateListingStatusDto } from "./dtos/updateListingStatus.dto";
-import { Public } from "../common/decorators/public.decorator";
+import { CleanupSecretGuard } from "./cleanupSecret.guard.ts";
+import { CreateListingDto } from "./dtos/createListing.dto.ts";
+import { ListingResponseDto } from "./dtos/listingResponse.dto.ts";
+import { ListingsQueryDto } from "./dtos/listingsQuery.dto.ts";
+import { PaginatedListingsResponseDto } from "./dtos/paginatedListingsResponse.dto.ts";
+import { ListingsService } from "./listings.service.ts";
+import type { AuthenticatedRequest } from "../auth/login.types.ts";
+import { UpdateListingDto } from "./dtos/updateListing.dto.ts";
+import { UpdateListingStatusDto } from "./dtos/updateListingStatus.dto.ts";
+import { Public } from "../common/decorators/public.decorator.ts";
 
 @Controller("listings")
 export class ListingsController {

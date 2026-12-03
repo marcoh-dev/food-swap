@@ -2,7 +2,7 @@ import { readFileSync } from "fs";
 import path from "path";
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-const PLACES_FILE = path.join(__dirname, "..", "..", "data", "places-de.tsv");
+const PLACES_FILE = path.join(import.meta.dirname, "..", "..", "data", "places-de.tsv");
 const BATCH_SIZE = 1000;
 const COLUMNS_PER_ROW = 9;
 

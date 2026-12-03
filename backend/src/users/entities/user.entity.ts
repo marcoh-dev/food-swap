@@ -9,9 +9,10 @@ import {
 	PrimaryGeneratedColumn,
 	UpdateDateColumn,
 } from "typeorm";
+import type { Relation } from "typeorm";
 
-import { Listing } from "../../listings/entities/listing.entity";
-import { Place } from "../../places/entities/place.entity";
+import { Listing } from "../../listings/entities/listing.entity.ts";
+import { Place } from "../../places/entities/place.entity.ts";
 
 @Entity("users")
 // Created by a migration (lower() can't be expressed here); synchronize: false keeps TypeORM from dropping it
@@ -37,10 +38,10 @@ export class User {
 		name: "place_id",
 		foreignKeyConstraintName: "FK_users_place_id",
 	})
-	place!: Place | null;
+	place!: Relation<Place | null>;
 
 	@OneToMany(() => Listing, (listing) => listing.owner)
-	listings!: Listing[];
+	listings!: Relation<Listing[]>;
 
 	/** Access tokens issued before this moment are rejected ("log out everywhere"). */
 	@Column({ type: "timestamptz", nullable: true })

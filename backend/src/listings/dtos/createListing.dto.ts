@@ -1,3 +1,8 @@
+import {
+	DESCRIPTION_MAX_LENGTH,
+	IMAGE_URL_MAX_LENGTH,
+	TITLE_MAX_LENGTH,
+} from "@food-swap/shared/schemas/listing";
 import { Transform } from "class-transformer";
 import {
 	ArrayUnique,
@@ -11,25 +16,25 @@ import {
 	MaxLength,
 } from "class-validator";
 
-import { trimString } from "../../common/utils/trim-string";
-import { ListingType } from "../entities/listing.entity";
+import { trimString } from "../../common/utils/trim-string.ts";
+import { ListingType } from "../entities/listing.entity.ts";
 
 export class CreateListingDto {
 	@IsString()
 	@IsNotEmpty()
-	@MaxLength(100)
+	@MaxLength(TITLE_MAX_LENGTH)
 	@Transform(trimString)
 	title!: string;
 
 	@IsString()
 	@IsNotEmpty()
-	@MaxLength(2000)
+	@MaxLength(DESCRIPTION_MAX_LENGTH)
 	@Transform(trimString)
 	description!: string;
 
 	@IsOptional()
 	@IsString()
-	@MaxLength(500)
+	@MaxLength(IMAGE_URL_MAX_LENGTH)
 	@Transform(trimString)
 	image?: string;
 

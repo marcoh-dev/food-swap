@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { roundCoordinate } from "./places";
+import { roundCoordinate } from "./places.ts";
 
 describe("roundCoordinate", () => {
 	// 3 decimals, also for negative coordinates (west of Greenwich)

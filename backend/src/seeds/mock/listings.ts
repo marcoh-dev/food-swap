@@ -1,8 +1,10 @@
-// Dates are relative to the day the seed runs, in Berlin time.
-// `createdAt` is `today-N HH:mm`: created N days before the seed runs.
-// `end` is `+N` (the listing ends at 23:59 N days after its creation, like the
-// default end date of the listing form) or `today-N` (N days before the seed
-// runs), so listings due for deletion stay due whenever the seed runs.
+/**
+ * Dates are relative to the day the seed runs, in Berlin time.
+ * `createdAt` is `today-N HH:mm`: created N days before the seed runs.
+ * `end` is `+N` (the listing ends at 23:59 N days after its creation, like the
+ * default end date of the listing form) or `today-N` (N days before the seed
+ * runs), so listings due for deletion stay due whenever the seed runs.
+ */
 export type MockListing = {
 	key: string;
 	owner: string;
