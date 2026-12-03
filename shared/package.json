@@ -14,7 +14,8 @@
 		"./endDate": "./src/endDate.ts",
 		"./listing-payload": "./src/listingPayload.ts",
 		"./places": "./src/places.ts",
-		"./sorting": "./src/sorting.ts"
+		"./sorting": "./src/sorting.ts",
+		"./listing-status": "./src/listingStatus.ts"
 	},
 	"scripts": {
 		"lint": "eslint .",
