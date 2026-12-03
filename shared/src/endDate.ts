@@ -1,4 +1,4 @@
-import { DELETE_AFTER_DAYS, ENDING_SOON_DAYS, getBerlinDay, shiftDay } from "./dates";
+import { DELETE_AFTER_DAYS, ENDING_SOON_DAYS, getBerlinDay, shiftDay } from "./dates.ts";
 
 export const endDateRules = {
 	defaultDays: 28,

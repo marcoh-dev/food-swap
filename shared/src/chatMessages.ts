@@ -1,5 +1,5 @@
-import { formatTime, getBerlinDay } from "./dates";
-import type { ChatMessage } from "./types";
+import { formatTime, getBerlinDay } from "./dates.ts";
+import type { ChatMessage } from "./types/index.ts";
 
 // Day and minute in Berlin time, e.g. "2026-11-20 14:05"
 function sentMinute(message: ChatMessage): string {
