@@ -1,5 +1,5 @@
 import type { SortOption } from "@food-swap/shared/types";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
@@ -306,6 +306,7 @@ export function ListingsList({
 										endDate={item.endDate}
 										statusLabel={LISTING_STATUS_LABELS[item.status]}
 										now={dataUpdatedAt}
+										onPress={() => router.push(`/listings/${item.id}`)}
 									/>
 								</View>
 							)}
