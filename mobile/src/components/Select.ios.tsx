@@ -1,7 +1,7 @@
 import { Host, Menu, Picker, RNHostView, Text as SwiftUIText } from "@expo/ui/swift-ui";
 import { accessibilityLabel, pickerStyle, tag } from "@expo/ui/swift-ui/modifiers";
 import { useState } from "react";
-import { View } from "react-native";
+import { Keyboard, View } from "react-native";
 
 import { FormField } from "@/components/FormField";
 import { type SelectProps, SelectTrigger } from "@/components/SelectTrigger";
@@ -15,7 +15,12 @@ export function Select({ label, options, value, onValueChange, placeholder, erro
 
 	return (
 		<FormField label={label} error={error}>
-			<View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+			<View
+				onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+				// The trigger can't dismiss the keyboard itself (the native menu handles the tap), and a menu
+				// opened over the open keyboard is placed over the other fields
+				onTouchStart={() => Keyboard.dismiss()}
+			>
 				<Host matchContents>
 					<Menu
 						label={
