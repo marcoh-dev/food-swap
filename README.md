@@ -93,7 +93,7 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 | `@food-swap/shared/places`         | places as text: `formatPlace` shows a place as "PLZ Ort" (e.g. `22765 Hamburg`), or just the name if it has no postal code                              |
 | `@food-swap/shared/sorting`        | sort options as text: `SORT_LABELS` names each sort option for the menu (e.g. `endingSoon` → "Endet bald")                                              |
 | `@food-swap/shared/reserved-names` | `isReservedName`: usernames and profile names reserved for the team or mistakable for app texts (e.g. `admin`, `Gelöschtes Konto`)                      |
-| `@food-swap/shared/auth`           | `REFRESH_TOKEN_DAYS`: how long a login lasts without being used (refresh token, web cookie, push cleanup)                                               |
+| `@food-swap/shared/auth`           | `ACCESS_TOKEN_MINUTES` and `REFRESH_TOKEN_DAYS`: how long an access token is valid and how long a login lasts without being used                        |
 | `@food-swap/shared/messages`       | texts used by both apps (e.g. the login error)                                                                                                          |
 | `@food-swap/shared/assets/*`       | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                     |
 

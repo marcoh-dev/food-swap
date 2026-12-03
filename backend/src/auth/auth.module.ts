@@ -1,3 +1,4 @@
+import { ACCESS_TOKEN_MINUTES } from "@food-swap/shared/auth";
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
@@ -27,10 +28,7 @@ import { UsersModule } from "../users/users.module.ts";
 			inject: [ConfigService],
 			useFactory: (configService: ConfigService) => ({
 				secret: configService.getOrThrow<string>("JWT_SECRET"),
-				signOptions: {
-					// Short, because access tokens can't be revoked; the apps renew them with the refresh token
-					expiresIn: "15m",
-				},
+				signOptions: { expiresIn: `${ACCESS_TOKEN_MINUTES}m` },
 			}),
 		}),
 	],
