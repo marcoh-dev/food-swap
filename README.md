@@ -84,18 +84,19 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 
 `shared/` (`@food-swap/shared`) holds what web, mobile and the backend share, so it exists only once:
 
-| Import                             | Content                                                                                                                                                 |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@food-swap/shared/theme.css`      | colours for light and dark mode (each app decides what `dark` means: the `.dark` class on the web, the phone setting on mobile)                         |
-| `@food-swap/shared/types`          | API types: the shapes the backend sends and receives (`ListingResponse`, `User`, `CurrentUser`, …)                                                      |
-| `@food-swap/shared/schemas/user`   | zod schemas for login, registration and profile, with their validation messages                                                                         |
-| `@food-swap/shared/dates`          | dates and times in Berlin time (`getDaysUntil`, `getBerlinDay`, `formatTime`, `formatDate`), the "ends soon" limit and the end date and deletion labels |
-| `@food-swap/shared/places`         | places as text: `formatPlace` shows a place as "PLZ Ort" (e.g. `22765 Hamburg`), or just the name if it has no postal code                              |
-| `@food-swap/shared/sorting`        | sort options as text: `SORT_LABELS` names each sort option for the menu (e.g. `endingSoon` → "Endet bald")                                              |
-| `@food-swap/shared/reserved-names` | `isReservedName`: usernames and profile names reserved for the team or mistakable for app texts (e.g. `admin`, `Gelöschtes Konto`)                      |
-| `@food-swap/shared/auth`           | `ACCESS_TOKEN_MINUTES` and `REFRESH_TOKEN_DAYS`: how long an access token is valid and how long a login lasts without being used                        |
-| `@food-swap/shared/messages`       | texts used by both apps (e.g. the login error)                                                                                                          |
-| `@food-swap/shared/assets/*`       | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                     |
+| Import                                | Content                                                                                                                                                     |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@food-swap/shared/theme.css`         | colours for light and dark mode (each app decides what `dark` means: the `.dark` class on the web, the phone setting on mobile)                             |
+| `@food-swap/shared/types`             | API types: the shapes the backend sends and receives (`ListingResponse`, `User`, `CurrentUser`, …)                                                          |
+| `@food-swap/shared/schemas/user`      | zod schemas for login, registration and profile, with their validation messages                                                                             |
+| `@food-swap/shared/dates`             | dates and times in Berlin time (`getDaysUntil`, `getBerlinDay`, `formatTime`, `formatDate`), the "ends soon" limit and the end date and deletion labels     |
+| `@food-swap/shared/places`            | places as text: `formatPlace` shows a place as "PLZ Ort" (e.g. `22765 Hamburg`), or just the name if it has no postal code                                  |
+| `@food-swap/shared/sorting`           | sort options as text: `SORT_LABELS` names each sort option for the menu (e.g. `endingSoon` → "Endet bald")                                                  |
+| `@food-swap/shared/chat-notification` | `chatNotification`: title and text of the notification for a new chat message (web in-tab notification and push), long messages shortened to 100 characters |
+| `@food-swap/shared/reserved-names`    | `isReservedName`: usernames and profile names reserved for the team or mistakable for app texts (e.g. `admin`, `Gelöschtes Konto`)                          |
+| `@food-swap/shared/auth`              | `ACCESS_TOKEN_MINUTES` and `REFRESH_TOKEN_DAYS`: how long an access token is valid and how long a login lasts without being used                            |
+| `@food-swap/shared/messages`          | texts used by both apps (e.g. the login error)                                                                                                              |
+| `@food-swap/shared/assets/*`          | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                         |
 
 Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, `frontend/src/lib/schemas`, fonts and text sizes in `frontend/src/app/globals.css`); more can move to `shared` once both apps need it. The package has no build step: it exports its TypeScript files directly. Metro handles them, Next.js compiles them through `transpilePackages` in `next.config.ts`, and the backend loads them with Node, which runs TypeScript by removing the types. That's why code in `shared` follows Node's rules:
 
@@ -150,7 +151,7 @@ After a reconnect, all `["chats"]` queries are reloaded, because events sent whi
 - **Marking as read:** like in the app, an open chat is marked read only when its newest message is from the other person and seen: the tab is visible and the chat is scrolled to the newest message (`ChatConversation`). A message that arrives while the user is scrolled up or the tab is hidden keeps the chat unread until then; while scrolled up, the button at the bottom shows "Neue Nachricht" and scrolls down. Sending a message while scrolled up scrolls down to it.
 - **Drafts:** unsent text is kept per chat, and per listing for a first message, in the tab's `sessionStorage` (`frontend/src/lib/chatDrafts.ts`) until it's sent successfully, also after switching chats, a failed send or a reload; logging out removes them.
 
-Browser notifications are also shown from the `newMessage` listener in `chatEvents.ts` (helpers in `frontend/src/lib/notifications.ts`; `NotificationPermissionPrompt` asks for the permission). They show a notification for messages from others, unless that chat is open in a visible tab. Whether notifications are on is stored per browser in `localStorage` and can be changed in the profile. Once a browser has a push subscription, the service worker shows the notifications instead and the tab stays silent, so each message shows once (see "Push notifications").
+Browser notifications are also shown from the `newMessage` listener in `chatEvents.ts` (helpers in `frontend/src/lib/notifications.ts`; `NotificationPermissionPrompt` asks for the permission). They show a notification for messages from others, unless that chat is open in a visible tab; title and text come from `@food-swap/shared/chat-notification`, like the push's. Whether notifications are on is stored per browser in `localStorage` and can be changed in the profile. Once a browser has a push subscription, the service worker shows the notifications instead and the tab stays silent, so each message shows once (see "Push notifications").
 
 ### Chat data flow (app)
 

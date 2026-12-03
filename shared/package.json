@@ -8,6 +8,7 @@
 		"./auth": "./src/auth.ts",
 		"./chat-cache": "./src/chatCache.ts",
 		"./chat-messages": "./src/chatMessages.ts",
+		"./chat-notification": "./src/chatNotification.ts",
 		"./dates": "./src/dates.ts",
 		"./messages": "./src/messages.ts",
 		"./schemas/user": "./src/schemas/user.schemas.ts",
