@@ -84,16 +84,18 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 
 `shared/` (`@food-swap/shared`) holds what web, mobile and the backend share, so it exists only once:
 
-| Import                           | Content                                                                                                                                                 |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@food-swap/shared/theme.css`    | colours for light and dark mode (each app decides what `dark` means: the `.dark` class on the web, the phone setting on mobile)                         |
-| `@food-swap/shared/types`        | API types: the shapes the backend sends and receives (`ListingResponse`, `User`, `CurrentUser`, …)                                                      |
-| `@food-swap/shared/schemas/user` | zod schemas for login, registration and profile, with their validation messages                                                                         |
-| `@food-swap/shared/dates`        | dates and times in Berlin time (`getDaysUntil`, `getBerlinDay`, `formatTime`, `formatDate`), the "ends soon" limit and the end date and deletion labels |
-| `@food-swap/shared/places`       | places as text: `formatPlace` shows a place as "PLZ Ort" (e.g. `22765 Hamburg`), or just the name if it has no postal code                              |
-| `@food-swap/shared/sorting`      | sort options as text: `SORT_LABELS` names each sort option for the menu (e.g. `endingSoon` → "Endet bald")                                              |
-| `@food-swap/shared/messages`     | texts used by both apps (e.g. the login error)                                                                                                          |
-| `@food-swap/shared/assets/*`     | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                     |
+| Import                             | Content                                                                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@food-swap/shared/theme.css`      | colours for light and dark mode (each app decides what `dark` means: the `.dark` class on the web, the phone setting on mobile)                         |
+| `@food-swap/shared/types`          | API types: the shapes the backend sends and receives (`ListingResponse`, `User`, `CurrentUser`, …)                                                      |
+| `@food-swap/shared/schemas/user`   | zod schemas for login, registration and profile, with their validation messages                                                                         |
+| `@food-swap/shared/dates`          | dates and times in Berlin time (`getDaysUntil`, `getBerlinDay`, `formatTime`, `formatDate`), the "ends soon" limit and the end date and deletion labels |
+| `@food-swap/shared/places`         | places as text: `formatPlace` shows a place as "PLZ Ort" (e.g. `22765 Hamburg`), or just the name if it has no postal code                              |
+| `@food-swap/shared/sorting`        | sort options as text: `SORT_LABELS` names each sort option for the menu (e.g. `endingSoon` → "Endet bald")                                              |
+| `@food-swap/shared/reserved-names` | `isReservedName`: usernames and profile names reserved for the team or mistakable for app texts (e.g. `admin`, `Gelöschtes Konto`)                      |
+| `@food-swap/shared/auth`           | `REFRESH_TOKEN_DAYS`: how long a login lasts without being used (refresh token, web cookie, push cleanup)                                               |
+| `@food-swap/shared/messages`       | texts used by both apps (e.g. the login error)                                                                                                          |
+| `@food-swap/shared/assets/*`       | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                     |
 
 Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, `frontend/src/lib/schemas`, fonts and text sizes in `frontend/src/app/globals.css`); more can move to `shared` once both apps need it. The package has no build step: it exports its TypeScript files directly. Metro handles them, Next.js compiles them through `transpilePackages` in `next.config.ts`, and the backend loads them with Node, which runs TypeScript by removing the types. That's why code in `shared` follows Node's rules:
 
