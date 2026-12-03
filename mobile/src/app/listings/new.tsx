@@ -32,7 +32,6 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 const EMPTY_VALUES = {
 	title: "",
 	description: "",
-	image: "",
 	placeId: "",
 	categoryId: "",
 	tagIds: [],
@@ -42,7 +41,6 @@ const EMPTY_VALUES = {
 const LABELS = {
 	title: "Titel",
 	description: "Beschreibung",
-	image: "Bild (URL)",
 	placeId: "Ort",
 	categoryId: "Kategorie",
 	type: "Ich möchte …",
@@ -211,26 +209,6 @@ function NewListingForm({ initialPlace }: { initialPlace: Place | null }) {
 								label={LABELS.description}
 								placeholder="3 Tomaten von meiner Ernte …"
 								multiline={true}
-								value={field.value}
-								onChangeText={field.onChange}
-								onBlur={field.onBlur}
-								error={fieldState.error?.message}
-							/>
-						)}
-					/>
-				</View>
-				<View {...fieldProps("image")}>
-					<Controller
-						name="image"
-						control={form.control}
-						render={({ field, fieldState }) => (
-							<TextField
-								ref={inputRef("image")}
-								label={LABELS.image}
-								placeholder="https://placeholder.png"
-								keyboardType="url"
-								autoCapitalize="none"
-								autoCorrect={false}
 								value={field.value}
 								onChangeText={field.onChange}
 								onBlur={field.onBlur}

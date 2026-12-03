@@ -24,7 +24,6 @@ export type ListingResponse = {
 export type NewListing = {
 	title: string;
 	description: string;
-	image?: string;
 	placeId: string;
 	place?: Place;
 	type: ListingType;
