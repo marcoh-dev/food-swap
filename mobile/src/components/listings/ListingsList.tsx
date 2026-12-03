@@ -48,6 +48,8 @@ const FOOTER_HEIGHT = 112;
 const FOOTER_SHRINK_MS = 300;
 // The gap between the list's rows (gap-3)
 const LIST_GAP = 12;
+// Scrolled less than this counts as being at the top
+const AT_TOP_THRESHOLD = 40;
 
 export function ListingsList({
 	term,
@@ -79,6 +81,8 @@ export function ListingsList({
 	// A new sort or search brings the listings in a different order; keeping the first visible
 	// listing in place would jump to where it is now, so that's paused until they're shown
 	const [isQueryChanging, setIsQueryChanging] = useState(false);
+	// Near the top, the list doesn't keep its listings in place (see maintainVisibleContentPosition)
+	const [isAtTop, setIsAtTop] = useState(true);
 
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const card = useThemeColor("--card");
@@ -218,13 +222,17 @@ export function ListingsList({
 				// Loads the next page one screen height before the end (default: half), so a fast swipe
 				// rarely reaches the spinner
 				onEndReachedThreshold={1}
-				// Keeps the listings in place when a notice above them appears or disappears (e.g. the server
-				// error notice while scrolled down); at the top, the list stays at the top so the notice shows
+				// Keeps the listings in place when a notice above them appears or disappears while scrolled down
+				// (e.g. the server error notice). Off near the top, where the list stays at the top anyway when
+				// something above grows: its autoscrollToTopThreshold scrolled iOS to 0 instead of above the
+				// status bar inset, so the heading ended up under the camera
 				maintainVisibleContentPosition={
-					isQueryChanging
-						? undefined
-						: { minIndexForVisible: 0, autoscrollToTopThreshold: 40 }
+					isQueryChanging || isAtTop ? undefined : { minIndexForVisible: 0 }
 				}
+				onScroll={(event) =>
+					setIsAtTop(event.nativeEvent.contentOffset.y <= AT_TOP_THRESHOLD)
+				}
+				scrollEventThrottle={16}
 				// With the search keyboard open, a tap on a listing opens it right away instead of only
 				// closing the keyboard
 				keyboardShouldPersistTaps="handled"
