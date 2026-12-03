@@ -8,6 +8,7 @@ import {
 	getDaysUntil,
 	getDeletionLabel,
 	getEndDateLabel,
+	shiftDay,
 } from "./dates.ts";
 
 // Ends on 20.11.2026 at 23:59:59.999 Berlin time
@@ -15,6 +16,8 @@ const END_DATE = "2026-11-20T22:59:59.999Z";
 
 describe("getBerlinDay", () => {
 	it("returns the Berlin day, not the UTC day", () => {
+		// 22:59 UTC is 23:59 in Berlin (winter time): still the same day
+		expect(getBerlinDay(new Date("2026-11-19T22:59:00Z"))).toBe("2026-11-19");
 		// 23:30 UTC is already 00:30 the next day in Berlin
 		expect(getBerlinDay(new Date("2026-11-19T23:30:00Z"))).toBe("2026-11-20");
 	});
@@ -22,6 +25,14 @@ describe("getBerlinDay", () => {
 	it("uses Berlin summer time", () => {
 		// 22:30 UTC is 00:30 the next day in Berlin during summer time
 		expect(getBerlinDay(new Date("2026-07-01T22:30:00Z"))).toBe("2026-07-02");
+	});
+});
+
+describe("shiftDay", () => {
+	it("shifts a day across a month end", () => {
+		// The cleanup counts days back and forth, so month ends must not break it
+		expect(shiftDay("2026-01-31", { days: 1 })).toBe("2026-02-01");
+		expect(shiftDay("2026-03-01", { days: -1 })).toBe("2026-02-28");
 	});
 });
 

@@ -1,3 +1,5 @@
+import { getBerlinDay, shiftDay } from "@food-swap/shared/dates";
+import { endDateRules } from "@food-swap/shared/endDate";
 import {
 	PASSWORD_MAX_LENGTH,
 	PASSWORD_MIN_LENGTH,
@@ -10,7 +12,7 @@ import { EntityManager } from "typeorm";
 import { mockChats } from "./chats.ts";
 import { MockListing, mockListings } from "./listings.ts";
 import { MOCK_USERNAME_PREFIX, MockUser, mockUsers } from "./users.ts";
-import { berlinDay, berlinTime, endOfDay, shiftDay } from "../../common/utils/berlin-date.ts";
+import { berlinTime, endOfDay } from "../../common/utils/berlin-date.ts";
 import { AppDataSource } from "../../data-source.ts";
 
 // Seeds mock users, listings and chats, or removes them again with --remove.
@@ -19,7 +21,6 @@ import { AppDataSource } from "../../data-source.ts";
 
 const SALT_ROUNDS = 12;
 const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
-const MAX_END_MONTHS = 6;
 
 type Places = Map<string, string>;
 type Lookup = Map<string, string>;
@@ -36,7 +37,7 @@ function resolveDay(value: string, now: Date): string {
 	const match = /^today(?:-(\d+))?/.exec(value);
 	if (!match) return value;
 
-	const day = shiftDay(berlinDay(now), { days: -Number(match[1] ?? 0) });
+	const day = shiftDay(getBerlinDay(now), { days: -Number(match[1] ?? 0) });
 	return day + value.slice(match[0].length);
 }
 
@@ -174,8 +175,8 @@ function validate(now: Date, places: Places, categories: Lookup, tags: Lookup): 
 			`${where}: has to last at least one day`,
 		);
 		check(
-			lastDay <= shiftDay(createdDay, { months: MAX_END_MONTHS }),
-			`${where}: ends more than ${MAX_END_MONTHS} months after creation`,
+			lastDay <= shiftDay(createdDay, { months: endDateRules.maxMonths }),
+			`${where}: ends more than ${endDateRules.maxMonths} months after creation`,
 		);
 	}
 

@@ -1,3 +1,5 @@
+import { getBerlinDay, shiftDay, TIME_ZONE } from "@food-swap/shared/dates";
+import { endDateRules } from "@food-swap/shared/endDate";
 import {
 	BadRequestException,
 	ConflictException,
@@ -19,14 +21,7 @@ import { Listing, ListingStatus } from "./entities/listing.entity.ts";
 import { CategoriesService } from "../categories/category.service.ts";
 import { PaginationMetaResponseDto } from "../common/dtos/paginationMetaResponse.dto.ts";
 import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto.ts";
-import {
-	berlinDay,
-	berlinTime,
-	endOfDay,
-	isCalendarDay,
-	shiftDay,
-	TIME_ZONE,
-} from "../common/utils/berlin-date.ts";
+import { berlinTime, endOfDay, isCalendarDay } from "../common/utils/berlin-date.ts";
 import { escapeLike } from "../common/utils/escape-like.ts";
 import { Place } from "../places/entities/place.entity.ts";
 import { PlacesService } from "../places/places.service.ts";
@@ -42,13 +37,6 @@ const LISTING_RELATIONS = {
 	category: true,
 	tags: true,
 	place: true,
-};
-
-const END_DATE_RULES = {
-	defaultDays: 28,
-	minDays: 1,
-	maxMonths: 6,
-	deleteAfterDays: 28,
 };
 
 @Injectable()
@@ -280,9 +268,9 @@ export class ListingsService implements OnApplicationBootstrap {
 
 	async create(listingPayload: CreateListingDto, currentUser: User) {
 		const createdAt = new Date();
-		const today = berlinDay(createdAt);
+		const today = getBerlinDay(createdAt);
 		const endDate = this.toEndDate(
-			listingPayload.endDate ?? shiftDay(today, { days: END_DATE_RULES.defaultDays }),
+			listingPayload.endDate ?? shiftDay(today, { days: endDateRules.defaultDays }),
 			today,
 		);
 
@@ -331,7 +319,7 @@ export class ListingsService implements OnApplicationBootstrap {
 		}
 
 		const endDate = listingPayload.endDate
-			? this.toEndDate(listingPayload.endDate, berlinDay(new Date()))
+			? this.toEndDate(listingPayload.endDate, getBerlinDay())
 			: undefined;
 
 		if (
@@ -444,8 +432,8 @@ export class ListingsService implements OnApplicationBootstrap {
 	}
 
 	async deleteExpired(now: Date, trigger: CleanupTrigger): Promise<number> {
-		const firstKeptDay = shiftDay(berlinDay(now), {
-			days: -END_DATE_RULES.deleteAfterDays,
+		const firstKeptDay = shiftDay(getBerlinDay(now), {
+			days: -endDateRules.deleteAfterDays,
 		});
 		const result = await this.listings.delete({
 			endDate: LessThan(berlinTime(`${firstKeptDay} 00:00`)),
@@ -476,13 +464,13 @@ export class ListingsService implements OnApplicationBootstrap {
 			throw new BadRequestException("endDate is not a valid date.");
 		}
 
-		if (day < shiftDay(today, { days: END_DATE_RULES.minDays })) {
+		if (day < shiftDay(today, { days: endDateRules.minDays })) {
 			throw new ConflictException("Listing has to last at least one day.");
 		}
 
-		if (day > shiftDay(today, { months: END_DATE_RULES.maxMonths })) {
+		if (day > shiftDay(today, { months: endDateRules.maxMonths })) {
 			throw new ConflictException(
-				`Listing cannot last longer than ${END_DATE_RULES.maxMonths} months.`,
+				`Listing cannot last longer than ${endDateRules.maxMonths} months.`,
 			);
 		}
 
