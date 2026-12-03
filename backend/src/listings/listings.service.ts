@@ -11,14 +11,14 @@ import { Cron } from "@nestjs/schedule";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOptionsWhere, ILike, In, LessThan, MoreThan, Raw, Repository } from "typeorm";
 
-import { CreateListingDto } from "./dtos/createListing.dto";
-import { ListingsQueryDto } from "./dtos/listingsQuery.dto";
-import { UpdateListingDto } from "./dtos/updateListing.dto";
-import { UpdateListingStatusDto } from "./dtos/updateListingStatus.dto";
-import { Listing, ListingStatus } from "./entities/listing.entity";
-import { CategoriesService } from "../categories/category.service";
-import { PaginationMetaResponseDto } from "../common/dtos/paginationMetaResponse.dto";
-import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto";
+import { CreateListingDto } from "./dtos/createListing.dto.ts";
+import { ListingsQueryDto } from "./dtos/listingsQuery.dto.ts";
+import { UpdateListingDto } from "./dtos/updateListing.dto.ts";
+import { UpdateListingStatusDto } from "./dtos/updateListingStatus.dto.ts";
+import { Listing, ListingStatus } from "./entities/listing.entity.ts";
+import { CategoriesService } from "../categories/category.service.ts";
+import { PaginationMetaResponseDto } from "../common/dtos/paginationMetaResponse.dto.ts";
+import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto.ts";
 import {
 	berlinDay,
 	berlinTime,
@@ -26,12 +26,12 @@ import {
 	isCalendarDay,
 	shiftDay,
 	TIME_ZONE,
-} from "../common/utils/berlin-date";
-import { escapeLike } from "../common/utils/escape-like";
-import { Place } from "../places/entities/place.entity";
-import { PlacesService } from "../places/places.service";
-import { TagsService } from "../tags/tags.service";
-import { User } from "../users/entities/user.entity";
+} from "../common/utils/berlin-date.ts";
+import { escapeLike } from "../common/utils/escape-like.ts";
+import { Place } from "../places/entities/place.entity.ts";
+import { PlacesService } from "../places/places.service.ts";
+import { TagsService } from "../tags/tags.service.ts";
+import { User } from "../users/entities/user.entity.ts";
 
 type ListingWithDistance = Listing & { distance?: number };
 

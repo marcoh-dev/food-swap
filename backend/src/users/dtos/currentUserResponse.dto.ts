@@ -1,6 +1,6 @@
 import { Expose, Type } from "class-transformer";
 
-import { PlaceResponseDto } from "../../places/dtos/placeResponse.dto";
+import { PlaceResponseDto } from "../../places/dtos/placeResponse.dto.ts";
 
 export class CurrentUserResponseDto {
 	@Expose()

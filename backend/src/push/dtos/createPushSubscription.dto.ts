@@ -15,7 +15,7 @@ import {
 } from "class-validator";
 import { Expo } from "expo-server-sdk";
 
-import { PushSubscriptionType } from "../entities/pushSubscription.entity";
+import { PushSubscriptionType } from "../entities/pushSubscription.entity.ts";
 
 /** The browser's keys of a web push subscription (`PushSubscription.toJSON().keys`). */
 export class PushKeysDto {

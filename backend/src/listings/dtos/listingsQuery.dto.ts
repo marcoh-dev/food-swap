@@ -2,8 +2,8 @@ import { OmitType } from "@nestjs/mapped-types";
 import { Transform, Type } from "class-transformer";
 import { IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator";
 
-import { PaginationQueryDto } from "../../common/dtos/paginationQuery.dto";
-import { toSlugArray } from "../../common/utils/trim-string";
+import { PaginationQueryDto } from "../../common/dtos/paginationQuery.dto.ts";
+import { toSlugArray } from "../../common/utils/trim-string.ts";
 
 const RADIUS_OPTIONS_KM = [5, 10, 20, 50];
 

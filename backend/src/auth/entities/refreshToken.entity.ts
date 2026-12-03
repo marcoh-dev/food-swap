@@ -7,8 +7,9 @@ import {
 	ManyToOne,
 	PrimaryGeneratedColumn,
 } from "typeorm";
+import type { Relation } from "typeorm";
 
-import { User } from "../../users/entities/user.entity";
+import { User } from "../../users/entities/user.entity.ts";
 
 /** A refresh token of a user; only its SHA-256 hash is stored, so a database leak doesn't reveal it. */
 @Entity("refresh_tokens")
@@ -22,7 +23,7 @@ export class RefreshToken {
 
 	@ManyToOne(() => User, { onDelete: "CASCADE" })
 	@JoinColumn({ name: "userId" })
-	user!: User;
+	user!: Relation<User>;
 
 	@Index({ unique: true })
 	@Column({ type: "varchar", length: 64 })

@@ -11,8 +11,8 @@ import {
 	MaxLength,
 } from "class-validator";
 
-import { trimString } from "../../common/utils/trim-string";
-import { ListingType } from "../entities/listing.entity";
+import { trimString } from "../../common/utils/trim-string.ts";
+import { ListingType } from "../entities/listing.entity.ts";
 
 export class CreateListingDto {
 	@IsString()

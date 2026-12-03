@@ -2,14 +2,14 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { createHash } from "node:crypto";
 import request from "supertest";
-import { App } from "supertest/types";
+import type { App } from "supertest/types.js";
 import { DataSource } from "typeorm";
 
-import { AppModule } from "../src/app.module";
-import { resetRateLimits } from "./setup/rate-limits";
-import { RefreshToken } from "../src/auth/entities/refreshToken.entity";
-import { ChatsGateway } from "../src/chats/chats.gateway";
-import { User } from "../src/users/entities/user.entity";
+import { AppModule } from "../src/app.module.ts";
+import { resetRateLimits } from "./setup/rate-limits.ts";
+import { RefreshToken } from "../src/auth/entities/refreshToken.entity.ts";
+import { ChatsGateway } from "../src/chats/chats.gateway.ts";
+import { User } from "../src/users/entities/user.entity.ts";
 
 const PASSWORD = "Tomate123!";
 

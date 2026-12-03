@@ -1,7 +1,7 @@
 import { Type } from "class-transformer";
 import { IsEnum, IsIn, IsInt, IsOptional, Max, Min } from "class-validator";
 
-import { ListingType } from "../../listings/entities/listing.entity";
+import { ListingType } from "../../listings/entities/listing.entity.ts";
 
 export class PaginationQueryDto {
 	@IsOptional()

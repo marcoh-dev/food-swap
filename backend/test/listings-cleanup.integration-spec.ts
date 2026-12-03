@@ -2,16 +2,16 @@ import { INestApplication, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { App } from "supertest/types";
+import type { App } from "supertest/types.js";
 import { DataSource, IsNull, Not, Repository } from "typeorm";
 
-import { AppModule } from "../src/app.module";
-import { Chat } from "../src/chats/entities/chat.entity";
-import { berlinDay, berlinTime, endOfDay, shiftDay } from "../src/common/utils/berlin-date";
-import { Listing, ListingStatus, ListingType } from "../src/listings/entities/listing.entity";
-import { ListingsService } from "../src/listings/listings.service";
-import { Place } from "../src/places/entities/place.entity";
-import { User } from "../src/users/entities/user.entity";
+import { AppModule } from "../src/app.module.ts";
+import { Chat } from "../src/chats/entities/chat.entity.ts";
+import { berlinDay, berlinTime, endOfDay, shiftDay } from "../src/common/utils/berlin-date.ts";
+import { Listing, ListingStatus, ListingType } from "../src/listings/entities/listing.entity.ts";
+import { ListingsService } from "../src/listings/listings.service.ts";
+import { Place } from "../src/places/entities/place.entity.ts";
+import { User } from "../src/users/entities/user.entity.ts";
 
 // A listing ending on 20.11. is kept on end day + 28 (18.12.) and deleted on end day + 29 (19.12.)
 const END_DAY = "2026-11-20";

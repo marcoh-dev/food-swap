@@ -1,7 +1,7 @@
 import { Transform } from "class-transformer";
 import { IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
 
-import { trimString } from "../../common/utils/trim-string";
+import { trimString } from "../../common/utils/trim-string.ts";
 
 /** Copy of USERNAME_PATTERN in shared/src/schemas/user.schemas.ts; createUser.dto.spec.ts compares them. */
 export const USERNAME_PATTERN = /^[A-Za-z0-9äöüÄÖÜß_.-]+$/;

@@ -11,11 +11,11 @@ import {
 	Request,
 } from "@nestjs/common";
 
-import { ChatsGateway } from "./chats.gateway";
-import { ChatsService } from "./chats.service";
-import type { AuthenticatedRequest } from "../auth/login.types";
-import { SendMessageDto } from "./dtos/sendMessage.dto";
-import { StartChatDto } from "./dtos/startChat.dto";
+import { ChatsGateway } from "./chats.gateway.ts";
+import { ChatsService } from "./chats.service.ts";
+import type { AuthenticatedRequest } from "../auth/login.types.ts";
+import { SendMessageDto } from "./dtos/sendMessage.dto.ts";
+import { StartChatDto } from "./dtos/startChat.dto.ts";
 
 @Controller("chats")
 export class ChatsController {

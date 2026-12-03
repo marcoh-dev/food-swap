@@ -9,12 +9,12 @@ import { InjectRepository } from "@nestjs/typeorm";
 import * as bcrypt from "bcrypt";
 import { QueryFailedError, Repository } from "typeorm";
 
-import { CreateUserDto } from "./dtos/createUser.dto";
-import { UpdateUserDto } from "./dtos/updateUser.dto";
-import { User } from "./entities/user.entity";
-import { isReservedName } from "./reservedNames";
-import { Chat } from "../chats/entities/chat.entity";
-import { PlacesService } from "../places/places.service";
+import { CreateUserDto } from "./dtos/createUser.dto.ts";
+import { UpdateUserDto } from "./dtos/updateUser.dto.ts";
+import { User } from "./entities/user.entity.ts";
+import { isReservedName } from "./reservedNames.ts";
+import { Chat } from "../chats/entities/chat.entity.ts";
+import { PlacesService } from "../places/places.service.ts";
 
 const SALT_ROUNDS = 12;
 

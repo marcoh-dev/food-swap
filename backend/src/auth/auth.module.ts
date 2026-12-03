@@ -4,15 +4,15 @@ import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { AuthController } from "./auth.controller";
-import { AuthService } from "./auth.service";
-import { RefreshToken } from "./entities/refreshToken.entity";
-import { JwtStrategy } from "./jwt.strategy";
-import { LocalStrategy } from "./local.strategy";
-import { ChatsModule } from "../chats/chats.module";
-import { PushModule } from "../push/push.module";
-import { User } from "../users/entities/user.entity";
-import { UsersModule } from "../users/users.module";
+import { AuthController } from "./auth.controller.ts";
+import { AuthService } from "./auth.service.ts";
+import { RefreshToken } from "./entities/refreshToken.entity.ts";
+import { JwtStrategy } from "./jwt.strategy.ts";
+import { LocalStrategy } from "./local.strategy.ts";
+import { ChatsModule } from "../chats/chats.module.ts";
+import { PushModule } from "../push/push.module.ts";
+import { User } from "../users/entities/user.entity.ts";
+import { UsersModule } from "../users/users.module.ts";
 
 @Module({
 	imports: [

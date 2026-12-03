@@ -1,4 +1,4 @@
-import { rateLimitAddress } from "./rate-limit-address";
+import { rateLimitAddress } from "./rate-limit-address.ts";
 
 describe("rateLimitAddress", () => {
 	it("keeps IPv4 addresses", () => {

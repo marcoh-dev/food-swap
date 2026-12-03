@@ -2,7 +2,7 @@ import { ClassSerializerInterceptor, ValidationPipe } from "@nestjs/common";
 import { NestFactory, Reflector } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 
-import { AppModule } from "./app.module";
+import { AppModule } from "./app.module.ts";
 
 const port = process.env.PORT ?? 3000;
 
