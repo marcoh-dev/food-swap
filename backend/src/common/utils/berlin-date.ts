@@ -29,7 +29,7 @@ function timeZoneOffset(date: Date): number {
 	return asUtc - Math.floor(date.getTime() / 1000) * 1000;
 }
 
-// Parses "YYYY-MM-DD HH:mm[:ss.SSS]" as Berlin local time.
+/** Parses "YYYY-MM-DD HH:mm[:ss.SSS]" as Berlin local time. */
 export function berlinTime(local: string): Date {
 	const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2})\.(\d{3}))?$/.exec(local);
 	if (!match) throw new Error(`Invalid date "${local}"`);
@@ -43,7 +43,7 @@ export function berlinTime(local: string): Date {
 	return new Date(guess - offset);
 }
 
-// The Berlin calendar day of a point in time as "YYYY-MM-DD".
+/** The Berlin calendar day of a point in time as "YYYY-MM-DD". */
 export function berlinDay(date: Date): string {
 	return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date);
 }
@@ -69,7 +69,7 @@ export function shiftDay(day: string, { days = 0, months = 0 }): string {
 	return shifted.toISOString().slice(0, 10);
 }
 
-// The last millisecond of a "YYYY-MM-DD" day in Berlin.
+/** The last millisecond of a "YYYY-MM-DD" day in Berlin. */
 export function endOfDay(day: string): Date {
 	return berlinTime(`${day} 23:59:59.999`);
 }
