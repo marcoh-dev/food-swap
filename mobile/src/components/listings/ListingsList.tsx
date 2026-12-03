@@ -1,6 +1,11 @@
-import type { SortOption } from "@food-swap/shared/types";
-import { Link, router } from "expo-router";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import type { ListingResponse, SortOption } from "@food-swap/shared/types";
+import { Link, router, useNavigation } from "expo-router";
+import type {
+	NavigationProp,
+	ParamListBase,
+	TabNavigationState,
+} from "expo-router/react-navigation";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -10,6 +15,7 @@ import {
 	View,
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ListingCard from "@/components/ListingCard";
 import { OfflineBanner } from "@/components/OfflineBanner";
@@ -51,6 +57,16 @@ const LIST_GAP = 12;
 // Scrolled less than this counts as being at the top
 const AT_TOP_THRESHOLD = 40;
 
+// The tab navigator's events that the list listens to
+type TabNavigation = NavigationProp<
+	ParamListBase,
+	string,
+	undefined,
+	TabNavigationState<ParamListBase>,
+	object,
+	{ tabPress: { data: undefined; canPreventDefault: true } }
+>;
+
 export function ListingsList({
 	term,
 	place,
@@ -83,6 +99,25 @@ export function ListingsList({
 	const [isQueryChanging, setIsQueryChanging] = useState(false);
 	// Near the top, the list doesn't keep its listings in place (see maintainVisibleContentPosition)
 	const [isAtTop, setIsAtTop] = useState(true);
+
+	const listRef = useRef<FlatList<ListingResponse>>(null);
+	const insets = useSafeAreaInsets();
+	const navigation = useNavigation<TabNavigation>();
+	// A second tap on the tab scrolls up. The native tabs would do it themselves, but don't find the
+	// list. Right away, not in the next frame like React Navigation's useScrollToTop: that frame waits
+	// for the re-render after the tap, up to ~0.7 s on Android with a few pages loaded. On iOS the top
+	// is above 0 by the status bar inset (contentInsetAdjustmentBehavior).
+	useEffect(
+		() =>
+			navigation.addListener("tabPress", () => {
+				if (!navigation.isFocused()) return;
+				listRef.current?.scrollToOffset({
+					offset: Platform.OS === "ios" ? -insets.top : 0,
+					animated: true,
+				});
+			}),
+		[navigation, insets.top],
+	);
 
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const card = useThemeColor("--card");
@@ -212,6 +247,7 @@ export function ListingsList({
 	return (
 		<View className="flex-1 bg-background">
 			<FlatList
+				ref={listRef}
 				className="bg-background"
 				contentContainerClassName="gap-3 pb-6"
 				contentInsetAdjustmentBehavior="automatic"
