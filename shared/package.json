@@ -1,6 +1,7 @@
 {
 	"name": "@food-swap/shared",
 	"private": true,
+	"type": "module",
 	"exports": {
 		"./theme.css": "./theme.css",
 		"./types": "./src/types/index.ts",

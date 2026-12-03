@@ -1,4 +1,4 @@
-import type { SortOption } from "./types";
+import type { SortOption } from "./types/index.ts";
 
 export const SORT_LABELS: Record<SortOption, string> = {
 	newest: "Neueste zuerst",

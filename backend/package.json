@@ -36,6 +36,7 @@
 		"seed:mock:remove": "nest build && node dist/seeds/mock/seed.js --remove"
 	},
 	"dependencies": {
+		"@food-swap/shared": "workspace:*",
 		"@nestjs/common": "^12.6.3",
 		"@nestjs/config": "^12.1.1",
 		"@nestjs/core": "^12.6.3",

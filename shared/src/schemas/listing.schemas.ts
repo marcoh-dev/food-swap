@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { validateEndDate } from "../endDate";
-import { MISSING_PLACE_MESSAGE } from "../messages";
+import { validateEndDate } from "../endDate.ts";
+import { MISSING_PLACE_MESSAGE } from "../messages.ts";
 
 const TITLE_MAX_LENGTH = 100;
 

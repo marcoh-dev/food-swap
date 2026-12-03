@@ -8,7 +8,7 @@ import {
 	getDaysUntil,
 	getDeletionLabel,
 	getEndDateLabel,
-} from "./dates";
+} from "./dates.ts";
 
 // Ends on 20.11.2026 at 23:59:59.999 Berlin time
 const END_DATE = "2026-11-20T22:59:59.999Z";

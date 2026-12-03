@@ -1,4 +1,4 @@
-import type { Place } from "./types";
+import type { Place } from "./types/index.ts";
 
 export function formatPlace(place: Pick<Place, "postalCode" | "name">) {
 	return place.postalCode ? `${place.postalCode} ${place.name}` : place.name;

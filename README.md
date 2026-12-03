@@ -82,7 +82,7 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 
 ### Shared package
 
-`shared/` (`@food-swap/shared`) holds what web and mobile both use, so it exists only once:
+`shared/` (`@food-swap/shared`) holds what web, mobile and the backend share, so it exists only once:
 
 | Import                           | Content                                                                                                                                                 |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -95,7 +95,13 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 | `@food-swap/shared/messages`     | texts used by both apps (e.g. the login error)                                                                                                          |
 | `@food-swap/shared/assets/*`     | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                     |
 
-Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, `frontend/src/lib/schemas`, fonts and text sizes in `frontend/src/app/globals.css`); more can move to `shared` once both apps need it. The package has no build step: it exports its TypeScript files directly, Metro handles them, and Next.js compiles them through `transpilePackages` in `next.config.ts`. Inside `shared` there is no `@/` alias, so it uses relative imports. New files need an entry in `exports` in `shared/package.json`.
+Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, `frontend/src/lib/schemas`, fonts and text sizes in `frontend/src/app/globals.css`); more can move to `shared` once both apps need it. The package has no build step: it exports its TypeScript files directly. Metro handles them, Next.js compiles them through `transpilePackages` in `next.config.ts`, and the backend loads them with Node, which runs TypeScript by removing the types. That's why code in `shared` follows Node's rules:
+
+- Relative imports end in `.ts` (`import { formatTime } from "./dates.ts"`); there is no `@/` alias. `pnpm typecheck` reports a missing ending.
+- Only TypeScript that works once the types are removed: no `enum`, `namespace` or constructor parameter properties (`erasableSyntaxOnly` reports them). Use a union of strings or an `as const` object instead of an `enum`.
+- Packages that `shared` imports go into `shared/package.json`. On Render, `--filter backend...` installs them together with the backend.
+
+New files need an entry in `exports` in `shared/package.json`.
 
 ### Login and tokens
 
@@ -382,7 +388,7 @@ CI runs `pnpm check`, the unit tests, the integration tests and the build on eve
 ## Deployment
 
 - **Frontend:** Vercel deploys `main` automatically.
-- **Backend:** Render deploys `main` automatically with an empty Root Directory, Build Command `pnpm install --frozen-lockfile --filter backend && pnpm --filter backend build` and Start Command `pnpm --filter backend migration:run:prod && pnpm --filter backend start:prod`. Pending migrations run on every deploy. If one fails, the app does not start and Render keeps the previous version running.
+- **Backend:** Render deploys `main` automatically with an empty Root Directory, Build Command `pnpm install --frozen-lockfile --filter backend... && pnpm --filter backend build` (`backend...` also installs the packages of `shared`, which the backend imports) and Start Command `pnpm --filter backend migration:run:prod && pnpm --filter backend start:prod`. Pending migrations run on every deploy. If one fails, the app does not start and Render keeps the previous version running.
 - **Database:** Neon (free plan, region Frankfurt, Postgres 18), using the direct connection string, not the `-pooler` one. It sleeps after 5 minutes without queries, so the first request after a quiet period takes up to a second longer. The free plan has 1 GB of storage and monthly limits for compute and network transfer; if one is reached, the database stops until the next month.
 - **Listing cleanup:** listings are deleted on the 29th day after their end day. The backend does this on startup, daily at 03:00 (only while it is awake) and when `POST /listings/cleanup` is called. On the Render free plan the backend sleeps, so the `Listing cleanup` GitHub workflow (`.github/workflows/cleanup.yml`) calls that endpoint every night at 01:17 UTC, which also wakes it up. It needs the repository variable `BACKEND_URL` (live backend URL, without a trailing slash) and the repository secret `CLEANUP_SECRET` (the same value as on Render). Start it by hand under Actions → Listing cleanup → Run workflow; the log shows how many listings were deleted. GitHub pauses scheduled workflows after 60 days without repository activity; the cleanup on startup still runs then.
 

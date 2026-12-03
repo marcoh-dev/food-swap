@@ -1,5 +1,5 @@
-import type { ListingFormValues } from "./schemas/listing.schemas";
-import type { NewListing } from "./types";
+import type { ListingFormValues } from "./schemas/listing.schemas.ts";
+import type { NewListing } from "./types/index.ts";
 
 // The backend ends the listing at 23:59 Berlin time on that day and uses its
 // default duration when no day is sent.

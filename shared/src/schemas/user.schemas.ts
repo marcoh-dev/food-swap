@@ -4,8 +4,8 @@ import {
 	MISSING_PLACE_MESSAGE,
 	NAME_UNAVAILABLE_MESSAGE,
 	USERNAME_UNAVAILABLE_MESSAGE,
-} from "../messages";
-import { isReservedName } from "../reservedNames";
+} from "../messages.ts";
+import { isReservedName } from "../reservedNames.ts";
 
 /**
  * Letters (incl. ä, ö, ü, ß), digits, "_", "." and "-": no lookalike letters from other scripts
