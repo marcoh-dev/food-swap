@@ -82,7 +82,7 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 
 ### Shared package
 
-`shared/` (`@food-swap/shared`) holds what web and mobile both use, so it exists only once:
+`shared/` (`@food-swap/shared`) holds what web, mobile and the backend share, so it exists only once:
 
 | Import                           | Content                                                                                                                                                 |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -95,7 +95,13 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 | `@food-swap/shared/messages`     | texts used by both apps (e.g. the login error)                                                                                                          |
 | `@food-swap/shared/assets/*`     | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                     |
 
-Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, `frontend/src/lib/schemas`, fonts and text sizes in `frontend/src/app/globals.css`); more can move to `shared` once both apps need it. The package has no build step: it exports its TypeScript files directly, Metro handles them, and Next.js compiles them through `transpilePackages` in `next.config.ts`. Inside `shared` there is no `@/` alias, so it uses relative imports. New files need an entry in `exports` in `shared/package.json`.
+Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, `frontend/src/lib/schemas`, fonts and text sizes in `frontend/src/app/globals.css`); more can move to `shared` once both apps need it. The package has no build step: it exports its TypeScript files directly. Metro handles them, Next.js compiles them through `transpilePackages` in `next.config.ts`, and the backend loads them with Node, which runs TypeScript by removing the types. That's why code in `shared` follows Node's rules:
+
+- Relative imports end in `.ts` (`import { formatTime } from "./dates.ts"`); there is no `@/` alias. `pnpm typecheck` reports a missing ending.
+- Only TypeScript that works once the types are removed: no `enum`, `namespace` or constructor parameter properties (`erasableSyntaxOnly` reports them). Use a union of strings or an `as const` object instead of an `enum`.
+- Packages that `shared` imports go into `shared/package.json`. On Render, `--filter backend...` installs them together with the backend.
+
+New files need an entry in `exports` in `shared/package.json`.
 
 ### Login and tokens
 
