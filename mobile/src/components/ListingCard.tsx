@@ -7,11 +7,13 @@ import {
 import { formatPlace } from "@food-swap/shared/places";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { SymbolView } from "expo-symbols";
-import { Image, ScrollView, Text, View } from "react-native";
+import { useState } from "react";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { LISTING_TYPE_ICONS, LISTING_TYPE_LABELS } from "@/lib/listing";
+import { cn } from "@/lib/utils";
 
 type ListingCardProps = Pick<
 	ListingResponse,
@@ -19,6 +21,8 @@ type ListingCardProps = Pick<
 > & {
 	statusLabel?: string;
 	now: number;
+	/** Opens the listing from a tap on the tags, which sit in their own scroll view. */
+	onPress: () => void;
 };
 
 export default function ListingCard({
@@ -32,12 +36,15 @@ export default function ListingCard({
 	endDate,
 	statusLabel,
 	now,
+	onPress,
 }: ListingCardProps) {
+	const [tagsPressed, setTagsPressed] = useState(false);
 	const daysLeft = getDaysUntil(endDate, new Date(now));
 	const endsSoon = daysLeft >= 0 && daysLeft <= ENDING_SOON_DAYS;
 
 	const foreground = useThemeColor("--foreground");
 	const mutedForeground = useThemeColor("--muted-foreground");
+	const card = useThemeColor("--card");
 
 	const firstRowCount = tags.length <= 2 ? tags.length : Math.ceil(tags.length / 2);
 	const tagRows = [tags.slice(0, firstRowCount), tags.slice(firstRowCount)].filter(
@@ -45,7 +52,7 @@ export default function ListingCard({
 	);
 
 	return (
-		<View className="h-44 flex-row overflow-hidden bg-card">
+		<View className={cn("h-44 flex-row overflow-hidden bg-card", tagsPressed && "opacity-70")}>
 			<View className="w-2/5 bg-muted">
 				{image ? (
 					<Image
@@ -132,26 +139,53 @@ export default function ListingCard({
 					</View>
 
 					{tags.length > 0 && (
-						<ScrollView
-							horizontal
-							showsHorizontalScrollIndicator={false}
-							contentContainerClassName="flex-col gap-1"
-						>
-							{tagRows.map((row, i) => (
-								<View key={i} className="flex-row gap-1">
-									{row.map((tag) => (
-										<View
-											key={tag.id}
-											className="rounded-full border border-input px-2 py-0.5"
-										>
-											<Text className="font-medium text-xs text-foreground">
-												{tag.name}
-											</Text>
+						// Reaches into the space to the image and to the card's end, so tags that don't fit
+						// continue there and fade out instead of being cut off at the text
+						<View className="-mx-4 self-stretch">
+							<ScrollView horizontal showsHorizontalScrollIndicator={false}>
+								{/* Touches on the tags go to this Pressable instead of the card's, which would keep
+								them and block scrolling. Inside the scroll view, a swipe cancels it and scrolls. */}
+								<Pressable
+									accessible={false}
+									onPress={onPress}
+									onPressIn={() => setTagsPressed(true)}
+									onPressOut={() => setTagsPressed(false)}
+									className="gap-1 px-4"
+								>
+									{tagRows.map((row, i) => (
+										<View key={i} className="flex-row gap-1">
+											{row.map((tag) => (
+												<View
+													key={tag.id}
+													className="rounded-full border border-input px-2 py-0.5"
+												>
+													<Text className="font-medium text-xs text-foreground">
+														{tag.name}
+													</Text>
+												</View>
+											))}
 										</View>
 									))}
-								</View>
-							))}
-						</ScrollView>
+								</Pressable>
+							</ScrollView>
+							{/* In the card's colour, so they're invisible over the empty space when nothing is cut off */}
+							{card && (
+								<>
+									<View
+										className="pointer-events-none absolute inset-y-0 left-0 w-4"
+										style={{
+											backgroundImage: `linear-gradient(to right, ${card} 35%, ${card}00)`,
+										}}
+									/>
+									<View
+										className="pointer-events-none absolute inset-y-0 right-0 w-4"
+										style={{
+											backgroundImage: `linear-gradient(to left, ${card} 35%, ${card}00)`,
+										}}
+									/>
+								</>
+							)}
+						</View>
 					)}
 				</View>
 			</View>
