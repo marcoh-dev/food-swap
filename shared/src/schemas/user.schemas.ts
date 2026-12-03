@@ -26,7 +26,8 @@ export const PASSWORD_PATTERNS = {
 	digit: /[0-9]/,
 	specialCharacter: /[^A-Za-z0-9]/,
 };
-// Long enough for e.g. "Gemüsegarten Familie Müller", short enough for chat headers and lists
+
+/** Long enough for e.g. "Gemüsegarten Familie Müller", short enough for chat headers and lists. */
 export const PROFILE_NAME_MAX_LENGTH = 40;
 
 /** Shown below the username field when registering: the rules of `registrationSchema`. */

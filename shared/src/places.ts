@@ -1,5 +1,6 @@
 import type { Place } from "./types/index.ts";
 
+/** A place as "PLZ Ort" (e.g. "22765 Hamburg"), or just the name without a postal code. */
 export function formatPlace(place: Pick<Place, "postalCode" | "name">) {
 	return place.postalCode ? `${place.postalCode} ${place.name}` : place.name;
 }

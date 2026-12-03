@@ -1,5 +1,6 @@
 import type { SortOption } from "./types/index.ts";
 
+/** Menu label of each sort option, e.g. endingSoon → "Endet bald". */
 export const SORT_LABELS: Record<SortOption, string> = {
 	newest: "Neueste zuerst",
 	endingSoon: "Endet bald",
