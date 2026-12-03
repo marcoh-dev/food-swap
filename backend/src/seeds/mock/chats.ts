@@ -1,11 +1,13 @@
-// Each chat belongs to a listing. `user` is the person who wrote to the
-// listing owner; messages are sent by either the `user` or the `owner`.
-// `at` is "+N HH:mm" or "+N HH:mm:ss": N days after the listing was created,
-// in Berlin time. Both have read the whole chat, unless `unread` is set: then
-// the person who didn't send the last message hasn't read it yet.
-// `user: null` is a deleted account: its messages have no sender and nobody can
-// reply. `listingDeleted` leaves the chat without its listing (e.g. after the
-// nightly cleanup); the listing's dates still time the messages.
+/**
+ * Each chat belongs to a listing. `user` is the person who wrote to the
+ * listing owner; messages are sent by either the `user` or the `owner`.
+ * `at` is "+N HH:mm" or "+N HH:mm:ss": N days after the listing was created,
+ * in Berlin time. Both have read the whole chat, unless `unread` is set: then
+ * the person who didn't send the last message hasn't read it yet.
+ * `user: null` is a deleted account: its messages have no sender and nobody can
+ * reply. `listingDeleted` leaves the chat without its listing (e.g. after the
+ * nightly cleanup); the listing's dates still time the messages.
+ */
 export type MockChat = {
 	key: string;
 	listing: string;

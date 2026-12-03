@@ -13,19 +13,19 @@ export type ParsedEndDate =
 
 export type EndDateResult = { ok: true; date: Date | undefined } | { ok: false; error: string };
 
-// Formats a "YYYY-MM-DD" day like formatDate, without a time zone shift.
+/** Formats a "YYYY-MM-DD" day like formatDate, without a time zone shift. */
 export function formatDay(day: string): string {
 	const [year, month, date] = day.split("-");
 	return `${date}.${month}.${year}`;
 }
 
-// The calendar works with local dates, the end day rules with Berlin days.
+/** The calendar works with local dates, the end day rules with Berlin days. */
 export function toLocalDate(day: string): Date {
 	const [year, month, date] = day.split("-").map(Number) as [number, number, number];
 	return new Date(year, month - 1, date);
 }
 
-// Formats a local date, like the one picked in the calendar, as "YYYY-MM-DD".
+/** Formats a local date, like the one picked in the calendar, as "YYYY-MM-DD". */
 export function formatIsoDate(date: Date): string {
 	const year = date.getFullYear();
 	const month = String(date.getMonth() + 1).padStart(2, "0");
