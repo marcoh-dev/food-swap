@@ -44,6 +44,7 @@ export default function ListingCard({
 
 	const foreground = useThemeColor("--foreground");
 	const mutedForeground = useThemeColor("--muted-foreground");
+	const card = useThemeColor("--card");
 
 	const firstRowCount = tags.length <= 2 ? tags.length : Math.ceil(tags.length / 2);
 	const tagRows = [tags.slice(0, firstRowCount), tags.slice(firstRowCount)].filter(
@@ -138,36 +139,53 @@ export default function ListingCard({
 					</View>
 
 					{tags.length > 0 && (
-						<ScrollView
-							horizontal
-							showsHorizontalScrollIndicator={false}
-							className="self-stretch"
-						>
-							{/* Touches on the tags go to this Pressable instead of the card's, which would keep
-							them and block scrolling. Inside the scroll view, a swipe cancels it and scrolls. */}
-							<Pressable
-								accessible={false}
-								onPress={onPress}
-								onPressIn={() => setTagsPressed(true)}
-								onPressOut={() => setTagsPressed(false)}
-								className="gap-1"
-							>
-								{tagRows.map((row, i) => (
-									<View key={i} className="flex-row gap-1">
-										{row.map((tag) => (
-											<View
-												key={tag.id}
-												className="rounded-full border border-input px-2 py-0.5"
-											>
-												<Text className="font-medium text-xs text-foreground">
-													{tag.name}
-												</Text>
-											</View>
-										))}
-									</View>
-								))}
-							</Pressable>
-						</ScrollView>
+						// Reaches into the space to the image and to the card's end, so tags that don't fit
+						// continue there and fade out instead of being cut off at the text
+						<View className="-mx-4 self-stretch">
+							<ScrollView horizontal showsHorizontalScrollIndicator={false}>
+								{/* Touches on the tags go to this Pressable instead of the card's, which would keep
+								them and block scrolling. Inside the scroll view, a swipe cancels it and scrolls. */}
+								<Pressable
+									accessible={false}
+									onPress={onPress}
+									onPressIn={() => setTagsPressed(true)}
+									onPressOut={() => setTagsPressed(false)}
+									className="gap-1 px-4"
+								>
+									{tagRows.map((row, i) => (
+										<View key={i} className="flex-row gap-1">
+											{row.map((tag) => (
+												<View
+													key={tag.id}
+													className="rounded-full border border-input px-2 py-0.5"
+												>
+													<Text className="font-medium text-xs text-foreground">
+														{tag.name}
+													</Text>
+												</View>
+											))}
+										</View>
+									))}
+								</Pressable>
+							</ScrollView>
+							{/* In the card's colour, so they're invisible over the empty space when nothing is cut off */}
+							{card && (
+								<>
+									<View
+										className="pointer-events-none absolute inset-y-0 left-0 w-4"
+										style={{
+											backgroundImage: `linear-gradient(to right, ${card} 35%, ${card}00)`,
+										}}
+									/>
+									<View
+										className="pointer-events-none absolute inset-y-0 right-0 w-4"
+										style={{
+											backgroundImage: `linear-gradient(to left, ${card} 35%, ${card}00)`,
+										}}
+									/>
+								</>
+							)}
+						</View>
 					)}
 				</View>
 			</View>
