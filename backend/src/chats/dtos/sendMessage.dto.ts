@@ -1,3 +1,4 @@
+import { CHAT_MESSAGE_MAX_LENGTH } from "@food-swap/shared/chat-messages";
 import { Transform, TransformFnParams } from "class-transformer";
 import { IsNotEmpty, IsString, MaxLength } from "class-validator";
 
@@ -8,6 +9,6 @@ export class SendMessageDto {
 	@Transform(trim)
 	@IsString()
 	@IsNotEmpty({ message: "Bitte gib eine Nachricht ein" })
-	@MaxLength(2000)
+	@MaxLength(CHAT_MESSAGE_MAX_LENGTH)
 	content!: string;
 }

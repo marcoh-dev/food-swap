@@ -1,5 +1,6 @@
 "use client";
 
+import { CHAT_MESSAGE_MAX_LENGTH } from "@food-swap/shared/chat-messages";
 import { SendHorizontalIcon } from "lucide-react";
 import { type KeyboardEvent, type SubmitEvent, useState, useSyncExternalStore } from "react";
 
@@ -15,8 +16,6 @@ type ChatFormProps = {
 	/** Keeps unsent text under this key until it's sent (chat id, or `listingDraftKey`). */
 	draftKey?: string;
 };
-
-const MAX_LENGTH = 2000;
 
 // The server renders the page without the browser's sessionStorage; during hydration this is
 // false like on the server, afterwards true, so the draft appears without a mismatch
@@ -92,7 +91,7 @@ export function ChatForm({
 					aria-label="Nachricht"
 					aria-invalid={error ? true : undefined}
 					aria-describedby={error ? "chat-form-error" : undefined}
-					maxLength={MAX_LENGTH}
+					maxLength={CHAT_MESSAGE_MAX_LENGTH}
 					rows={1}
 					// The same size as the messages; at 16 px, iPhones don't zoom in when typing
 					className="max-h-40 min-h-8 resize-none py-1.5 text-base sm:text-sm md:text-sm"
