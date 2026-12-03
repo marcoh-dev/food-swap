@@ -40,6 +40,12 @@ describe("CreateUserDto", () => {
 		expect(await nameErrors("a".repeat(PROFILE_NAME_MAX_LENGTH + 1))).toHaveLength(1);
 	});
 
+	it("rejects passwords without an upper or lower case letter, a digit or a special character", async () => {
+		for (const password of ["tomate123!", "TOMATE123!", "Tomatensalat!", "Tomate1234"]) {
+			expect(await errorsFor("password", { password })).toHaveLength(1);
+		}
+	});
+
 	it("allows letters with umlauts, digits, _ . and -", async () => {
 		expect(await usernameErrors("Jürgen_K.-92")).toHaveLength(0);
 	});

@@ -1,3 +1,8 @@
+import {
+	PASSWORD_MAX_LENGTH,
+	PASSWORD_MIN_LENGTH,
+	PASSWORD_PATTERNS,
+} from "@food-swap/shared/schemas/user";
 import * as bcrypt from "bcrypt";
 import { createHash } from "crypto";
 import { EntityManager } from "typeorm";
@@ -67,15 +72,14 @@ function check(condition: boolean, message: string): void {
 
 function checkPassword(password: string | undefined): string {
 	check(
-		password !== undefined && password.length >= 8 && password.length <= 64,
-		"Set SEED_PASSWORD to the password of the mock users (8–64 characters).",
+		password !== undefined &&
+			password.length >= PASSWORD_MIN_LENGTH &&
+			password.length <= PASSWORD_MAX_LENGTH,
+		`Set SEED_PASSWORD to the password of the mock users (${PASSWORD_MIN_LENGTH}–${PASSWORD_MAX_LENGTH} characters).`,
 	);
 	const value = password as string;
 	check(
-		/[A-Z]/.test(value) &&
-			/[a-z]/.test(value) &&
-			/[0-9]/.test(value) &&
-			/[^A-Za-z0-9]/.test(value),
+		Object.values(PASSWORD_PATTERNS).every((pattern) => pattern.test(value)),
 		"SEED_PASSWORD needs an uppercase and a lowercase letter, a number and a special character.",
 	);
 	return value;
