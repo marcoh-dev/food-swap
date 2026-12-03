@@ -9,11 +9,11 @@ import { isReservedName } from "../reservedNames.ts";
 
 /**
  * Letters (incl. ä, ö, ü, ß), digits, "_", "." and "-": no lookalike letters from other scripts
- * (e.g. a Cyrillic "А" in "Аdmin"). The backend has a copy in createUser.dto.ts.
+ * (e.g. a Cyrillic "А" in "Аdmin").
  */
 export const USERNAME_PATTERN = /^[A-Za-z0-9äöüÄÖÜß_.-]+$/;
 
-// Limits of a new account; the backend has a copy in createUser.dto.ts
+// Limits of a new account
 export const USERNAME_MIN_LENGTH = 5;
 export const USERNAME_MAX_LENGTH = 20;
 export const PASSWORD_MIN_LENGTH = 8;
