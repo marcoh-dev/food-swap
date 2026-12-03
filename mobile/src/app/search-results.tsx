@@ -7,8 +7,12 @@ import { usePlace } from "@/hooks/usePlace";
 import { formatResultCount } from "@/lib/listing";
 
 export default function SearchResults() {
-	// The search comes in the URL, like on the web (?term=…&place=…), so the modal can change it later
-	const { term = "", place } = useLocalSearchParams<{ term?: string; place?: string }>();
+	// The search comes in the URL, like on the web (?term=…&place=…&category=…), so the modal can change it later
+	const {
+		term = "",
+		place,
+		category,
+	} = useLocalSearchParams<{ term?: string; place?: string; category?: string }>();
 	// The URL only has the place's slug; the count names the whole place
 	const { data: searchedPlace } = usePlace(place);
 
@@ -16,6 +20,7 @@ export default function SearchResults() {
 		<ListingsList
 			term={term}
 			place={place}
+			category={category}
 			hasNativeHeader
 			emptyText="Keine Angebote gefunden. Versuche, deine Suche anzupassen."
 			formatCount={(total) =>
