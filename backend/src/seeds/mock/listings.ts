@@ -1920,7 +1920,7 @@ export const mockListings: MockListing[] = [
 		description: "Ein Sack, ca. 12 kg. Tausch gegen Eingemachtes oder Honig.",
 		category: "gemuese",
 		type: "swap",
-		tags: ["vegan", "glutenfrei", "selbst-angebaut"],
+		tags: ["vegan", "vegetarisch", "bio", "selbst-angebaut", "glutenfrei", "laktosefrei"],
 		createdAt: "today-3 10:00",
 		end: "+159",
 		status: "active",
