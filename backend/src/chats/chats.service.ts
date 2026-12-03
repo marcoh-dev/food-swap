@@ -1,3 +1,4 @@
+import { chatNotification } from "@food-swap/shared/chat-notification";
 import { ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { plainToInstance } from "class-transformer";
@@ -14,7 +15,7 @@ import { Chat } from "./entities/chat.entity.ts";
 import { Message } from "./entities/message.entity.ts";
 import { Listing } from "../listings/entities/listing.entity.ts";
 import { PushService } from "../push/push.service.ts";
-import { chatPushMessage } from "../push/pushMessage.ts";
+import type { PushMessage } from "../push/pushMessage.ts";
 import { User } from "../users/entities/user.entity.ts";
 
 type SavedMessage = {
@@ -297,12 +298,14 @@ export class ChatsService {
 			const sender = chat?.owner?.id === message.senderId ? chat.owner : chat?.user;
 			if (!chat || !sender) return;
 
-			const push = chatPushMessage({
+			const push: PushMessage = {
+				...chatNotification({
+					senderName: sender.name ?? sender.username,
+					listingTitle: chat.listing?.title ?? null,
+					content: message.content,
+				}),
 				chatId: chat.id,
-				senderName: sender.name ?? sender.username,
-				listingTitle: chat.listing?.title ?? null,
-				content: message.content,
-			});
+			};
 			await Promise.all(recipientIds.map((id) => this.pushService.sendToUser(id, push)));
 		} catch (error) {
 			this.logger.error(
