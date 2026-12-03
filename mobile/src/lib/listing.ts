@@ -26,10 +26,12 @@ export function formatListingCount(count: number) {
 	return `${count} ${count === 1 ? "Angebot" : "Angebote"}`;
 }
 
-/** "10 Ergebnisse für „Tomate“ in „22301 Hamburg“"; the term and place only when searched for */
-export function formatResultCount(count: number, term?: string, place?: string) {
+/** "10 Ergebnisse für „Tomate“ in der Kategorie „Gemüse“ in „22301 Hamburg“";
+ * the term, category and place only when searched for */
+export function formatResultCount(count: number, term?: string, place?: string, category?: string) {
 	let text = `${count} ${count === 1 ? "Ergebnis" : "Ergebnisse"}`;
 	if (term) text += ` für „${term}“`;
+	if (category) text += ` in der Kategorie „${category}“`;
 	if (place) text += ` in „${place}“`;
 	return text;
 }
