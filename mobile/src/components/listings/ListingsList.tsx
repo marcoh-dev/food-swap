@@ -29,6 +29,8 @@ type Props = {
 	term?: string;
 	/** The place's slug; also filters the listings */
 	place?: string;
+	/** The category's slug; also filters the listings */
+	category?: string;
 	/** Above the listings: the screen's own content (heading, carousel, search) */
 	header: ReactNode;
 	/** On a stack screen with a native header, instead of a tab with only the status bar above */
@@ -50,6 +52,7 @@ const LIST_GAP = 12;
 export function ListingsList({
 	term,
 	place,
+	category,
 	header,
 	hasNativeHeader,
 	emptyText,
@@ -70,7 +73,7 @@ export function ListingsList({
 		isPlaceholderData,
 		isFetchingNextPage,
 		isFetchNextPageError,
-	} = useListings({ sort, term, place });
+	} = useListings({ sort, term, place, category });
 	const total = data?.pages[0]?.meta.total;
 
 	// A new sort or search brings the listings in a different order; keeping the first visible
@@ -94,9 +97,13 @@ export function ListingsList({
 	const footerStyle = useAnimatedStyle(() => ({ minHeight: footerHeight.get() }));
 
 	// A new search comes from the screen; like a new sort, it pauses keeping the position
-	const [shownSearch, setShownSearch] = useState({ term, place });
-	if (term !== shownSearch.term || place !== shownSearch.place) {
-		setShownSearch({ term, place });
+	const [shownSearch, setShownSearch] = useState({ term, place, category });
+	if (
+		term !== shownSearch.term ||
+		place !== shownSearch.place ||
+		category !== shownSearch.category
+	) {
+		setShownSearch({ term, place, category });
 		setIsQueryChanging(true);
 	}
 

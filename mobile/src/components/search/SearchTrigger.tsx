@@ -10,19 +10,25 @@ type Props = {
 	term?: string;
 	/** The current place's slug, passed on to the form */
 	place?: string;
+	/** The current category's slug, passed on to the form */
+	category?: string;
 	/** The field's text, e.g. "Suche anpassen" on the results */
 	placeholder?: string;
 };
 
 /** Looks like the search input, but opens the search form; no keyboard on the page itself. */
-export function SearchTrigger({ term, place, placeholder = "Wonach suchst du?" }: Props) {
+export function SearchTrigger({ term, place, category, placeholder = "Wonach suchst du?" }: Props) {
 	const mutedForeground = useThemeColor("--muted-foreground");
 
 	return (
 		<Link
 			href={{
 				pathname: "/search",
-				params: { ...(term && { term }), ...(place && { place }) },
+				params: {
+					...(term && { term }),
+					...(place && { place }),
+					...(category && { category }),
+				},
 			}}
 			asChild
 		>
