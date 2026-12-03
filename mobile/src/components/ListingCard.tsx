@@ -142,7 +142,12 @@ export default function ListingCard({
 						// Reaches into the space to the image and to the card's end, so tags that don't fit
 						// continue there and fade out instead of being cut off at the text
 						<View className="-mx-4 self-stretch">
-							<ScrollView horizontal showsHorizontalScrollIndicator={false}>
+							<ScrollView
+								horizontal
+								showsHorizontalScrollIndicator={false}
+								// Off, so a tap on the iOS status bar scrolls the list, see Carousel
+								scrollsToTop={false}
+							>
 								{/* Touches on the tags go to this Pressable instead of the card's, which would keep
 								them and block scrolling. Inside the scroll view, a swipe cancels it and scrolls. */}
 								<Pressable
