@@ -9,6 +9,7 @@ import { DataSource } from "typeorm";
 import { AppModule } from "../src/app.module.ts";
 import { resetRateLimits } from "./setup/rate-limits.ts";
 import { ChatsGateway } from "../src/chats/chats.gateway.ts";
+import { configureApp } from "../src/configureApp.ts";
 import { User } from "../src/users/entities/user.entity.ts";
 
 const PASSWORD = "Tomate123!";
@@ -47,6 +48,7 @@ describe("Chat socket tickets (integration)", () => {
 		}).compile();
 
 		app = moduleRef.createNestApplication();
+		configureApp(app);
 		await app.init();
 
 		dataSource = app.get(DataSource);

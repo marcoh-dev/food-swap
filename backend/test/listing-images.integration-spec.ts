@@ -1,14 +1,14 @@
 import { getBerlinDay, shiftDay } from "@food-swap/shared/dates";
 import { LISTING_IMAGE_MAX_BYTES, LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import type { ListingResponse, PaginatedListingsResponse } from "@food-swap/shared/types";
-import { ClassSerializerInterceptor, INestApplication, ValidationPipe } from "@nestjs/common";
-import { Reflector } from "@nestjs/core";
+import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 import type { App } from "supertest/types.js";
 import { DataSource, IsNull, Not, Repository } from "typeorm";
 
 import { AppModule } from "../src/app.module.ts";
+import { configureApp } from "../src/configureApp.ts";
 import { resetRateLimits } from "./setup/rate-limits.ts";
 import { endOfDay } from "../src/common/utils/berlin-date.ts";
 import { Listing, ListingType } from "../src/listings/entities/listing.entity.ts";
@@ -86,19 +86,8 @@ describe("Listing images (integration)", () => {
 			imports: [AppModule],
 		}).compile();
 
-		// Like main.ts: query strings become numbers, responses only contain the DTOs' fields
 		app = moduleRef.createNestApplication();
-		app.useGlobalPipes(
-			new ValidationPipe({
-				whitelist: true,
-				forbidNonWhitelisted: true,
-				transform: true,
-				transformOptions: { enableImplicitConversion: true },
-			}),
-		);
-		app.useGlobalInterceptors(
-			new ClassSerializerInterceptor(app.get(Reflector), { excludeExtraneousValues: true }),
-		);
+		configureApp(app);
 		await app.init();
 
 		dataSource = app.get(DataSource);

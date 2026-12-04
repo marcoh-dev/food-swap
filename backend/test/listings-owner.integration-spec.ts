@@ -1,7 +1,6 @@
 import { getBerlinDay, shiftDay } from "@food-swap/shared/dates";
 import type { ListingResponse } from "@food-swap/shared/types";
-import { ClassSerializerInterceptor, INestApplication, ValidationPipe } from "@nestjs/common";
-import { Reflector } from "@nestjs/core";
+import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 import type { App } from "supertest/types.js";
@@ -10,6 +9,7 @@ import { DataSource, IsNull, Not, Repository } from "typeorm";
 import { AppModule } from "../src/app.module.ts";
 import { resetRateLimits } from "./setup/rate-limits.ts";
 import { endOfDay } from "../src/common/utils/berlin-date.ts";
+import { configureApp } from "../src/configureApp.ts";
 import { Listing, ListingStatus, ListingType } from "../src/listings/entities/listing.entity.ts";
 import { Place } from "../src/places/entities/place.entity.ts";
 import { User } from "../src/users/entities/user.entity.ts";
@@ -68,19 +68,8 @@ describe("Listing owner checks (integration)", () => {
 			imports: [AppModule],
 		}).compile();
 
-		// Like main.ts: responses only contain the DTOs' fields
 		app = moduleRef.createNestApplication();
-		app.useGlobalPipes(
-			new ValidationPipe({
-				whitelist: true,
-				forbidNonWhitelisted: true,
-				transform: true,
-				transformOptions: { enableImplicitConversion: true },
-			}),
-		);
-		app.useGlobalInterceptors(
-			new ClassSerializerInterceptor(app.get(Reflector), { excludeExtraneousValues: true }),
-		);
+		configureApp(app);
 		await app.init();
 
 		dataSource = app.get(DataSource);
