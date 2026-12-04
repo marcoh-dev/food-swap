@@ -25,6 +25,8 @@ jest.mock("@/api/listings", () => ({
 	updateListing: jest.fn(),
 	updateListingStatus: jest.fn(),
 }));
+// Toasts need native code, which tests don't have
+jest.mock("@/lib/toast", () => ({ showToast: jest.fn() }));
 
 const LIST_KEY = [...LISTINGS_LIST_QUERY_KEY, { sort: "newest" }];
 

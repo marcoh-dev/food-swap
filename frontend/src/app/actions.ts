@@ -17,6 +17,7 @@ import {
 	registrationSchema,
 	type RegistrationValues,
 } from "@food-swap/shared/schemas/user";
+import type { ToastKey } from "@food-swap/shared/toasts";
 import type { ListingResponse, ListingStatus, Place } from "@food-swap/shared/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -25,7 +26,6 @@ import { z } from "zod";
 
 import { loginUser, logoutEverywhere, registerUser, revokeRefreshToken } from "@/lib/auth.service";
 import { AUTH_COOKIE, deleteAuthCookies, REFRESH_COOKIE, setAuthCookies } from "@/lib/authCookies";
-import type { ToastKey } from "@/lib/constants/toast.constants";
 import {
 	createListing,
 	deleteListing,

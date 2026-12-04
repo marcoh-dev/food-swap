@@ -10,6 +10,7 @@ import { NavigationBar } from "expo-navigation-bar";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -21,6 +22,7 @@ import { ChatSocketConnector } from "@/components/ChatSocketConnector";
 import { CloseButton } from "@/components/CloseButton";
 import { EnvError } from "@/components/EnvError";
 import { NotificationTapHandler } from "@/components/NotificationTapHandler";
+import { Toaster } from "@/components/Toaster";
 import { envError } from "@/env";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { setUpNotifications } from "@/lib/pushNotifications";
@@ -77,127 +79,130 @@ export default function RootLayout() {
 	}
 
 	return (
-		<QueryClientProvider client={queryClient}>
-			<ThemeProvider value={theme}>
-				<SafeAreaProvider>
-					{/* The app is edge to edge (Expo SDK 58); without these, the provider adds its own
+		<GestureHandlerRootView style={{ flex: 1 }}>
+			<QueryClientProvider client={queryClient}>
+				<ThemeProvider value={theme}>
+					<SafeAreaProvider>
+						{/* The app is edge to edge (Expo SDK 58); without these, the provider adds its own
 					    bars at the top and bottom on Android */}
-					<KeyboardProvider
-						statusBarTranslucent
-						navigationBarTranslucent
-						preserveEdgeToEdge
-					>
-						<StatusBar style="auto" />
-						<NavigationBar style="auto" />
-						{envError ? (
-							<EnvError message={envError} />
-						) : (
-							<AuthProvider>
-								<ChatSocketConnector />
-								<Stack screenOptions={{ headerShown: false }}>
-									<Stack.Screen
-										name="listings/[id]"
-										options={{
-											headerShown: true,
-											title: "Angebot",
-											headerBackButtonDisplayMode: "minimal",
-											// Not transparent: on iOS, opening the native status menu moved the content under a
-											// transparent header
-											headerTransparent: false,
-										}}
-									/>
-									<Stack.Screen
-										name="search-results"
-										options={{
-											headerShown: true,
-											title: "Suchergebnisse",
-											headerBackButtonDisplayMode: "minimal",
-										}}
-									/>
-									<Stack.Screen
-										name="chats/[id]"
-										options={{
-											headerShown: true,
-											title: "Chat",
-											headerBackButtonDisplayMode: "minimal",
-											// Android: next to the back button like Android messengers; iOS centres it
-											headerTitleAlign: "left",
-											// Not transparent: the inverted message list can't move its content below a
-											// transparent header the way other scroll views do
-											headerTransparent: false,
-										}}
-									/>
-									<Stack.Screen
-										name="login"
-										options={{
-											presentation: "modal",
-											headerShown: true,
-											title: "Anmelden",
-											headerLeft: () => <CloseButton />,
-										}}
-									/>
-									<Stack.Screen
-										name="registration"
-										options={{
-											presentation: "modal",
-											headerShown: true,
-											title: "Registrieren",
-											headerLeft: () => <CloseButton />,
-										}}
-									/>
-									<Stack.Screen
-										name="search"
-										options={{
-											presentation: "modal",
-											headerShown: true,
-											title: "Angebote finden",
-											headerLeft: () => <CloseButton />,
-											// Not transparent: the keyboard-aware scroll view sets its own insets, so iOS no longer
-											// keeps the content below a transparent header
-											headerTransparent: false,
-										}}
-									/>
-									<Stack.Screen
-										name="listings/new"
-										options={{
-											presentation: "modal",
-											headerShown: true,
-											title: "Neues Angebot",
-											headerLeft: () => <CloseButton />,
-											// Not transparent: on iOS, focusing a field scrolled it under a transparent header
-											headerTransparent: false,
-										}}
-									/>
-									<Stack.Screen
-										name="listings/[id]/edit"
-										options={{
-											presentation: "modal",
-											headerShown: true,
-											title: "Angebot bearbeiten",
-											headerLeft: () => <CloseButton />,
-											// Not transparent: on iOS, focusing a field scrolled it under a transparent header
-											headerTransparent: false,
-										}}
-									/>
-									<Stack.Screen
-										name="profile/edit"
-										options={{
-											presentation: "modal",
-											headerShown: true,
-											title: "Profil bearbeiten",
-											headerLeft: () => <CloseButton />,
-											// Not transparent: on iOS, focusing a field scrolled it under a transparent header
-											headerTransparent: false,
-										}}
-									/>
-								</Stack>
-								<NotificationTapHandler />
-							</AuthProvider>
-						)}
-						<PortalHost />
-					</KeyboardProvider>
-				</SafeAreaProvider>
-			</ThemeProvider>
-		</QueryClientProvider>
+						<KeyboardProvider
+							statusBarTranslucent
+							navigationBarTranslucent
+							preserveEdgeToEdge
+						>
+							<StatusBar style="auto" />
+							<NavigationBar style="auto" />
+							{envError ? (
+								<EnvError message={envError} />
+							) : (
+								<AuthProvider>
+									<ChatSocketConnector />
+									<Stack screenOptions={{ headerShown: false }}>
+										<Stack.Screen
+											name="listings/[id]"
+											options={{
+												headerShown: true,
+												title: "Angebot",
+												headerBackButtonDisplayMode: "minimal",
+												// Not transparent: on iOS, opening the native status menu moved the content under a
+												// transparent header
+												headerTransparent: false,
+											}}
+										/>
+										<Stack.Screen
+											name="search-results"
+											options={{
+												headerShown: true,
+												title: "Suchergebnisse",
+												headerBackButtonDisplayMode: "minimal",
+											}}
+										/>
+										<Stack.Screen
+											name="chats/[id]"
+											options={{
+												headerShown: true,
+												title: "Chat",
+												headerBackButtonDisplayMode: "minimal",
+												// Android: next to the back button like Android messengers; iOS centres it
+												headerTitleAlign: "left",
+												// Not transparent: the inverted message list can't move its content below a
+												// transparent header the way other scroll views do
+												headerTransparent: false,
+											}}
+										/>
+										<Stack.Screen
+											name="login"
+											options={{
+												presentation: "modal",
+												headerShown: true,
+												title: "Anmelden",
+												headerLeft: () => <CloseButton />,
+											}}
+										/>
+										<Stack.Screen
+											name="registration"
+											options={{
+												presentation: "modal",
+												headerShown: true,
+												title: "Registrieren",
+												headerLeft: () => <CloseButton />,
+											}}
+										/>
+										<Stack.Screen
+											name="search"
+											options={{
+												presentation: "modal",
+												headerShown: true,
+												title: "Angebote finden",
+												headerLeft: () => <CloseButton />,
+												// Not transparent: the keyboard-aware scroll view sets its own insets, so iOS no longer
+												// keeps the content below a transparent header
+												headerTransparent: false,
+											}}
+										/>
+										<Stack.Screen
+											name="listings/new"
+											options={{
+												presentation: "modal",
+												headerShown: true,
+												title: "Neues Angebot",
+												headerLeft: () => <CloseButton />,
+												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
+												headerTransparent: false,
+											}}
+										/>
+										<Stack.Screen
+											name="listings/[id]/edit"
+											options={{
+												presentation: "modal",
+												headerShown: true,
+												title: "Angebot bearbeiten",
+												headerLeft: () => <CloseButton />,
+												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
+												headerTransparent: false,
+											}}
+										/>
+										<Stack.Screen
+											name="profile/edit"
+											options={{
+												presentation: "modal",
+												headerShown: true,
+												title: "Profil bearbeiten",
+												headerLeft: () => <CloseButton />,
+												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
+												headerTransparent: false,
+											}}
+										/>
+									</Stack>
+									<NotificationTapHandler />
+								</AuthProvider>
+							)}
+							<PortalHost />
+							<Toaster />
+						</KeyboardProvider>
+					</SafeAreaProvider>
+				</ThemeProvider>
+			</QueryClientProvider>
+		</GestureHandlerRootView>
 	);
 }

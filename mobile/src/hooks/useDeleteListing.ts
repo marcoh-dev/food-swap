@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { deleteListing, listingQueryKey, LISTINGS_LIST_QUERY_KEY } from "@/api/listings";
+import { showToast } from "@/lib/toast";
 
 export function useDeleteListing() {
 	const queryClient = useQueryClient();
@@ -16,6 +17,7 @@ export function useDeleteListing() {
 			});
 			// The lists are loaded again, so the listing is gone there
 			void queryClient.invalidateQueries({ queryKey: LISTINGS_LIST_QUERY_KEY });
+			showToast("listing-deleted");
 		},
 	});
 }

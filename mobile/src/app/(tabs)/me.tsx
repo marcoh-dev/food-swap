@@ -4,7 +4,6 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { ActivityIndicator, View } from "react-native";
 
-import { useAuth } from "@/components/AuthProvider";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { RequireLogin } from "@/components/RequireLogin";
 import { Screen } from "@/components/Screen";
@@ -13,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
+import { useLogOut } from "@/hooks/useLogOut";
 import { useLogoutEverywhere } from "@/hooks/useLogoutEverywhere";
 import { useNotificationsAllowed } from "@/hooks/useNotificationsAllowed";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -29,7 +29,7 @@ export default function Profile() {
 
 function ProfileContent() {
 	const router = useRouter();
-	const { logOut } = useAuth();
+	const logOut = useLogOut();
 	const { data: user, isPending, isError, isFetching, refetch } = useCurrentUser();
 	const profileQuery = useUser(user?.id);
 	const profile = profileQuery.data;
@@ -37,6 +37,7 @@ function ProfileContent() {
 	const logoutEverywhere = useLogoutEverywhere();
 	const foreground = useThemeColor("--foreground");
 	const mutedForeground = useThemeColor("--muted-foreground");
+
 	const isLoading = !profile && isOnline && (isPending || (!!user && profileQuery.isPending));
 	const hasError = isError || profileQuery.isError;
 
@@ -120,7 +121,11 @@ function ProfileContent() {
 			{!isLoading && (
 				<>
 					{PUSH_SUPPORTED && <NotificationsSetting />}
-					<Button variant="outline" onPress={() => void logOut()}>
+					<Button
+						variant="outline"
+						disabled={logOut.isPending}
+						onPress={() => logOut.mutate()}
+					>
 						<Text>Abmelden</Text>
 					</Button>
 					<View className="gap-2">
