@@ -39,7 +39,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-24 18:24",
 		end: "+28",
 		status: "active",
-		images: [pexelsImage(7801106)],
+		images: [pexelsImage(7801106), pexelsImage(28971157)],
 	},
 	{
 		key: "jana-02",
@@ -369,7 +369,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-21 08:15",
 		end: "+28",
 		status: "reserved",
-		images: [pexelsImage(16795582)],
+		images: [pexelsImage(16795582), pexelsImage(9545792)],
 	},
 	{
 		key: "ole-02",
@@ -848,7 +848,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-2 14:00",
 		end: "+28",
 		status: "active",
-		images: [pexelsImage(7890176)],
+		images: [pexelsImage(7890176), pexelsImage(144206)],
 	},
 	{
 		key: "mehmet-17",
@@ -906,7 +906,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-13 18:00",
 		end: "+30",
 		status: "active",
-		images: [pexelsImage(5447088)],
+		images: [pexelsImage(5447088), pexelsImage(12335465)],
 	},
 	{
 		key: "mehmet-21",
@@ -996,7 +996,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-69 11:00",
 		end: "+44",
 		status: "active",
-		images: [pexelsImage(7801106)],
+		images: [pexelsImage(7801106), pexelsImage(8633675)],
 	},
 	{
 		key: "lotte-05",
@@ -1053,7 +1053,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-7 09:00",
 		end: "+28",
 		status: "active",
-		images: [pexelsImage(2329440)],
+		images: [pexelsImage(2329440), pexelsImage(4203057)],
 	},
 	{
 		key: "lotte-09",
@@ -1239,7 +1239,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-24 12:00",
 		end: "+177",
 		status: "active",
-		images: [pexelsImage(4113916)],
+		images: [pexelsImage(4113916), pexelsImage(4113898)],
 	},
 	{
 		key: "lotte-22",
@@ -1428,7 +1428,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-70 16:00",
 		end: "+157",
 		status: "active",
-		images: [pexelsImage(633480)],
+		images: [pexelsImage(633480), pexelsImage(5519121)],
 	},
 	{
 		key: "fabian-13",
@@ -1544,7 +1544,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-59 18:00",
 		end: "+63",
 		status: "active",
-		images: [pexelsImage(5503195)],
+		images: [pexelsImage(5503195), pexelsImage(8633675), pexelsImage(1274614)],
 	},
 
 	// Ines, Freiburg-Herdern and Kirchzarten
@@ -1924,7 +1924,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-3 10:00",
 		end: "+159",
 		status: "active",
-		images: [pexelsImage(4110456)],
+		images: [pexelsImage(4110456), pexelsImage(31064808)],
 	},
 	{
 		key: "gerda-09",
@@ -2137,7 +2137,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-37 17:00",
 		end: "+28",
 		status: "active",
-		images: [pexelsImage(17617620)],
+		images: [pexelsImage(17617620), pexelsImage(4203057)],
 	},
 	{
 		key: "heinz-02",
@@ -2253,7 +2253,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-54 11:00",
 		end: "+28",
 		status: "active",
-		images: [pexelsImage(28844409)],
+		images: [pexelsImage(28844409), pexelsImage(30510843)],
 	},
 	{
 		key: "heinz-10",
@@ -2540,7 +2540,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-50 08:00",
 		end: "+70",
 		status: "active",
-		images: [pexelsImage(11513152)],
+		images: [pexelsImage(11513152), pexelsImage(4881596)],
 	},
 	{
 		key: "kim-10",
@@ -2555,7 +2555,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-50 15:00",
 		end: "+90",
 		status: "active",
-		images: [pexelsImage(30510843)],
+		images: [pexelsImage(30510843), pexelsImage(10705641), pexelsImage(5519121)],
 	},
 	{
 		key: "kim-11",
@@ -2597,7 +2597,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-34 15:00",
 		end: "+165",
 		status: "active",
-		images: [pexelsImage(248440)],
+		images: [pexelsImage(248440), pexelsImage(8524123)],
 	},
 	{
 		key: "kim-14",
@@ -2829,7 +2829,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-4 14:00",
 		end: "+28",
 		status: "active",
-		images: [pexelsImage(17896143)],
+		images: [pexelsImage(17896143), pexelsImage(30819269), pexelsImage(2714463)],
 	},
 	{
 		key: "sepp-11",
