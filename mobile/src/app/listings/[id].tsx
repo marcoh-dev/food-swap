@@ -8,11 +8,10 @@ import {
 import { formatPlace } from "@food-swap/shared/places";
 import type { PaginatedListingsResponse } from "@food-swap/shared/types";
 import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Platform, RefreshControl, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Platform, RefreshControl, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
@@ -22,7 +21,7 @@ import { LISTINGS_LIST_QUERY_KEY } from "@/api/listings";
 import { isNotFoundError } from "@/api/request";
 import { useAuth } from "@/components/AuthProvider";
 import { ListingChatCard } from "@/components/ListingChatCard";
-import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
+import { ListingPhotos } from "@/components/ListingPhotos";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { StateScreen } from "@/components/StateScreen";
@@ -32,12 +31,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListing } from "@/hooks/useListing";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import {
-	LISTING_STATUS_LABELS,
-	LISTING_TYPE_ICONS,
-	LISTING_TYPE_LABELS,
-	listingImageUrl,
-} from "@/lib/listing";
+import { LISTING_STATUS_LABELS, LISTING_TYPE_ICONS, LISTING_TYPE_LABELS } from "@/lib/listing";
 import { HOME_ROUTE } from "@/lib/routes";
 
 export default function ListingDetail() {
@@ -180,27 +174,17 @@ export default function ListingDetail() {
 				{errorNotice && <View className="px-6 py-4">{errorNotice}</View>}
 
 				<View className="aspect-square w-full bg-muted">
-					{listing.images[0] ? (
-						<Image
-							source={{ uri: listingImageUrl(listing.images[0]) }}
-							style={StyleSheet.absoluteFill}
-							contentFit="cover"
-							transition={200}
-							accessibilityLabel={listing.title}
-						/>
-					) : (
-						<ListingImagePlaceholder />
-					)}
+					<ListingPhotos images={listing.images} title={listing.title} />
 
 					{isUnavailable && (
-						<View className="absolute inset-0 items-center justify-center bg-gray-500/60 p-4">
+						<View className="pointer-events-none absolute inset-0 items-center justify-center bg-gray-500/60 p-4">
 							<Text className="text-center font-semibold text-white">
 								Dieses Angebot ist nicht mehr verfügbar.
 							</Text>
 						</View>
 					)}
 
-					<View className="absolute inset-x-3 top-3 flex-row items-start justify-between gap-2">
+					<View className="pointer-events-none absolute inset-x-3 top-3 flex-row items-start justify-between gap-2">
 						<View className="items-start gap-1">
 							{isExpired && (
 								<View className="rounded-full border border-border bg-muted px-2 py-0.5">
@@ -230,7 +214,7 @@ export default function ListingDetail() {
 					</View>
 
 					{endsSoon && (
-						<View className="absolute bottom-3 left-3 rounded-full bg-background px-2 py-0.5 shadow-sm">
+						<View className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-background px-2 py-0.5 shadow-sm">
 							<Text className="font-medium text-xs text-foreground">
 								{getEndDateLabel(daysLeft, listing.endDate)}
 							</Text>
