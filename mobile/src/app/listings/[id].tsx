@@ -8,10 +8,11 @@ import {
 import { formatPlace } from "@food-swap/shared/places";
 import type { PaginatedListingsResponse } from "@food-swap/shared/types";
 import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Platform, RefreshControl, View } from "react-native";
+import { ActivityIndicator, Platform, RefreshControl, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
@@ -182,8 +183,9 @@ export default function ListingDetail() {
 					{listing.images[0] ? (
 						<Image
 							source={{ uri: listingImageUrl(listing.images[0]) }}
-							className="absolute inset-0"
-							resizeMode="cover"
+							style={StyleSheet.absoluteFill}
+							contentFit="cover"
+							transition={200}
 							accessibilityLabel={listing.title}
 						/>
 					) : (
