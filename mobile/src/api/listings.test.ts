@@ -1,12 +1,13 @@
 import type { NewListing } from "@food-swap/shared/types";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 
-import { updateListing, updateListingStatus } from "@/api/listings";
-import { patch, patchWithoutResponse } from "@/api/request";
+import { fetchUserListings, updateListing, updateListingStatus } from "@/api/listings";
+import { get, patch, patchWithoutResponse } from "@/api/request";
 import { createTestFormValues, createTestListing } from "@/test/fixtures";
 
 jest.mock("@/api/request", () => ({
 	...jest.requireActual<object>("@/api/request"),
+	get: jest.fn(),
 	patch: jest.fn(),
 	patchWithoutResponse: jest.fn(),
 }));
@@ -66,5 +67,26 @@ describe("updateListingStatus", () => {
 		expect(patchWithoutResponse).toHaveBeenCalledWith("/listings/listing-1/status", {
 			status: "reserved",
 		});
+	});
+});
+
+describe("fetchUserListings", () => {
+	it("loads the user's listings with the sort and page", async () => {
+		const signal = new AbortController().signal;
+		await fetchUserListings("user-1", 2, { sort: "endingSoon" }, signal);
+
+		expect(get).toHaveBeenCalledWith("/users/user-1/listings?sort=endingSoon&page=2", signal);
+	});
+
+	it("doesn't send a search term, place or category, which the endpoint doesn't know", async () => {
+		const signal = new AbortController().signal;
+		await fetchUserListings(
+			"user-1",
+			1,
+			{ sort: "newest", term: "Tomaten", place: "20095-hamburg", category: "gemuese" },
+			signal,
+		);
+
+		expect(get).toHaveBeenCalledWith("/users/user-1/listings?sort=newest&page=1", signal);
 	});
 });
