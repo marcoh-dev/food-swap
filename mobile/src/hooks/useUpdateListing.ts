@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { listingQueryKey, LISTINGS_LIST_QUERY_KEY, updateListing } from "@/api/listings";
+import { showToast } from "@/lib/toast";
 
 export function useUpdateListing() {
 	const queryClient = useQueryClient();
@@ -14,6 +15,7 @@ export function useUpdateListing() {
 			void queryClient.invalidateQueries({
 				queryKey: LISTINGS_LIST_QUERY_KEY,
 			});
+			showToast("listing-saved");
 		},
 	});
 }
