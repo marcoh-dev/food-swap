@@ -6,15 +6,18 @@ import { act, renderHook, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
 import { logoutEverywhere, register } from "@/api/auth";
-import { createListing } from "@/api/listings";
+import { createListing, deleteListing, updateListing } from "@/api/listings";
 import { deleteUser, updateUser } from "@/api/users";
 import { useCreateListing } from "@/hooks/useCreateListing";
 import { useDeleteAccount } from "@/hooks/useDeleteAccount";
+import { useDeleteListing } from "@/hooks/useDeleteListing";
 import { useLogOut } from "@/hooks/useLogOut";
 import { useLogoutEverywhere } from "@/hooks/useLogoutEverywhere";
 import { useRegister } from "@/hooks/useRegister";
+import { useUpdateListing } from "@/hooks/useUpdateListing";
 import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 import { showToast } from "@/lib/toast";
+import { createTestListing } from "@/test/fixtures";
 
 // Every call succeeds unless a test lets the next one fail
 const mockLogIn = jest.fn(() => Promise.resolve());
@@ -28,6 +31,8 @@ jest.mock("@/api/auth", () => ({
 jest.mock("@/api/listings", () => ({
 	...jest.requireActual<object>("@/api/listings"),
 	createListing: jest.fn(() => Promise.resolve()),
+	deleteListing: jest.fn(() => Promise.resolve()),
+	updateListing: jest.fn(),
 }));
 jest.mock("@/api/users", () => ({
 	...jest.requireActual<object>("@/api/users"),
@@ -119,10 +124,29 @@ const cases: Case[] = [
 		fail: () => jest.mocked(createListing).mockRejectedValueOnce(OFFLINE),
 		run: () => runMutation(useCreateListing, LISTING),
 	},
+	{
+		hook: "useUpdateListing",
+		toast: "listing-saved",
+		fail: () => jest.mocked(updateListing).mockRejectedValueOnce(OFFLINE),
+		run: () =>
+			runMutation(useUpdateListing, {
+				id: "listing-1",
+				values: LISTING,
+				originalEndDate: LISTING.endDate,
+			}),
+	},
+	{
+		hook: "useDeleteListing",
+		toast: "listing-deleted",
+		fail: () => jest.mocked(deleteListing).mockRejectedValueOnce(OFFLINE),
+		run: () => runMutation(useDeleteListing, "listing-1"),
+	},
 ];
 
 beforeEach(() => {
 	jest.clearAllMocks();
+	// The saved listing goes into the cache, so the answer needs one
+	jest.mocked(updateListing).mockResolvedValue(createTestListing());
 });
 
 describe.each(cases)("$hook", ({ toast, fail, run }) => {

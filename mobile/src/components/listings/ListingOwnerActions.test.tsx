@@ -46,6 +46,8 @@ jest.mock("@/components/listings/ListingStatusMenu", () => {
 		),
 	};
 });
+// Toasts need native code, which tests don't have
+jest.mock("@/lib/toast", () => ({ showToast: jest.fn() }));
 
 async function renderActions() {
 	// No cleanup timers (gcTime), so Jest can exit after the tests
