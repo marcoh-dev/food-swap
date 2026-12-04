@@ -9,6 +9,8 @@ export const DESCRIPTION_MAX_LENGTH = 2000;
 export const LISTING_IMAGES_MAX = 3;
 /** Largest uploaded photo in bytes; photos are compressed on the device to far less. */
 export const LISTING_IMAGE_MAX_BYTES = 1024 * 1024;
+/** Longest side of an uploaded photo in pixels; larger photos are made smaller before the upload. */
+export const LISTING_PHOTO_MAX_SIDE = 1200;
 
 /** Longest search term: as long as a listing title, so a whole title can be searched. */
 export const SEARCH_TERM_MAX_LENGTH = TITLE_MAX_LENGTH;
