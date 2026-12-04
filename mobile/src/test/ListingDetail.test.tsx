@@ -1,21 +1,29 @@
 import type { CurrentUser, ListingResponse } from "@food-swap/shared/types";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react-native";
+import { render, screen, userEvent } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
 import ListingDetail from "@/app/listings/[id]";
 import { useAuth } from "@/components/AuthProvider";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useListing } from "@/hooks/useListing";
+import { HOME_ROUTE } from "@/lib/routes";
 import { createTestListing } from "@/test/fixtures";
 
 // A real UUID: the page checks the ID before loading
 const LISTING_ID = "35ecf9dd-324a-4a9e-ba22-aed6a682b9a9";
 
+const mockRouter = {
+	push: jest.fn(),
+	back: jest.fn(),
+	canGoBack: jest.fn(() => true),
+	dismissTo: jest.fn(),
+};
+
 jest.mock("expo-router", () => ({
 	useLocalSearchParams: () => ({ id: "35ecf9dd-324a-4a9e-ba22-aed6a682b9a9" }),
-	useRouter: () => ({ push: jest.fn(), back: jest.fn(), dismissTo: jest.fn() }),
+	useRouter: () => mockRouter,
 }));
 jest.mock("react-native-keyboard-controller", () => ({
 	KeyboardAwareScrollView:
@@ -27,10 +35,17 @@ jest.mock("react-native-safe-area-context", () => ({
 jest.mock("@/components/AuthProvider", () => ({ useAuth: jest.fn() }));
 jest.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: jest.fn() }));
 jest.mock("@/hooks/useListing", () => ({ useListing: jest.fn() }));
-// Stubs: this test is about who sees what, not about the actions and the chat themselves
+// Stubs: this test is about who sees what and where deleting leads, not about the actions and the
+// chat themselves; the stub's button stands for a finished delete
 jest.mock("@/components/listings/ListingOwnerActions", () => {
-	const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
-	return { ListingOwnerActions: () => <Text>Owner actions</Text> };
+	const { Pressable, Text } = jest.requireActual<typeof import("react-native")>("react-native");
+	return {
+		ListingOwnerActions: ({ onDeleted }: { onDeleted?: () => void }) => (
+			<Pressable accessibilityRole="button" onPress={onDeleted}>
+				<Text>Owner actions</Text>
+			</Pressable>
+		),
+	};
 });
 jest.mock("@/components/ListingChatCard", () => {
 	const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
@@ -75,6 +90,7 @@ async function renderDetail(listing: ListingResponse = createTestListing({ id: L
 
 beforeEach(() => {
 	jest.clearAllMocks();
+	mockRouter.canGoBack.mockReturnValue(true);
 });
 
 describe("ListingDetail", () => {
@@ -101,5 +117,27 @@ describe("ListingDetail", () => {
 		expect(screen.getByText("Melde dich an, um Anna zu schreiben.")).toBeOnTheScreen();
 		expect(screen.queryByText("Owner actions")).not.toBeOnTheScreen();
 		expect(screen.queryByText("Chat card")).not.toBeOnTheScreen();
+	});
+
+	it("goes back after the owner deleted the listing", async () => {
+		setUp({ user: owner });
+		const user = userEvent.setup();
+		await renderDetail();
+
+		await user.press(screen.getByRole("button", { name: "Owner actions" }));
+
+		expect(mockRouter.back).toHaveBeenCalled();
+	});
+
+	it("goes to the offers after deleting when there's no screen to go back to (opened by a link)", async () => {
+		mockRouter.canGoBack.mockReturnValue(false);
+		setUp({ user: owner });
+		const user = userEvent.setup();
+		await renderDetail();
+
+		await user.press(screen.getByRole("button", { name: "Owner actions" }));
+
+		expect(mockRouter.dismissTo).toHaveBeenCalledWith(HOME_ROUTE);
+		expect(mockRouter.back).not.toHaveBeenCalled();
 	});
 });

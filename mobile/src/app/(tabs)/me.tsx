@@ -82,6 +82,7 @@ function ProfileContent() {
 	return (
 		<ListingsList
 			userId={user.id}
+			showOwnerActions
 			emptyText="Du hast gerade keine Angebote."
 			onRefresh={() => Promise.all([refetch(), profileQuery.refetch()])}
 			header={

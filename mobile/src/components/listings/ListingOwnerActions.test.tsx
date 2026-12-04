@@ -7,7 +7,6 @@ import { Alert, type AlertButton } from "react-native";
 
 import { deleteListing, updateListingStatus } from "@/api/listings";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
-import { HOME_ROUTE } from "@/lib/routes";
 import { createTestListing } from "@/test/fixtures";
 
 const mockRouter = {
@@ -49,7 +48,7 @@ jest.mock("@/components/listings/ListingStatusMenu", () => {
 // Toasts need native code, which tests don't have
 jest.mock("@/lib/toast", () => ({ showToast: jest.fn() }));
 
-async function renderActions() {
+async function renderActions({ onDeleted }: { onDeleted?: () => void } = {}) {
 	// No cleanup timers (gcTime), so Jest can exit after the tests
 	const queryClient = new QueryClient({
 		defaultOptions: {
@@ -60,7 +59,9 @@ async function renderActions() {
 	const wrapper = ({ children }: { children: ReactNode }) => (
 		<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 	);
-	return render(<ListingOwnerActions listing={createTestListing()} />, { wrapper });
+	return render(<ListingOwnerActions listing={createTestListing()} onDeleted={onDeleted} />, {
+		wrapper,
+	});
 }
 
 const button = (name: string) => screen.getByRole("button", { name });
@@ -149,27 +150,28 @@ describe("ListingOwnerActions", () => {
 			expect(deleteListing).not.toHaveBeenCalled();
 		});
 
-		it("deletes the listing and closes the detail page", async () => {
+		it("deletes the listing and tells the screen (e.g. the detail page closes)", async () => {
+			const onDeleted = jest.fn();
 			const user = userEvent.setup();
-			await renderActions();
+			await renderActions({ onDeleted });
 
 			await user.press(button("Löschen"));
 			await pressAlertButton("Endgültig löschen");
 
 			expect(jest.mocked(deleteListing).mock.calls[0]?.[0]).toBe("listing-1");
-			expect(mockRouter.back).toHaveBeenCalled();
+			expect(onDeleted).toHaveBeenCalled();
 		});
 
-		it("goes to the offers when there's no screen to go back to (opened by a link)", async () => {
-			mockRouter.canGoBack.mockReturnValue(false);
+		it("stays on the screen without onDeleted (in a list)", async () => {
 			const user = userEvent.setup();
 			await renderActions();
 
 			await user.press(button("Löschen"));
 			await pressAlertButton("Endgültig löschen");
 
-			expect(mockRouter.dismissTo).toHaveBeenCalledWith(HOME_ROUTE);
+			expect(deleteListing).toHaveBeenCalled();
 			expect(mockRouter.back).not.toHaveBeenCalled();
+			expect(mockRouter.dismissTo).not.toHaveBeenCalled();
 		});
 
 		it("does nothing when cancelled", async () => {

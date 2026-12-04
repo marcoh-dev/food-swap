@@ -11,17 +11,21 @@ import { useDeleteListing } from "@/hooks/useDeleteListing";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useUpdateListingStatus } from "@/hooks/useUpdateListingStatus";
-import { HOME_ROUTE } from "@/lib/routes";
 
 // Offline, TanStack would pause the request until the app is online again, so it isn't started
 const OFFLINE_MESSAGE = "Du bist offline. Versuche es noch mal, wenn du wieder online bist.";
 
 type Props = {
 	listing: ListingResponse;
+	/** After deleting, e.g. leaving the detail page; in a list, the listing simply disappears */
+	onDeleted?: () => void;
 };
 
-/** "Bearbeiten", the status menu and deleting, on the detail page of the owner's own listing. */
-export function ListingOwnerActions({ listing }: Props) {
+/**
+ * "Bearbeiten", the status menu and deleting of the owner's own listing: on its detail page and
+ * in the owner's list.
+ */
+export function ListingOwnerActions({ listing, onDeleted }: Props) {
 	const router = useRouter();
 	const isOnline = useIsOnline();
 	const updateStatus = useUpdateListingStatus();
@@ -67,14 +71,13 @@ export function ListingOwnerActions({ listing }: Props) {
 
 		setErrorMessage(null);
 		deleteListing.mutate(listing.id, {
-			// Opened by a link, there may be no screen below to go back to
-			onSuccess: () => (router.canGoBack() ? router.back() : router.dismissTo(HOME_ROUTE)),
+			onSuccess: () => onDeleted?.(),
 			onError: () => setErrorMessage("Das Angebot konnte nicht gelöscht werden."),
 		});
 	}
 
 	return (
-		<View className="gap-3">
+		<View className="mt-3 gap-3">
 			<View className="flex-row gap-2">
 				<Button
 					variant="secondary"
@@ -91,7 +94,7 @@ export function ListingOwnerActions({ listing }: Props) {
 					status={listing.status}
 					onStatusChange={changeStatus}
 					onDelete={confirmDelete}
-					// Not twice at once; after deleting the screen closes
+					// Not twice at once, and not while deleting
 					disabled={updateStatus.isPending || deleteListing.isPending}
 				/>
 			</View>
