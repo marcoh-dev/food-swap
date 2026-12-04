@@ -1,13 +1,15 @@
 import { toNewListing } from "@food-swap/shared/listing-payload";
 import type { ListingFormValues } from "@food-swap/shared/schemas/listing";
 import type {
+	ListingImage,
 	ListingResponse,
 	ListingStatus,
 	PaginatedListingsResponse,
 	SortOption,
 } from "@food-swap/shared/types";
+import { File } from "expo-file-system";
 
-import { del, get, patch, patchWithoutResponse, post } from "@/api/request";
+import { del, get, patch, patchWithoutResponse, post, postFormData } from "@/api/request";
 
 export const LISTINGS_QUERY_KEY = ["listings"];
 export const LISTINGS_LIST_QUERY_KEY = [...LISTINGS_QUERY_KEY, "list"];
@@ -81,4 +83,12 @@ export function updateListingStatus({ id, status }: { id: string; status: Listin
 
 export function deleteListing(id: string) {
 	return del(`/listings/${id}`);
+}
+
+/** Uploads one photo (a local JPEG, see `compressPhoto`) to a listing; the backend adds it last. */
+export function uploadListingPhoto(listingId: string, uri: string) {
+	const body = new FormData();
+	// The app's fetch (expo/fetch since Expo 58) only sends files as a File, not React Native's { uri, name, type }
+	body.append("image", new File(uri));
+	return postFormData<ListingImage>(`/listings/${listingId}/images`, body);
 }

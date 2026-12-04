@@ -29,7 +29,7 @@ export function ListingStatusMenu({ status, onStatusChange, onDelete, disabled }
 	}
 
 	const allowedTargets = statusTransitions[status] ?? [];
-	// The radio group only knows strings; its values are the statuses below. It also reports a	function handleStatusChange(value: string) {
+	// The radio group only knows strings; its values are the statuses below. It also reports a
 	// tap on the selected option, which isn't a change
 	function handleValueChange(value: string) {
 		if (value !== status) onStatusChange(value as ListingStatus);

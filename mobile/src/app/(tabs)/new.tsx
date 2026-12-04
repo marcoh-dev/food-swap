@@ -1,19 +1,20 @@
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback } from "react";
+import { Image } from "expo-image";
+import { StyleSheet } from "react-native";
 
-// The Neu tab opens the listing form as a modal (app/listings/new.tsx) instead of switching here;
-// the tab bar only needs this route. A link to /new still lands here, so it moves on to the
-// Angebote tab and opens the form from there. On focus, not on mount: native tabs mount every
-// tab when the app starts
+import { useTabSnapshot } from "@/lib/tabSnapshot";
+
+// The Neu tab only shows below the listing form, which useNewListingTab opens as a modal. It shows
+// a recent screenshot of the previous tab, so the form seems to open over that tab
 export default function New() {
-	const router = useRouter();
+	const snapshot = useTabSnapshot();
 
-	useFocusEffect(
-		useCallback(() => {
-			router.navigate("/listings");
-			router.push("/listings/new");
-		}, [router]),
+	if (!snapshot) return null;
+	return (
+		<Image
+			source={snapshot}
+			style={StyleSheet.absoluteFill}
+			contentFit="cover"
+			contentPosition="top"
+		/>
 	);
-
-	return null;
 }

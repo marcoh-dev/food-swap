@@ -1,4 +1,5 @@
 import { LISTING_PHOTO_MAX_SIDE } from "@food-swap/shared/schemas/listing";
+import { File } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
 // About 150–250 KB for a phone photo at the longest side above
@@ -23,5 +24,14 @@ export async function compressPhoto(uri: string) {
 		// Frees the decoded photo in native memory right away instead of when JS collects it
 		image.release();
 		context.release();
+	}
+}
+
+/** Deletes a photo file the app made (the picker's copy, a compressed photo) once it's no longer needed. */
+export function deletePhoto(uri: string) {
+	try {
+		new File(uri).delete();
+	} catch {
+		// Already gone; cleaning up must never stop a listing from being saved
 	}
 }
