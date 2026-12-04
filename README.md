@@ -232,6 +232,8 @@ In the app (`mobile/src/lib/pushNotifications.ts`): only in the Android developm
 | `INTERNAL_API_SECRET`          | the same as in `backend/.env`          | the same as on Render; never prefix it with `NEXT_PUBLIC_`                             |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | `VAPID_PUBLIC_KEY` from `backend/.env` | the live `VAPID_PUBLIC_KEY` from Render; without it, the web doesn't subscribe to push |
 
+`frontend/src/env.ts` checks the `NEXT_PUBLIC_` variables when the web starts or is built: without a valid `NEXT_PUBLIC_FOODSWAP_API_URL`, `pnpm dev` and the Vercel build stop with a message. On Vercel it's needed for Production and Preview.
+
 **`mobile/.env.local`**
 
 | Variable              | Local                                                     | Live             |

@@ -1,9 +1,11 @@
 import type { CurrentUser, User } from "@food-swap/shared/types";
 
+import { env } from "@/env";
+
 import { fetchAPI } from "./fetchAPI";
 
 export async function getUserById(id: string): Promise<User | null> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/users/${id}`);
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/users/${id}`);
 
 	// 404: no such user, 400: malformed ID; both show the not-found page
 	if (response.status === 404 || response.status === 400) return null;
@@ -14,7 +16,7 @@ export async function getUserById(id: string): Promise<User | null> {
 }
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/auth/me`, {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/auth/me`, {
 		cache: "no-store",
 	});
 
@@ -28,7 +30,7 @@ export async function updateUser(
 	id: string,
 	data: { name: string; placeId: string | null },
 ): Promise<User | null> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/users/${id}`, {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/users/${id}`, {
 		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(data),
@@ -45,7 +47,7 @@ export async function updateUser(
 }
 
 export async function deleteUser(id: string): Promise<boolean> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/users/${id}`, {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/users/${id}`, {
 		method: "DELETE",
 	});
 
