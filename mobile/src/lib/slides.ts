@@ -12,9 +12,8 @@ export const SLIDES: SlideContent[] = [
 		id: "why-tomatoes",
 		type: "team",
 		title: "Warum Tomatoes?",
-		body: 'Die drei EntwicklerInnen hinter FoodSwap lieben Pomodori. Und finden es lustig, die Lerntechnik "Pomodoro" auch mal als "Tomato" zu bezeichnen.',
+		body: "Die drei EntwicklerInnen hinter FoodSwap lieben Pomodori. Und finden es lustig, die Lerntechnik „Pomodoro“ auch mal als „Tomato“ zu bezeichnen.",
 	},
-
 	{
 		id: "yearly-food-waste",
 		type: "facts",
@@ -27,13 +26,12 @@ export const SLIDES: SlideContent[] = [
 		type: "news",
 		title: "Neues aus dem Beet",
 		body: "FoodSwap gibt's bald auch als Mobile App! Mehr dazu in Kürze.",
-		// image: "https://images.pexels.com/photos/7723806/pexels-photo-7723806.jpeg",
 	},
 	{
 		id: "the-strich",
 		type: "team",
 		title: "Der Strich",
-		body: 'Aus dem Alltag: Drei EntwicklerInnen schauen gemeinsam auf ihren Code.\n"Da fehlt ein Strich."\n"Was für ein Strich?"',
+		body: "Aus dem Alltag: Drei EntwicklerInnen schauen gemeinsam auf ihren Code.\n„Da fehlt ein Strich.“\n„Was für ein Strich?“",
 	},
 	{
 		id: "tomato-etymology",
@@ -48,5 +46,11 @@ export const SLIDES: SlideContent[] = [
 		title: "Schätzungsweise 10.000 Sorten",
 		body: "Tomaten unterscheiden sich in Größe, Form, Farbe, Konsistenz und Geschmack. In den Handel kommen meist nur etwa 10 Sorten.",
 		source: "Verbraucherzentrale",
+	},
+	{
+		id: "u-for-unicorn",
+		type: "team",
+		title: "U wie Unicorn",
+		body: "Dieser Versprecher hat mehr Beachtung verdient. Ein Vorschlag für das NATO-Buchstabieralphabet!\n„Foxtrot, Unicorn, Charlie, Kilo …“",
 	},
 ];
