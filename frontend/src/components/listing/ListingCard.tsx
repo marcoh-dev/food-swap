@@ -21,6 +21,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { env } from "@/env";
 import type { ListingOrigin } from "@/lib/types/listing.types";
 
 type ListingCardProps = {
@@ -74,7 +75,7 @@ export default function ListingCard({
 					<Image
 						src={resolveImageUrl(
 							listing.images[0].url,
-							process.env.NEXT_PUBLIC_FOODSWAP_API_URL ?? "",
+							env.NEXT_PUBLIC_FOODSWAP_API_URL,
 						)}
 						alt={isDetail ? listing.title : ""}
 						fill
