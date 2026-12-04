@@ -1,14 +1,22 @@
 import type { NewListing } from "@food-swap/shared/types";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { File } from "expo-file-system";
 
-import { updateListing, updateListingStatus } from "@/api/listings";
-import { patch, patchWithoutResponse } from "@/api/request";
+import { updateListing, updateListingStatus, uploadListingPhoto } from "@/api/listings";
+import { patch, patchWithoutResponse, postFormData } from "@/api/request";
 import { createTestFormValues, createTestListing } from "@/test/fixtures";
 
+// The real File needs native code; the stub is a Blob, so Jest's FormData keeps it as a file
+jest.mock("expo-file-system", () => ({
+	File: jest.fn(function () {
+		return new Blob(["photo"], { type: "image/jpeg" });
+	}),
+}));
 jest.mock("@/api/request", () => ({
 	...jest.requireActual<object>("@/api/request"),
 	patch: jest.fn(),
 	patchWithoutResponse: jest.fn(),
+	postFormData: jest.fn(),
 }));
 
 /** The body of the last PATCH request. */
@@ -66,5 +74,20 @@ describe("updateListingStatus", () => {
 		expect(patchWithoutResponse).toHaveBeenCalledWith("/listings/listing-1/status", {
 			status: "reserved",
 		});
+	});
+});
+
+describe("uploadListingPhoto", () => {
+	it("sends the photo as a file in the field the backend reads", async () => {
+		const append = jest.spyOn(FormData.prototype, "append");
+
+		await uploadListingPhoto("listing-1", "file:///photo.jpg");
+
+		expect(postFormData).toHaveBeenCalledWith(
+			"/listings/listing-1/images",
+			expect.any(FormData),
+		);
+		expect(File).toHaveBeenCalledWith("file:///photo.jpg");
+		expect(append.mock.calls).toEqual([["image", jest.mocked(File).mock.results[0]?.value]]);
 	});
 });

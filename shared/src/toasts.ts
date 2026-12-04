@@ -34,6 +34,10 @@ export const toastMessages = {
 		type: "success",
 		message: "Angebot erstellt.",
 	},
+	"listing-photo-error": {
+		type: "error",
+		message: "Nicht alle Fotos konnten hochgeladen werden.",
+	},
 	"listing-saved": {
 		type: "success",
 		message: "Angebot gespeichert.",
