@@ -6,9 +6,10 @@ import {
 } from "@food-swap/shared/dates";
 import { formatPlace } from "@food-swap/shared/places";
 import type { ListingResponse } from "@food-swap/shared/types";
+import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -59,8 +60,9 @@ export default function ListingCard({
 				{image ? (
 					<Image
 						source={{ uri: image }}
-						className="absolute inset-0"
-						resizeMode="cover"
+						style={StyleSheet.absoluteFill}
+						contentFit="cover"
+						transition={200}
 					/>
 				) : (
 					<ListingImagePlaceholder />
