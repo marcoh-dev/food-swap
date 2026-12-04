@@ -47,6 +47,10 @@ type Props = {
 	formatCount?: (total: number) => string;
 	/** The count on its own line above the sorting menu, for a long text (e.g. the search) */
 	countAboveSort?: boolean;
+	/** Shows only this user's listings (on the profile), instead of the offers */
+	userId?: string;
+	/** Also called on pull to refresh, e.g. to reload the profile above the list */
+	onRefresh?: () => Promise<unknown>;
 };
 
 // Room for the spinner, the offline text or the error text with its button
@@ -76,6 +80,8 @@ export function ListingsList({
 	emptyText,
 	formatCount = formatListingCount,
 	countAboveSort,
+	userId,
+	onRefresh,
 }: Props) {
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
@@ -91,7 +97,7 @@ export function ListingsList({
 		isPlaceholderData,
 		isFetchingNextPage,
 		isFetchNextPageError,
-	} = useListings({ sort, term, place, category });
+	} = useListings({ sort, term, place, category, userId });
 	const total = data?.pages[0]?.meta.total;
 
 	// A new sort or search brings the listings in a different order; keeping the first visible
@@ -192,7 +198,8 @@ export function ListingsList({
 		}
 
 		setIsRefreshing(true);
-		await reload();
+		// The screen's own content above the list (e.g. the profile) reloads along with it
+		await Promise.all([reload(), onRefresh?.()]);
 		setIsRefreshing(false);
 	}
 
