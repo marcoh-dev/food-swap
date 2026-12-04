@@ -9,6 +9,7 @@ import { DataSource } from "typeorm";
 import { AppModule } from "../src/app.module.ts";
 import { resetRateLimits } from "./setup/rate-limits.ts";
 import { GENERAL_LIMIT, LOGIN_LIMIT, REGISTRATION_LIMIT } from "../src/common/rateLimits.ts";
+import { configureApp } from "../src/configureApp.ts";
 
 const PASSWORD = "Tomate123!";
 
@@ -37,6 +38,7 @@ describe("Rate limits (integration)", () => {
 		}).compile();
 
 		app = moduleRef.createNestApplication();
+		configureApp(app);
 		await app.init();
 
 		dataSource = app.get(DataSource);
