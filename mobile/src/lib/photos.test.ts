@@ -4,7 +4,11 @@ import { ImageManipulator } from "expo-image-manipulator";
 import { compressPhoto } from "@/lib/photos";
 
 const mockImage = {
-	saveAsync: jest.fn(async (_options: object) => ({ uri: "file:///small.jpg", width: 1200, height: 900 })),
+	saveAsync: jest.fn(async (_options: object) => ({
+		uri: "file:///small.jpg",
+		width: 1200,
+		height: 900,
+	})),
 	release: jest.fn(),
 };
 const mockContext = { renderAsync: jest.fn(async () => mockImage), release: jest.fn() };

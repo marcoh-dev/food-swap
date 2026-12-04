@@ -17,11 +17,8 @@ export async function compressPhoto(uri: string) {
 	const image = await context.renderAsync();
 
 	try {
-		const { uri: compressedUri, width, height } = await image.saveAsync({
-			format: SaveFormat.JPEG,
-			compress: JPEG_QUALITY,
-		});
-		return { uri: compressedUri, width, height };
+		// Awaited here, so the photo is only freed once it's saved
+		return await image.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
 	} finally {
 		// Frees the decoded photo in native memory right away instead of when JS collects it
 		image.release();
