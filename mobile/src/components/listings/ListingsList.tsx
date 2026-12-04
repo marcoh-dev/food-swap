@@ -27,7 +27,7 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
-import { formatListingCount, LISTING_STATUS_LABELS } from "@/lib/listing";
+import { formatListingCount, LISTING_STATUS_LABELS, listingImageUrl } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -348,7 +348,7 @@ export function ListingsList({
 								>
 									<ListingCard
 										title={item.title}
-										image={item.images[0]?.url}
+										image={item.images[0] && listingImageUrl(item.images[0])}
 										place={item.place}
 										type={item.type}
 										category={item.category}

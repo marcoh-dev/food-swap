@@ -1,4 +1,5 @@
 import {
+	Check,
 	Column,
 	CreateDateColumn,
 	Entity,
@@ -11,8 +12,15 @@ import type { Relation } from "typeorm";
 
 import { Listing } from "./listing.entity.ts";
 
-/** A photo of a listing; deleted with the listing. The first by `position` is the cover. */
+/**
+ * A photo of a listing; deleted with the listing. The first by `position` is the cover. Either an
+ * uploaded photo (`data` + `contentType`, served by `GET /images/:id`) or an image hosted elsewhere.
+ */
 @Entity("listing_images")
+@Check(
+	"CHK_listing_images_url_or_data",
+	`("url" IS NOT NULL AND "data" IS NULL AND "contentType" IS NULL) OR ("url" IS NULL AND "data" IS NOT NULL AND "contentType" IS NOT NULL)`,
+)
 export class ListingImage {
 	@PrimaryGeneratedColumn("uuid")
 	id!: string;
@@ -35,8 +43,15 @@ export class ListingImage {
 	position!: number;
 
 	/** An image hosted elsewhere, e.g. the Pexels photos of the mock data. */
-	@Column({ type: "varchar", length: 500 })
-	url!: string;
+	@Column({ type: "varchar", length: 500, nullable: true })
+	url!: string | null;
+
+	// Only loaded when the photo itself is requested, never with the listing
+	@Column({ type: "bytea", nullable: true, select: false })
+	data!: Buffer | null;
+
+	@Column({ type: "varchar", length: 20, nullable: true })
+	contentType!: string | null;
 
 	@CreateDateColumn({ type: "timestamptz" })
 	createdAt!: Date;

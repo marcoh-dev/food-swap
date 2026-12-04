@@ -6,6 +6,9 @@ import { MISSING_PLACE_MESSAGE } from "../messages.ts";
 // Limits of a listing; the backend checks the same
 export const TITLE_MAX_LENGTH = 100;
 export const DESCRIPTION_MAX_LENGTH = 2000;
+export const LISTING_IMAGES_MAX = 3;
+/** Largest uploaded photo in bytes; photos are compressed on the device to far less. */
+export const LISTING_IMAGE_MAX_BYTES = 1024 * 1024;
 
 /** Longest search term: as long as a listing title, so a whole title can be searched. */
 export const SEARCH_TERM_MAX_LENGTH = TITLE_MAX_LENGTH;

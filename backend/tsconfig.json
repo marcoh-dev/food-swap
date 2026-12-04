@@ -21,6 +21,6 @@
 		"noUncheckedIndexedAccess": true,
 		"forceConsistentCasingInFileNames": true,
 		"noFallthroughCasesInSwitch": true,
-		"types": ["node", "vitest/globals"]
+		"types": ["node", "vitest/globals", "multer"]
 	}
 }
