@@ -6,7 +6,7 @@ import Slide, { INITIAL_SLIDE_HEIGHT, SLIDE_PADDING_HEIGHT } from "@/components/
 import { SLIDES } from "@/lib/slides";
 import { cn } from "@/lib/utils";
 
-const EDGE = 24;
+const EDGE = 16;
 const GAP = 24;
 
 // Long enough to read a slide's text
@@ -40,7 +40,7 @@ export default function Carousel() {
 	return (
 		<View className="gap-1">
 			<FlatList
-				className="-mx-6"
+				className="-mx-4"
 				contentContainerStyle={{ paddingHorizontal: EDGE }}
 				data={SLIDES}
 				keyExtractor={(slide) => slide.id}

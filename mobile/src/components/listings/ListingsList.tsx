@@ -195,7 +195,7 @@ export function ListingsList({
 	} else if (data) {
 		// Offline or after an error without data, the banner and the error notice explain it
 		emptyList = (
-			<Text variant="muted" className="px-6 py-12 text-center">
+			<Text variant="muted" className="px-4 py-12 text-center">
 				{emptyText}
 			</Text>
 		);
@@ -231,7 +231,7 @@ export function ListingsList({
 				ListHeaderComponent={
 					<View
 						className={cn(
-							"gap-4 px-6 pb-1",
+							"gap-4 px-4 pb-1",
 							// iOS adds the status bar and header insets itself (contentInsetAdjustmentBehavior);
 							// on Android, a native header already keeps the content below the status bar
 							Platform.OS === "android" && !hasNativeHeader
@@ -271,7 +271,7 @@ export function ListingsList({
 				}
 				ListEmptyComponent={emptyList}
 				ListFooterComponent={
-					<Animated.View style={footerStyle} className="justify-center gap-3 px-6">
+					<Animated.View style={footerStyle} className="justify-center gap-3 px-4">
 						{footer}
 					</Animated.View>
 				}
@@ -299,6 +299,7 @@ export function ListingsList({
 								// for the connection)
 								<View
 									className={cn(
+										"px-2",
 										isPlaceholderData ? "opacity-50" : pressed && "opacity-70",
 									)}
 								>
