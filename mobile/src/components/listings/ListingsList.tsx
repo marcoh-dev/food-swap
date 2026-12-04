@@ -321,7 +321,10 @@ export function ListingsList({
 										countAboveSort && "self-end",
 									)}
 								>
-									<SortingMenu sort={sort} onSortChange={changeSort} />
+									{/* Nothing to sort without listings; the count stays (e.g. "0 Ergebnisse") */}{" "}
+									{total !== 0 && (
+										<SortingMenu sort={sort} onSortChange={changeSort} />
+									)}
 								</View>
 							</View>
 						)}
