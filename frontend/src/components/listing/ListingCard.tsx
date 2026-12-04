@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "@food-swap/shared/images";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { cn } from "cn";
 import Image from "next/image";
@@ -71,7 +72,10 @@ export default function ListingCard({
 			>
 				{listing.images[0] ? (
 					<Image
-						src={listing.images[0].url}
+						src={resolveImageUrl(
+							listing.images[0].url,
+							process.env.NEXT_PUBLIC_FOODSWAP_API_URL ?? "",
+						)}
 						alt={isDetail ? listing.title : ""}
 						fill
 						sizes={

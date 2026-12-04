@@ -31,7 +31,12 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListing } from "@/hooks/useListing";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { LISTING_STATUS_LABELS, LISTING_TYPE_ICONS, LISTING_TYPE_LABELS } from "@/lib/listing";
+import {
+	LISTING_STATUS_LABELS,
+	LISTING_TYPE_ICONS,
+	LISTING_TYPE_LABELS,
+	listingImageUrl,
+} from "@/lib/listing";
 import { HOME_ROUTE } from "@/lib/routes";
 
 export default function ListingDetail() {
@@ -176,7 +181,7 @@ export default function ListingDetail() {
 				<View className="aspect-square w-full bg-muted">
 					{listing.images[0] ? (
 						<Image
-							source={{ uri: listing.images[0].url }}
+							source={{ uri: listingImageUrl(listing.images[0]) }}
 							className="absolute inset-0"
 							resizeMode="cover"
 							accessibilityLabel={listing.title}
