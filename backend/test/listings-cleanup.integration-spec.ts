@@ -9,6 +9,7 @@ import { DataSource, IsNull, Not, Repository } from "typeorm";
 import { AppModule } from "../src/app.module.ts";
 import { Chat } from "../src/chats/entities/chat.entity.ts";
 import { berlinTime, endOfDay } from "../src/common/utils/berlin-date.ts";
+import { configureApp } from "../src/configureApp.ts";
 import { Listing, ListingStatus, ListingType } from "../src/listings/entities/listing.entity.ts";
 import { ListingsService } from "../src/listings/listings.service.ts";
 import { Place } from "../src/places/entities/place.entity.ts";
@@ -61,6 +62,7 @@ describe("Deleting expired listings (integration)", () => {
 		}).compile();
 
 		app = moduleRef.createNestApplication();
+		configureApp(app);
 		await app.init();
 
 		dataSource = app.get(DataSource);

@@ -6,6 +6,8 @@ import type {
 	SocketTicketResponse,
 } from "@food-swap/shared/types";
 
+import { env } from "@/env";
+
 import { fetchAPI } from "./fetchAPI";
 
 export class ApiError extends Error {
@@ -27,7 +29,7 @@ async function throwIfFailed(response: Response): Promise<void> {
 }
 
 export async function getChats(): Promise<ChatListItem[]> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + "/chats", {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + "/chats", {
 		cache: "no-store",
 	});
 	await throwIfFailed(response);
@@ -35,17 +37,16 @@ export async function getChats(): Promise<ChatListItem[]> {
 }
 
 export async function getUnreadChatsCount(): Promise<number> {
-	const response = await fetchAPI(
-		process.env.NEXT_PUBLIC_FOODSWAP_API_URL + "/chats/unread-count",
-		{ cache: "no-store" },
-	);
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + "/chats/unread-count", {
+		cache: "no-store",
+	});
 	await throwIfFailed(response);
 	const { count } = await response.json();
 	return count;
 }
 
 export async function getChat(chatId: string): Promise<ChatDetail> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/${chatId}`, {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/${chatId}`, {
 		cache: "no-store",
 	});
 	await throwIfFailed(response);
@@ -54,7 +55,7 @@ export async function getChat(chatId: string): Promise<ChatDetail> {
 
 export async function getListingChatStatus(listingId: string): Promise<ListingChatStatus> {
 	const response = await fetchAPI(
-		process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/listing/${listingId}`,
+		env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/listing/${listingId}`,
 		{ cache: "no-store" },
 	);
 	await throwIfFailed(response);
@@ -62,7 +63,7 @@ export async function getListingChatStatus(listingId: string): Promise<ListingCh
 }
 
 export async function startChat(listingId: string, content: string): Promise<ChatMessage> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + "/chats", {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + "/chats", {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
@@ -75,7 +76,7 @@ export async function startChat(listingId: string, content: string): Promise<Cha
 
 export async function replyToChat(chatId: string, content: string): Promise<ChatMessage> {
 	const response = await fetchAPI(
-		process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/${chatId}/messages`,
+		env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/${chatId}/messages`,
 		{
 			method: "POST",
 			headers: {
@@ -89,27 +90,23 @@ export async function replyToChat(chatId: string, content: string): Promise<Chat
 }
 
 export async function markChatRead(chatId: string): Promise<void> {
-	const response = await fetchAPI(
-		process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/${chatId}/read`,
-		{ method: "POST" },
-	);
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/${chatId}/read`, {
+		method: "POST",
+	});
 	await throwIfFailed(response);
 }
 
 export async function deleteChat(chatId: string): Promise<void> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/${chatId}`, {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/chats/${chatId}`, {
 		method: "DELETE",
 	});
 	await throwIfFailed(response);
 }
 
 export async function getSocketTicket(): Promise<string> {
-	const response = await fetchAPI(
-		process.env.NEXT_PUBLIC_FOODSWAP_API_URL + "/chats/socket-ticket",
-		{
-			method: "POST",
-		},
-	);
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + "/chats/socket-ticket", {
+		method: "POST",
+	});
 	await throwIfFailed(response);
 	const { ticket } = (await response.json()) as SocketTicketResponse;
 	return ticket;

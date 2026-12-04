@@ -45,6 +45,9 @@ export default function Carousel() {
 				data={SLIDES}
 				keyExtractor={(slide) => slide.id}
 				horizontal
+				// iOS only scrolls to the top on a tap on the status bar if exactly one scroll view on the screen
+				// allows it: the screen's list, not this one
+				scrollsToTop={false}
 				ref={listRef}
 				// Swiping by hand stops the autoplay
 				onScrollBeginDrag={() => setIsAutoplaying(false)}

@@ -1,6 +1,11 @@
-import type { SortOption } from "@food-swap/shared/types";
-import { Link } from "expo-router";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import type { ListingResponse, SortOption } from "@food-swap/shared/types";
+import { Link, router, useNavigation } from "expo-router";
+import type {
+	NavigationProp,
+	ParamListBase,
+	TabNavigationState,
+} from "expo-router/react-navigation";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -10,6 +15,7 @@ import {
 	View,
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ListingCard from "@/components/ListingCard";
 import { OfflineBanner } from "@/components/OfflineBanner";
@@ -21,7 +27,7 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
-import { formatListingCount, LISTING_STATUS_LABELS } from "@/lib/listing";
+import { formatListingCount, LISTING_STATUS_LABELS, listingImageUrl } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -48,6 +54,18 @@ const FOOTER_HEIGHT = 112;
 const FOOTER_SHRINK_MS = 300;
 // The gap between the list's rows (gap-3)
 const LIST_GAP = 12;
+// Scrolled less than this counts as being at the top
+const AT_TOP_THRESHOLD = 40;
+
+// The tab navigator's events that the list listens to
+type TabNavigation = NavigationProp<
+	ParamListBase,
+	string,
+	undefined,
+	TabNavigationState<ParamListBase>,
+	object,
+	{ tabPress: { data: undefined; canPreventDefault: true } }
+>;
 
 export function ListingsList({
 	term,
@@ -79,6 +97,27 @@ export function ListingsList({
 	// A new sort or search brings the listings in a different order; keeping the first visible
 	// listing in place would jump to where it is now, so that's paused until they're shown
 	const [isQueryChanging, setIsQueryChanging] = useState(false);
+	// Near the top, the list doesn't keep its listings in place (see maintainVisibleContentPosition)
+	const [isAtTop, setIsAtTop] = useState(true);
+
+	const listRef = useRef<FlatList<ListingResponse>>(null);
+	const insets = useSafeAreaInsets();
+	const navigation = useNavigation<TabNavigation>();
+	// A second tap on the tab scrolls up. The native tabs would do it themselves, but don't find the
+	// list. Right away, not in the next frame like React Navigation's useScrollToTop: that frame waits
+	// for the re-render after the tap, up to ~0.7 s on Android with a few pages loaded. On iOS the top
+	// is above 0 by the status bar inset (contentInsetAdjustmentBehavior).
+	useEffect(
+		() =>
+			navigation.addListener("tabPress", () => {
+				if (!navigation.isFocused()) return;
+				listRef.current?.scrollToOffset({
+					offset: Platform.OS === "ios" ? -insets.top : 0,
+					animated: true,
+				});
+			}),
+		[navigation, insets.top],
+	);
 
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const card = useThemeColor("--card");
@@ -208,6 +247,7 @@ export function ListingsList({
 	return (
 		<View className="flex-1 bg-background">
 			<FlatList
+				ref={listRef}
 				className="bg-background"
 				contentContainerClassName="gap-3 pb-6"
 				contentInsetAdjustmentBehavior="automatic"
@@ -218,13 +258,17 @@ export function ListingsList({
 				// Loads the next page one screen height before the end (default: half), so a fast swipe
 				// rarely reaches the spinner
 				onEndReachedThreshold={1}
-				// Keeps the listings in place when a notice above them appears or disappears (e.g. the server
-				// error notice while scrolled down); at the top, the list stays at the top so the notice shows
+				// Keeps the listings in place when a notice above them appears or disappears while scrolled down
+				// (e.g. the server error notice). Off near the top, where the list stays at the top anyway when
+				// something above grows: its autoscrollToTopThreshold scrolled iOS to 0 instead of above the
+				// status bar inset, so the heading ended up under the camera
 				maintainVisibleContentPosition={
-					isQueryChanging
-						? undefined
-						: { minIndexForVisible: 0, autoscrollToTopThreshold: 40 }
+					isQueryChanging || isAtTop ? undefined : { minIndexForVisible: 0 }
 				}
+				onScroll={(event) =>
+					setIsAtTop(event.nativeEvent.contentOffset.y <= AT_TOP_THRESHOLD)
+				}
+				scrollEventThrottle={16}
 				// With the search keyboard open, a tap on a listing opens it right away instead of only
 				// closing the keyboard
 				keyboardShouldPersistTaps="handled"
@@ -304,7 +348,7 @@ export function ListingsList({
 								>
 									<ListingCard
 										title={item.title}
-										image={item.image}
+										image={item.images[0] && listingImageUrl(item.images[0])}
 										place={item.place}
 										type={item.type}
 										category={item.category}
@@ -313,6 +357,7 @@ export function ListingsList({
 										endDate={item.endDate}
 										statusLabel={LISTING_STATUS_LABELS[item.status]}
 										now={dataUpdatedAt}
+										onPress={() => router.push(`/listings/${item.id}`)}
 									/>
 								</View>
 							)}

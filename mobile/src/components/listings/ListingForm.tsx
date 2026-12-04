@@ -42,7 +42,6 @@ type Props = {
 const LABELS = {
 	title: "Titel",
 	description: "Beschreibung",
-	image: "Bild (URL)",
 	placeId: "Ort",
 	categoryId: "Kategorie",
 	type: "Ich möchte …",
@@ -194,26 +193,6 @@ export function ListingForm({
 								label={LABELS.description}
 								placeholder="3 Tomaten von meiner Ernte …"
 								multiline={true}
-								value={field.value}
-								onChangeText={field.onChange}
-								onBlur={field.onBlur}
-								error={fieldState.error?.message}
-							/>
-						)}
-					/>
-				</View>
-				<View {...fieldProps("image")}>
-					<Controller
-						name="image"
-						control={form.control}
-						render={({ field, fieldState }) => (
-							<TextField
-								ref={inputRef("image")}
-								label={LABELS.image}
-								placeholder="https://placeholder.png"
-								keyboardType="url"
-								autoCapitalize="none"
-								autoCorrect={false}
 								value={field.value}
 								onChangeText={field.onChange}
 								onBlur={field.onBlur}

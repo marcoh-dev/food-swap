@@ -1,0 +1,23 @@
+info:
+  name: Delete Listing Image
+  type: http
+  seq: 10
+
+http:
+  method: DELETE
+  url: "{{baseURL}}/listings/:id/images/:imageId"
+  params:
+    - name: id
+      value: d1d8d2da-3e8c-4943-9e84-f62a598b6286
+      type: path
+    - name: imageId
+      value: 00000000-0000-4000-8000-000000000000
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

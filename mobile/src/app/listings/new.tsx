@@ -11,7 +11,6 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 const EMPTY_VALUES = {
 	title: "",
 	description: "",
-	image: "",
 	placeId: "",
 	categoryId: "",
 	tagIds: [],

@@ -6,6 +6,7 @@ import type {
 	SortOption,
 } from "@food-swap/shared/types";
 
+import { env } from "@/env";
 import type { GetListingsOptions } from "@/lib/types/listing.types";
 
 import { fetchAPI } from "./fetchAPI";
@@ -30,7 +31,7 @@ export async function getListings({
 	if (tags) query.set("tags", tags);
 
 	const response = await fetchAPI(
-		process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings?${query.toString()}`,
+		env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings?${query.toString()}`,
 	);
 	if (!response.ok) throw new Error("Die Angebote konnten nicht geladen werden.");
 
@@ -48,8 +49,7 @@ export async function getUserListings({
 	sort?: SortOption;
 }): Promise<PaginatedListingsResponse | undefined> {
 	const response = await fetchAPI(
-		process.env.NEXT_PUBLIC_FOODSWAP_API_URL +
-			`/users/${userId}/listings?page=${page}&sort=${sort}`,
+		env.NEXT_PUBLIC_FOODSWAP_API_URL + `/users/${userId}/listings?page=${page}&sort=${sort}`,
 	);
 	if (response.status === 404) {
 		return undefined;
@@ -64,7 +64,7 @@ export async function getUserListings({
 }
 
 export async function createListing(data: NewListing): Promise<ListingResponse> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + "/listings", {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + "/listings", {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
@@ -80,7 +80,7 @@ export async function createListing(data: NewListing): Promise<ListingResponse> 
 }
 
 export async function getListingById(id: string): Promise<ListingResponse | undefined> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${id}`);
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${id}`);
 
 	// 404: no such listing, 400: malformed ID; both show the not-found page
 	if (response.status === 404 || response.status === 400) return undefined;
@@ -90,7 +90,7 @@ export async function getListingById(id: string): Promise<ListingResponse | unde
 }
 
 export async function updateListing(id: string, data: NewListing): Promise<ListingResponse> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${id}`, {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${id}`, {
 		method: "PATCH",
 		headers: {
 			"Content-Type": "application/json",
@@ -106,7 +106,7 @@ export async function updateListing(id: string, data: NewListing): Promise<Listi
 }
 
 export async function deleteListing(id: string): Promise<void> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${id}`, {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${id}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) {
@@ -118,14 +118,11 @@ export async function updateListingStatus(
 	id: string,
 	status: ListingStatus,
 ): Promise<{ listing?: ListingResponse; error?: string }> {
-	const response = await fetchAPI(
-		process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${id}/status`,
-		{
-			method: "PATCH",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ status }),
-		},
-	);
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${id}/status`, {
+		method: "PATCH",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ status }),
+	});
 	const data = await response.json();
 
 	if (!response.ok) {

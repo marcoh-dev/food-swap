@@ -7,7 +7,7 @@ export function createTestListing(overrides: Partial<ListingResponse> = {}): Lis
 		id: "listing-1",
 		title: "Tomaten",
 		description: "3 Tomaten von meiner Ernte",
-		image: undefined,
+		images: [],
 		place: {
 			id: "place-1",
 			countryCode: "DE",
@@ -42,7 +42,6 @@ export function createTestFormValues(
 	return {
 		title: "Tomaten",
 		description: "3 Tomaten von meiner Ernte",
-		image: "",
 		placeId: "place-1",
 		categoryId: "category-1",
 		type: "giveaway",

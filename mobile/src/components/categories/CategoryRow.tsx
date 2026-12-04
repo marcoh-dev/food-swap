@@ -23,6 +23,8 @@ export function CategoryRow() {
 				keyExtractor={(category) => category.id}
 				horizontal
 				showsHorizontalScrollIndicator={false}
+				// Off, so a tap on the iOS status bar scrolls the screen's list, see Carousel
+				scrollsToTop={false}
 				renderItem={({ item }) => (
 					<CategoryIcon
 						category={item}

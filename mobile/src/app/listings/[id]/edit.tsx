@@ -96,7 +96,6 @@ function EditListingForm({ listing }: { listing: ListingResponse }) {
 			defaultValues={{
 				title: listing.title,
 				description: listing.description,
-				image: listing.image ?? "",
 				placeId: listing.place.id,
 				categoryId: listing.category.id,
 				type: listing.type,

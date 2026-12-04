@@ -8,7 +8,8 @@ export type ListingResponse = {
 	id: string;
 	title: string;
 	description: string;
-	image?: string;
+	/** In order, the cover first; empty if the listing has no photos. */
+	images: ListingImage[];
 	place: Place;
 	distance?: number;
 	type: ListingType;
@@ -21,10 +22,14 @@ export type ListingResponse = {
 	updatedAt: string;
 };
 
+export type ListingImage = {
+	id: string;
+	url: string;
+};
+
 export type NewListing = {
 	title: string;
 	description: string;
-	image?: string;
 	placeId: string;
 	place?: Place;
 	type: ListingType;
