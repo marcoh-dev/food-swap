@@ -1,0 +1,94 @@
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { render, screen, userEvent } from "@testing-library/react-native";
+import { launchImageLibraryAsync } from "expo-image-picker";
+import { useState } from "react";
+
+import { PhotoField } from "@/components/listings/PhotoField";
+import { compressPhoto } from "@/lib/photos";
+
+jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn() }));
+jest.mock("@/lib/photos", () => ({ compressPhoto: jest.fn() }));
+
+/** The picker returns these photos. */
+function pickerReturns(...uris: string[]) {
+	jest.mocked(launchImageLibraryAsync).mockResolvedValue({
+		canceled: false,
+		assets: uris.map((uri) => ({ uri, width: 4000, height: 3000 })),
+	});
+}
+
+/** The field with its photos kept in state, like in the form. */
+function Field() {
+	const [photos, setPhotos] = useState<string[]>([]);
+	return <PhotoField photos={photos} onChange={setPhotos} />;
+}
+
+beforeEach(() => {
+	jest.clearAllMocks();
+	jest.mocked(compressPhoto).mockImplementation((uri) =>
+		Promise.resolve({ uri: `${uri}-small`, width: 1200, height: 900 }),
+	);
+});
+
+describe("PhotoField", () => {
+	it("adds the chosen photos compressed, each with a remove button", async () => {
+		pickerReturns("a", "b");
+		await render(<Field />);
+
+		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+
+		expect(launchImageLibraryAsync).toHaveBeenCalledWith(
+			expect.objectContaining({ allowsMultipleSelection: true, selectionLimit: 3 }),
+		);
+		expect(compressPhoto).toHaveBeenCalledWith("a");
+		expect(compressPhoto).toHaveBeenCalledWith("b");
+		expect(screen.getByRole("button", { name: "Foto 1 entfernen" })).toBeOnTheScreen();
+		expect(screen.getByRole("button", { name: "Foto 2 entfernen" })).toBeOnTheScreen();
+	});
+
+	it("keeps the first 3 photos when the picker returns more", async () => {
+		// Older Android versions ignore the selection limit
+		pickerReturns("a", "b", "c", "d");
+		await render(<Field />);
+
+		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+
+		expect(screen.getByText("Du kannst maximal 3 Fotos hinzufügen.")).toBeOnTheScreen();
+		expect(screen.getByRole("button", { name: "Foto 3 entfernen" })).toBeOnTheScreen();
+		expect(screen.queryByRole("button", { name: "Foto 4 entfernen" })).not.toBeOnTheScreen();
+		// Full, so there's nothing more to choose
+		expect(screen.queryByRole("button", { name: "Aus Galerie" })).not.toBeOnTheScreen();
+	});
+
+	it("only lets the picker choose the photos still allowed", async () => {
+		pickerReturns("a");
+		await render(<Field />);
+		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+		pickerReturns("b");
+
+		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+
+		expect(launchImageLibraryAsync).toHaveBeenLastCalledWith(
+			expect.objectContaining({ selectionLimit: 2 }),
+		);
+	});
+
+	it("removes the photo whose button was pressed", async () => {
+		const onChange = jest.fn();
+		await render(<PhotoField photos={["a", "b"]} onChange={onChange} />);
+
+		await userEvent.press(screen.getByRole("button", { name: "Foto 1 entfernen" }));
+
+		expect(onChange).toHaveBeenCalledWith(["b"]);
+	});
+
+	it("adds nothing when the picker is closed", async () => {
+		jest.mocked(launchImageLibraryAsync).mockResolvedValue({ canceled: true, assets: null });
+		await render(<Field />);
+
+		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+
+		expect(compressPhoto).not.toHaveBeenCalled();
+		expect(screen.queryByRole("button", { name: "Foto 1 entfernen" })).not.toBeOnTheScreen();
+	});
+});

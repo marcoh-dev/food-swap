@@ -55,7 +55,8 @@ function NewListingForm({ initialPlace }: { initialPlace: Place | null }) {
 			discardTitle="Angebot verwerfen?"
 			discardMessage="Deine Eingaben gehen verloren."
 			errorMessage="Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal."
-			onSubmit={createListing.mutateAsync}
+			withPhotos
+			onSubmit={(values) => createListing.mutateAsync(values)}
 			isSaving={createListing.isPending}
 			isError={createListing.isError}
 			onSaved={(listing) => {
