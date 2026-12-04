@@ -1,8 +1,4 @@
-import {
-	DESCRIPTION_MAX_LENGTH,
-	IMAGE_URL_MAX_LENGTH,
-	TITLE_MAX_LENGTH,
-} from "@food-swap/shared/schemas/listing";
+import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH } from "@food-swap/shared/schemas/listing";
 import { Transform } from "class-transformer";
 import {
 	ArrayUnique,
@@ -31,12 +27,6 @@ export class CreateListingDto {
 	@MaxLength(DESCRIPTION_MAX_LENGTH)
 	@Transform(trimString)
 	description!: string;
-
-	@IsOptional()
-	@IsString()
-	@MaxLength(IMAGE_URL_MAX_LENGTH)
-	@Transform(trimString)
-	image?: string;
 
 	@IsUUID()
 	placeId!: string;

@@ -1,7 +1,7 @@
+import { statusLabels } from "@food-swap/shared/listing-status";
 import type { ListingResponse, ListingStatus } from "@food-swap/shared/types";
 
 import { Badge } from "@/components/ui/badge";
-import { statusLabels } from "@/lib/constants/listing.constants";
 
 const badgeStatuses: ListingStatus[] = ["reserved", "deactivated"];
 

@@ -96,6 +96,23 @@ export async function post<TData>(path: string, body: unknown): Promise<TData> {
 	return response.json();
 }
 
+/** Sends files as multipart; fetch sets the `Content-Type` with the boundary itself. */
+export async function postFormData<TData>(path: string, body: FormData): Promise<TData> {
+	const response = await send(path, { method: "POST", body });
+
+	return response.json();
+}
+
+export async function patch<TData>(path: string, body: unknown): Promise<TData> {
+	const response = await send(path, {
+		method: "PATCH",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	});
+
+	return response.json();
+}
+
 export async function del(path: string, body?: unknown): Promise<void> {
 	await send(
 		path,

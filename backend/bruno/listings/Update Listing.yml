@@ -14,8 +14,7 @@ http:
     type: json
     data: |2-
        {
-          "title": "2,5kg Tomaten",
-        "image": "https://images.pexels.com/photos/39688964/pexels-photo-39688964.jpeg"
+          "title": "2,5kg Tomaten"
         }
   auth: inherit
 
