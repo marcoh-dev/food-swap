@@ -122,7 +122,7 @@ const cases: Case[] = [
 		hook: "useCreateListing",
 		toast: "listing-created",
 		fail: () => jest.mocked(createListing).mockRejectedValueOnce(OFFLINE),
-		run: () => runMutation(useCreateListing, LISTING),
+		run: () => runMutation(useCreateListing, { values: LISTING, photos: [] }),
 	},
 	{
 		hook: "useUpdateListing",

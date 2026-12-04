@@ -11,6 +11,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { EndDatePicker } from "@/components/EndDatePicker";
 import { FormField } from "@/components/FormField";
 import { HeaderSubmitButton } from "@/components/HeaderSubmitButton";
+import { PhotoField } from "@/components/listings/PhotoField";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { PlacePicker } from "@/components/PlacePicker";
 import { RadioGroup } from "@/components/RadioGroup";
@@ -24,6 +25,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { useFirstErrorFocus } from "@/hooks/useFirstErrorFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useTags } from "@/hooks/useTags";
+import { deletePhoto } from "@/lib/photos";
 
 type Props = {
 	defaultValues: DefaultValues<ListingFormValues>;
@@ -33,7 +35,10 @@ type Props = {
 	discardTitle: string;
 	discardMessage: string;
 	errorMessage: string;
-	onSubmit: (values: ListingFormValues) => Promise<ListingResponse>;
+	/** Shows the photo field; only the Neu form has it, editing photos comes with #321. */
+	withPhotos?: boolean;
+	/** Gets the chosen photos' local URIs too, empty without `withPhotos`. */
+	onSubmit: (values: ListingFormValues, photos: string[]) => Promise<ListingResponse>;
 	onSaved: (listing: ListingResponse) => void;
 	isSaving: boolean;
 	isError: boolean;
@@ -56,6 +61,7 @@ export function ListingForm({
 	discardTitle,
 	discardMessage,
 	errorMessage,
+	withPhotos = false,
 	onSubmit,
 	onSaved,
 	isSaving,
@@ -70,6 +76,7 @@ export function ListingForm({
 
 	const [place, setPlace] = useState(defaultPlace);
 	const [placeQuery, setPlaceQuery] = useState(initialPlaceQuery);
+	const [photos, setPhotos] = useState<string[]>([]);
 
 	const { scrollProps, fieldProps, inputRef, focusFirstError, scrollToTop } =
 		useFirstErrorFocus(LABELS);
@@ -83,7 +90,8 @@ export function ListingForm({
 	});
 
 	// A typed place without a picked result leaves placeId empty, so the form doesn't see it
-	const hasChanges = form.formState.isDirty || placeQuery !== initialPlaceQuery;
+	const hasChanges =
+		form.formState.isDirty || placeQuery !== initialPlaceQuery || photos.length > 0;
 	// Set when the screen may close (saved, changes discarded)
 	const [isLeaving, setIsLeaving] = useState(false);
 
@@ -95,6 +103,7 @@ export function ListingForm({
 				text: "Verwerfen",
 				style: "destructive",
 				onPress: () => {
+					photos.forEach(deletePhoto);
 					setIsLeaving(true);
 					// Turns the prevention off and closes the screen
 					repeat();
@@ -105,7 +114,7 @@ export function ListingForm({
 
 	async function onValid(values: ListingFormValues) {
 		try {
-			const listing = await onSubmit(values);
+			const listing = await onSubmit(values, photos);
 			// Close without asking; the screen decides where to go next
 			setIsLeaving(true);
 			disablePrevention();
@@ -201,6 +210,7 @@ export function ListingForm({
 						)}
 					/>
 				</View>
+				{withPhotos && <PhotoField photos={photos} onChange={setPhotos} />}
 				<View {...fieldProps("placeId")}>
 					<Controller
 						name="placeId"
