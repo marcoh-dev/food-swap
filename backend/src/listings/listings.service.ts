@@ -295,7 +295,8 @@ export class ListingsService implements OnApplicationBootstrap {
 		return this.listings.save(newListing);
 	}
 
-	async update(listingId: string, listingPayload: UpdateListingDto, currentUser: User) {
+	/** A listing of the current user, for changes: 404 if it doesn't exist, 403 if it's someone else's. */
+	async findOwn(listingId: string, currentUser: User): Promise<Listing> {
 		const listing = await this.listings.findOne({
 			where: { id: listingId },
 			relations: { owner: true },
@@ -308,6 +309,12 @@ export class ListingsService implements OnApplicationBootstrap {
 		if (listing.owner.id !== currentUser.id) {
 			throw new ForbiddenException(`You are not allowed to modify this listing.`);
 		}
+
+		return listing;
+	}
+
+	async update(listingId: string, listingPayload: UpdateListingDto, currentUser: User) {
+		const listing = await this.findOwn(listingId, currentUser);
 
 		const endDate = listingPayload.endDate
 			? this.toEndDate(listingPayload.endDate, getBerlinDay())
@@ -346,18 +353,7 @@ export class ListingsService implements OnApplicationBootstrap {
 		listingPayload: UpdateListingStatusDto,
 		currentUser: User,
 	) {
-		const listing = await this.listings.findOne({
-			where: { id: listingId },
-			relations: { owner: true },
-		});
-
-		if (!listing) {
-			throw new NotFoundException(`Listing with ID ${listingId} not found.`);
-		}
-
-		if (listing.owner.id !== currentUser.id) {
-			throw new ForbiddenException(`You are not allowed to modify this listing.`);
-		}
+		const listing = await this.findOwn(listingId, currentUser);
 
 		const { status } = listingPayload;
 
@@ -380,18 +376,7 @@ export class ListingsService implements OnApplicationBootstrap {
 	}
 
 	async remove(listingId: string, currentUser: User) {
-		const listing = await this.listings.findOne({
-			where: { id: listingId },
-			relations: { owner: true },
-		});
-
-		if (!listing) {
-			throw new NotFoundException(`Listing with ID ${listingId} not found.`);
-		}
-
-		if (listing.owner.id !== currentUser.id) {
-			throw new ForbiddenException(`You are not allowed to modify this listing.`);
-		}
+		await this.findOwn(listingId, currentUser);
 
 		const result = await this.listings.delete(listingId);
 
