@@ -45,7 +45,7 @@ export default function ListingCard({
 	);
 
 	return (
-		<View className="flex-row gap-3 rounded-2xl bg-card p-2">
+		<View className="flex-row gap-3 rounded-2xl bg-card p-2 shadow-card">
 			<View className="aspect-[10/11] w-2/5 self-start overflow-hidden rounded-lg bg-muted">
 				{image ? (
 					<Image
