@@ -1,8 +1,4 @@
-import {
-	DESCRIPTION_MAX_LENGTH,
-	IMAGE_URL_MAX_LENGTH,
-	TITLE_MAX_LENGTH,
-} from "@food-swap/shared/schemas/listing";
+import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH } from "@food-swap/shared/schemas/listing";
 import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 
@@ -25,7 +21,6 @@ describe("CreateListingDto", () => {
 		for (const [property, max] of [
 			["title", TITLE_MAX_LENGTH],
 			["description", DESCRIPTION_MAX_LENGTH],
-			["image", IMAGE_URL_MAX_LENGTH],
 		] as const) {
 			expect(await errorsFor(property, "a".repeat(max))).toHaveLength(0);
 			expect(await errorsFor(property, "a".repeat(max + 1))).toHaveLength(1);

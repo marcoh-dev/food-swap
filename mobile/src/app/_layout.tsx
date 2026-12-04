@@ -104,6 +104,9 @@ export default function RootLayout() {
 												headerShown: true,
 												title: "Angebot",
 												headerBackButtonDisplayMode: "minimal",
+												// Not transparent: on iOS, opening the native status menu moved the content under a
+												// transparent header
+												headerTransparent: false,
 											}}
 										/>
 										<Stack.Screen
@@ -163,6 +166,17 @@ export default function RootLayout() {
 												presentation: "modal",
 												headerShown: true,
 												title: "Neues Angebot",
+												headerLeft: () => <CloseButton />,
+												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
+												headerTransparent: false,
+											}}
+										/>
+										<Stack.Screen
+											name="listings/[id]/edit"
+											options={{
+												presentation: "modal",
+												headerShown: true,
+												title: "Angebot bearbeiten",
 												headerLeft: () => <CloseButton />,
 												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
 												headerTransparent: false,

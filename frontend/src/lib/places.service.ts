@@ -1,5 +1,7 @@
 import type { Place } from "@food-swap/shared/types";
 
+import { env } from "@/env";
+
 import { fetchAPI } from "./fetchAPI";
 
 // Place suggestions are cached without expiry. Bump this whenever the place data
@@ -11,7 +13,7 @@ export async function searchPlaces(query: string, withPostalCode = false): Promi
 	if (withPostalCode) params.set("withPostalCode", "true");
 
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_FOODSWAP_API_URL}/places?${params.toString()}`,
+		`${env.NEXT_PUBLIC_FOODSWAP_API_URL}/places?${params.toString()}`,
 		{
 			cache: "force-cache",
 			headers: { "X-Places-Cache-Version": PLACES_CACHE_VERSION },
@@ -25,7 +27,7 @@ export async function searchPlaces(query: string, withPostalCode = false): Promi
 
 export async function getPlaceBySlug(slug: string): Promise<Place | null> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_FOODSWAP_API_URL}/places/${encodeURIComponent(slug)}`,
+		`${env.NEXT_PUBLIC_FOODSWAP_API_URL}/places/${encodeURIComponent(slug)}`,
 		{
 			cache: "force-cache",
 			headers: { "X-Places-Cache-Version": PLACES_CACHE_VERSION },
@@ -38,7 +40,7 @@ export async function getPlaceBySlug(slug: string): Promise<Place | null> {
 }
 
 export async function findNearestPlace(lat: number, lng: number): Promise<Place> {
-	const response = await fetchAPI(`${process.env.NEXT_PUBLIC_FOODSWAP_API_URL}/places/nearest`, {
+	const response = await fetchAPI(`${env.NEXT_PUBLIC_FOODSWAP_API_URL}/places/nearest`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ lat, lng }),

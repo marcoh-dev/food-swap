@@ -51,7 +51,6 @@ const columnClassName = "lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:@containe
 const emptyValues = {
 	title: "",
 	description: "",
-	image: "",
 	placeId: "",
 	categoryId: "",
 	tagIds: [],
@@ -153,26 +152,6 @@ export default function ListingForm({
 									}
 								/>
 								<FieldError id="description-error" errors={[fieldState.error]} />
-							</Field>
-						)}
-					/>
-					<Controller
-						name="image"
-						control={form.control}
-						render={({ field, fieldState }) => (
-							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel htmlFor="image">Bild (URL)</FieldLabel>
-								<Input
-									{...field}
-									id="image"
-									type="text"
-									placeholder="https://placeholder.png"
-									aria-invalid={fieldState.invalid}
-									aria-describedby={
-										fieldState.invalid ? "image-error" : undefined
-									}
-								/>
-								<FieldError id="image-error" errors={[fieldState.error]} />
 							</Field>
 						)}
 					/>

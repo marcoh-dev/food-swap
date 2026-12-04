@@ -5,6 +5,7 @@ import type { App } from "supertest/types.js";
 import { DataSource, IsNull, Not } from "typeorm";
 
 import { AppModule } from "../src/app.module.ts";
+import { configureApp } from "../src/configureApp.ts";
 import { resetRateLimits } from "./setup/rate-limits.ts";
 import { Listing, ListingType } from "../src/listings/entities/listing.entity.ts";
 import { Place } from "../src/places/entities/place.entity.ts";
@@ -67,6 +68,7 @@ describe("Unread chats (integration)", () => {
 		}).compile();
 
 		app = moduleRef.createNestApplication();
+		configureApp(app);
 		await app.init();
 
 		dataSource = app.get(DataSource);

@@ -43,7 +43,6 @@ jest.mock("@/lib/toast", () => ({ showToast: jest.fn() }));
 const LISTING: ListingFormValues = {
 	title: "Tomaten",
 	description: "Aus dem Garten",
-	image: "",
 	placeId: "place-1",
 	categoryId: "category-1",
 	type: "giveaway",

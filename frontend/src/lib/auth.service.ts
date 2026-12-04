@@ -1,10 +1,12 @@
 import type { AuthResponse, RegistrationResponse, UserCredentials } from "@food-swap/shared/types";
 
+import { env } from "@/env";
+
 import { clientIpHeaders } from "./clientIp";
 import { fetchAPI } from "./fetchAPI";
 
 export async function loginUser({ username, password }: UserCredentials): Promise<AuthResponse> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/auth/login`, {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/auth/login`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
@@ -20,7 +22,7 @@ export async function registerUser({
 	username,
 	password,
 }: UserCredentials): Promise<RegistrationResponse> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + `/auth/register`, {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/auth/register`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
@@ -41,7 +43,7 @@ export async function renewTokens(
 	refreshToken: string,
 	requestHeaders: Headers,
 ): Promise<AuthResponse | null> {
-	const response = await fetch(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + "/auth/refresh", {
+	const response = await fetch(env.NEXT_PUBLIC_FOODSWAP_API_URL + "/auth/refresh", {
 		method: "POST",
 		headers: { "Content-Type": "application/json", ...clientIpHeaders(requestHeaders) },
 		body: JSON.stringify({ refresh_token: refreshToken }),
@@ -55,7 +57,7 @@ export async function renewTokens(
 
 /** Makes the refresh token unusable in the backend; errors are ignored, since it expires anyway. */
 export async function revokeRefreshToken(refreshToken: string): Promise<void> {
-	await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + "/auth/logout", {
+	await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + "/auth/logout", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ refresh_token: refreshToken }),
@@ -63,7 +65,7 @@ export async function revokeRefreshToken(refreshToken: string): Promise<void> {
 }
 
 export async function logoutEverywhere(): Promise<void> {
-	const response = await fetchAPI(process.env.NEXT_PUBLIC_FOODSWAP_API_URL + "/auth/logout-all", {
+	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + "/auth/logout-all", {
 		method: "POST",
 	});
 	if (!response.ok) throw new Error(`Logout everywhere failed with status ${response.status}`);

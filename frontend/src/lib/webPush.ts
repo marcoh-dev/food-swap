@@ -1,9 +1,10 @@
 import { deletePushSubscriptionAction, savePushSubscriptionAction } from "@/app/actions";
+import { env } from "@/env";
 import type { WebPushSubscription } from "@/lib/push.service";
 
 import { notificationsEnabled } from "./notifications";
 
-const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+const VAPID_PUBLIC_KEY = env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const SERVICE_WORKER_URL = "/sw.js";
 
 /** Whether this browser can get web push, and the web knows the backend's public key. */
