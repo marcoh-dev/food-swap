@@ -7,7 +7,12 @@ import {
 } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { fetchListings, LISTINGS_LIST_QUERY_KEY, type ListingsQuery } from "@/api/listings";
+import {
+	fetchListings,
+	fetchUserListings,
+	LISTINGS_LIST_QUERY_KEY,
+	type ListingsQuery,
+} from "@/api/listings";
 
 type ListingsData = InfiniteData<PaginatedListingsResponse, number>;
 
@@ -25,16 +30,19 @@ function uniqueById(pages: PaginatedListingsResponse[]): ListingResponse[] {
 }
 
 /**
- * The offers list in the given order, optionally filtered by a search term, a place and a category, loaded
- * page by page. `listings` are all loaded listings without duplicates; `reload` loads the first
- * page again (pull to refresh, try again).
+ * The offers list or a user's listings (`userId`) in the given order, optionally filtered by a
+ * search term, a place and a category, loaded page by page. `listings` are all loaded listings
+ * without duplicates; `reload` loads the first page again (pull to refresh, try again).
  */
 export function useListings(listingsQuery: ListingsQuery) {
 	const queryClient = useQueryClient();
 	const queryKey = [...LISTINGS_LIST_QUERY_KEY, listingsQuery];
 	const query = useInfiniteQuery({
 		queryKey,
-		queryFn: ({ pageParam, signal }) => fetchListings(pageParam, listingsQuery, signal),
+		queryFn: ({ pageParam, signal }) =>
+			listingsQuery.userId
+				? fetchUserListings(listingsQuery.userId, pageParam, listingsQuery, signal)
+				: fetchListings(pageParam, listingsQuery, signal),
 		initialPageParam: 1,
 		placeholderData: keepPreviousData,
 		getNextPageParam: (lastPage) =>

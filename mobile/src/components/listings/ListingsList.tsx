@@ -18,6 +18,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ListingCard from "@/components/ListingCard";
+import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { SortingMenu } from "@/components/SortingMenu";
@@ -48,6 +49,12 @@ type Props = {
 	formatCount?: (total: number) => string;
 	/** The count on its own line above the sorting menu, for a long text (e.g. the search) */
 	countAboveSort?: boolean;
+	/** Shows only this user's listings (on the profile), instead of the offers */
+	userId?: string;
+	/** Also called on pull to refresh, e.g. to reload the profile above the list */
+	onRefresh?: () => Promise<unknown>;
+	/** Shows "Bearbeiten", the status menu and deleting under each listing (the owner's own list) */
+	showOwnerActions?: boolean;
 };
 
 // Room for the spinner, the offline text or the error text with its button
@@ -77,6 +84,9 @@ export function ListingsList({
 	emptyText,
 	formatCount = formatListingCount,
 	countAboveSort,
+	userId,
+	onRefresh,
+	showOwnerActions,
 }: Props) {
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
@@ -92,7 +102,7 @@ export function ListingsList({
 		isPlaceholderData,
 		isFetchingNextPage,
 		isFetchNextPageError,
-	} = useListings({ sort, term, place, category });
+	} = useListings({ sort, term, place, category, userId });
 	const total = data?.pages[0]?.meta.total;
 
 	// A new sort or search brings the listings in a different order; keeping the first visible
@@ -193,7 +203,8 @@ export function ListingsList({
 		}
 
 		setIsRefreshing(true);
-		await reload();
+		// The screen's own content above the list (e.g. the profile) reloads along with it
+		await Promise.all([reload(), onRefresh?.()]);
 		setIsRefreshing(false);
 	}
 
@@ -310,7 +321,10 @@ export function ListingsList({
 										countAboveSort && "self-end",
 									)}
 								>
-									<SortingMenu sort={sort} onSortChange={changeSort} />
+									{/* Nothing to sort without listings; the count stays (e.g. "0 Ergebnisse") */}
+									{total !== 0 && (
+										<SortingMenu sort={sort} onSortChange={changeSort} />
+									)}
 								</View>
 							</View>
 						)}
@@ -335,37 +349,48 @@ export function ListingsList({
 					/>
 				}
 				renderItem={({ item }) => (
-					<Link href={`/listings/${item.id}`} asChild>
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel={item.title}
-							accessibilityHint="Öffnet das Angebot"
-						>
-							{({ pressed }) => (
-								// Dimmed while the previous sort order is shown and the new one loads (or waits
-								// for the connection)
-								<View
-									className={cn(
-										isPlaceholderData ? "opacity-50" : pressed && "opacity-70",
-									)}
-								>
-									<ListingCard
-										title={item.title}
-										image={item.images[0] && listingImageUrl(item.images[0])}
-										place={item.place}
-										type={item.type}
-										category={item.category}
-										tags={item.tags}
-										createdAt={item.createdAt}
-										endDate={item.endDate}
-										statusLabel={LISTING_STATUS_LABELS[item.status]}
-										now={dataUpdatedAt}
-										onPress={() => router.push(`/listings/${item.id}`)}
-									/>
-								</View>
-							)}
-						</Pressable>
-					</Link>
+					<View className="bg-card">
+						<Link href={`/listings/${item.id}`} asChild>
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={item.title}
+								accessibilityHint="Öffnet das Angebot"
+							>
+								{({ pressed }) => (
+									// Dimmed while the previous sort order is shown and the new one loads (or waits
+									// for the connection)
+									<View
+										className={cn(
+											isPlaceholderData
+												? "opacity-50"
+												: pressed && "opacity-70",
+										)}
+									>
+										<ListingCard
+											title={item.title}
+											image={
+												item.images[0] && listingImageUrl(item.images[0])
+											}
+											place={item.place}
+											type={item.type}
+											category={item.category}
+											tags={item.tags}
+											createdAt={item.createdAt}
+											endDate={item.endDate}
+											statusLabel={LISTING_STATUS_LABELS[item.status]}
+											now={dataUpdatedAt}
+											onPress={() => router.push(`/listings/${item.id}`)}
+										/>
+									</View>
+								)}
+							</Pressable>
+						</Link>
+						{showOwnerActions && (
+							<View className={cn("px-3 pb-3", isPlaceholderData && "opacity-50")}>
+								<ListingOwnerActions listing={item} />
+							</View>
+						)}
+					</View>
 				)}
 			/>
 			<OfflineBanner

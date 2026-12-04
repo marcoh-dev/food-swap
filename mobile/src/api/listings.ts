@@ -18,8 +18,17 @@ export function listingQueryKey(listingId: string) {
 	return [...LISTINGS_QUERY_KEY, listingId];
 }
 
-/** Everything the offers list is loaded by: its order and, optionally, a search term, place and category. */
-export type ListingsQuery = { sort: SortOption; term?: string; place?: string; category?: string };
+/**
+ * Everything a listings list is loaded by: its order and, optionally, a search term, place and
+ * category, or a user whose listings are shown (on the profile).
+ */
+export type ListingsQuery = {
+	sort: SortOption;
+	term?: string;
+	place?: string;
+	category?: string;
+	userId?: string;
+};
 
 export function fetchListings(
 	page: number,
@@ -33,6 +42,16 @@ export function fetchListings(
 	// The category's slug (e.g. "gemuese"); the backend filters by it
 	if (category) params.set("category", category);
 	return get<PaginatedListingsResponse>(`/listings?${params.toString()}`, signal);
+}
+
+export function fetchUserListings(
+	userId: string,
+	page: number,
+	{ sort }: ListingsQuery,
+	signal: AbortSignal,
+) {
+	const params = new URLSearchParams({ sort, page: String(page) });
+	return get<PaginatedListingsResponse>(`/users/${userId}/listings?${params.toString()}`, signal);
 }
 
 export function fetchListing(id: string, signal: AbortSignal) {

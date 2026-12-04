@@ -278,7 +278,15 @@ export default function ListingDetail() {
 
 					<Text variant="muted">Angeboten von {ownerName}</Text>
 
-					{isOwner && <ListingOwnerActions listing={listing} />}
+					{isOwner && (
+						<ListingOwnerActions
+							listing={listing}
+							// Opened by a link, there may be no screen below to go back to
+							onDeleted={() =>
+								router.canGoBack() ? router.back() : router.dismissTo(HOME_ROUTE)
+							}
+						/>
+					)}
 
 					{isLoggedIn && currentUser && !isOwner && (
 						<ListingChatCard listingId={listing.id} ownerName={ownerName} />
