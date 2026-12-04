@@ -22,6 +22,7 @@ import { isNotFoundError } from "@/api/request";
 import { useAuth } from "@/components/AuthProvider";
 import { ListingChatCard } from "@/components/ListingChatCard";
 import { ListingPhotos } from "@/components/ListingPhotos";
+import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { StateScreen } from "@/components/StateScreen";
@@ -224,7 +225,6 @@ export default function ListingDetail() {
 
 				<View className="gap-4 px-6 pt-5">
 					<Text variant="h2">{listing.title}</Text>
-
 					<View className="gap-2">
 						<MetaRow
 							icon={{ ios: "mappin", android: "location_on" }}
@@ -277,6 +277,8 @@ export default function ListingDetail() {
 					<Text>{listing.description}</Text>
 
 					<Text variant="muted">Angeboten von {ownerName}</Text>
+
+					{isOwner && <ListingOwnerActions listing={listing} />}
 
 					{isLoggedIn && currentUser && !isOwner && (
 						<ListingChatCard listingId={listing.id} ownerName={ownerName} />
