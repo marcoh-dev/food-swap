@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, HttpCode, HttpStatus, Post, Request } from "@nestjs/common";
 
-import { CreatePushSubscriptionDto } from "./dtos/createPushSubscription.dto";
-import { DeletePushSubscriptionDto } from "./dtos/deletePushSubscription.dto";
-import { PushService } from "./push.service";
-import type { AuthenticatedRequest } from "../auth/login.types";
+import { CreatePushSubscriptionDto } from "./dtos/createPushSubscription.dto.ts";
+import { DeletePushSubscriptionDto } from "./dtos/deletePushSubscription.dto.ts";
+import { PushService } from "./push.service.ts";
+import type { AuthenticatedRequest } from "../auth/login.types.ts";
 
 @Controller("push-subscriptions")
 export class PushController {

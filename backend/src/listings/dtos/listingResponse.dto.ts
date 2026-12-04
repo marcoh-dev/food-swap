@@ -1,10 +1,11 @@
 import { Expose, Type } from "class-transformer";
 
-import { CategoryResponseDto } from "../../categories/dtos/categoryResponse.dto";
-import { PlaceResponseDto } from "../../places/dtos/placeResponse.dto";
-import { TagResponseDto } from "../../tags/dtos/tagResponse.dto";
-import { UserResponseDto } from "../../users/dtos/userResponse.dto";
-import { ListingStatus, ListingType } from "../entities/listing.entity";
+import { ListingImageResponseDto } from "./listingImageResponse.dto.ts";
+import { CategoryResponseDto } from "../../categories/dtos/categoryResponse.dto.ts";
+import { PlaceResponseDto } from "../../places/dtos/placeResponse.dto.ts";
+import { TagResponseDto } from "../../tags/dtos/tagResponse.dto.ts";
+import { UserResponseDto } from "../../users/dtos/userResponse.dto.ts";
+import { ListingStatus, ListingType } from "../entities/listing.entity.ts";
 
 export class ListingResponseDto {
 	@Expose()
@@ -17,7 +18,8 @@ export class ListingResponseDto {
 	description!: string;
 
 	@Expose()
-	image!: string | null;
+	@Type(() => ListingImageResponseDto)
+	images!: ListingImageResponseDto[];
 
 	@Expose()
 	@Type(() => PlaceResponseDto)

@@ -8,8 +8,8 @@ import {
 	isChatInCache,
 	removeChatFromCache,
 	setChatUnreadInCache,
-} from "./chatCache";
-import type { ChatDetail, ChatListItem, ChatMessage } from "./types";
+} from "./chatCache.ts";
+import type { ChatDetail, ChatListItem, ChatMessage } from "./types/index.ts";
 
 function listItem(id: string, unread = false): ChatListItem {
 	return {

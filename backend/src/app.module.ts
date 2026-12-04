@@ -5,28 +5,29 @@ import { ScheduleModule } from "@nestjs/schedule";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { AppController } from "./app.controller";
-import { AppService } from "./app.service";
-import { AuthModule } from "./auth/auth.module";
-import { RefreshToken } from "./auth/entities/refreshToken.entity";
-import { JwtAuthGuard } from "./auth/jwtAuth.guard";
-import { CategoriesModule } from "./categories/categories.module";
-import { Category } from "./categories/entities/category.entity";
-import { ChatsModule } from "./chats/chats.module";
-import { Chat } from "./chats/entities/chat.entity";
-import { Message } from "./chats/entities/message.entity";
-import { ClientIpThrottlerGuard } from "./common/guards/clientIpThrottler.guard";
-import { GENERAL_LIMIT } from "./common/rateLimits";
-import { Listing } from "./listings/entities/listing.entity";
-import { ListingsModule } from "./listings/listings.module";
-import { Place } from "./places/entities/place.entity";
-import { PlacesModule } from "./places/places.module";
-import { PushSubscription } from "./push/entities/pushSubscription.entity";
-import { PushModule } from "./push/push.module";
-import { Tag } from "./tags/entities/tag.entity";
-import { TagsModule } from "./tags/tags.module";
-import { User } from "./users/entities/user.entity";
-import { UsersModule } from "./users/users.module";
+import { AppController } from "./app.controller.ts";
+import { AppService } from "./app.service.ts";
+import { AuthModule } from "./auth/auth.module.ts";
+import { RefreshToken } from "./auth/entities/refreshToken.entity.ts";
+import { JwtAuthGuard } from "./auth/jwtAuth.guard.ts";
+import { CategoriesModule } from "./categories/categories.module.ts";
+import { Category } from "./categories/entities/category.entity.ts";
+import { ChatsModule } from "./chats/chats.module.ts";
+import { Chat } from "./chats/entities/chat.entity.ts";
+import { Message } from "./chats/entities/message.entity.ts";
+import { ClientIpThrottlerGuard } from "./common/guards/clientIpThrottler.guard.ts";
+import { GENERAL_LIMIT } from "./common/rateLimits.ts";
+import { Listing } from "./listings/entities/listing.entity.ts";
+import { ListingImage } from "./listings/entities/listingImage.entity.ts";
+import { ListingsModule } from "./listings/listings.module.ts";
+import { Place } from "./places/entities/place.entity.ts";
+import { PlacesModule } from "./places/places.module.ts";
+import { PushSubscription } from "./push/entities/pushSubscription.entity.ts";
+import { PushModule } from "./push/push.module.ts";
+import { Tag } from "./tags/entities/tag.entity.ts";
+import { TagsModule } from "./tags/tags.module.ts";
+import { User } from "./users/entities/user.entity.ts";
+import { UsersModule } from "./users/users.module.ts";
 
 @Module({
 	imports: [
@@ -41,6 +42,7 @@ import { UsersModule } from "./users/users.module";
 				entities: [
 					User,
 					Listing,
+					ListingImage,
 					Chat,
 					Message,
 					Category,

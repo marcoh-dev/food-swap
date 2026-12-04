@@ -4,7 +4,7 @@ import { ThrottlerGuard, type ThrottlerLimitDetail } from "@nestjs/throttler";
 import type { Request } from "express";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { rateLimitAddress } from "../utils/rate-limit-address";
+import { rateLimitAddress } from "../utils/rate-limit-address.ts";
 
 function sameSecret(sent: string, secret: string) {
 	const a = Buffer.from(sent);

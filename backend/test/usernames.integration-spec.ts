@@ -1,13 +1,14 @@
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { App } from "supertest/types";
+import type { App } from "supertest/types.js";
 import { DataSource } from "typeorm";
 
-import { AppModule } from "../src/app.module";
-import { resetRateLimits } from "./setup/rate-limits";
-import { UniqueUsernamesRegardlessOfCase1795307050316 } from "../src/migrations/1795307050316-UniqueUsernamesRegardlessOfCase";
-import { User } from "../src/users/entities/user.entity";
+import { AppModule } from "../src/app.module.ts";
+import { configureApp } from "../src/configureApp.ts";
+import { resetRateLimits } from "./setup/rate-limits.ts";
+import { UniqueUsernamesRegardlessOfCase1795307050316 } from "../src/migrations/1795307050316-UniqueUsernamesRegardlessOfCase.ts";
+import { User } from "../src/users/entities/user.entity.ts";
 
 const PASSWORD = "Tomate123!";
 
@@ -26,6 +27,7 @@ describe("Usernames (integration)", () => {
 		}).compile();
 
 		app = moduleRef.createNestApplication();
+		configureApp(app);
 		await app.init();
 
 		dataSource = app.get(DataSource);

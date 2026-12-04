@@ -1,3 +1,5 @@
+import { getBerlinDay, shiftDay, TIME_ZONE } from "@food-swap/shared/dates";
+import { endDateRules } from "@food-swap/shared/endDate";
 import {
 	BadRequestException,
 	ConflictException,
@@ -11,27 +13,20 @@ import { Cron } from "@nestjs/schedule";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOptionsWhere, ILike, In, LessThan, MoreThan, Raw, Repository } from "typeorm";
 
-import { CreateListingDto } from "./dtos/createListing.dto";
-import { ListingsQueryDto } from "./dtos/listingsQuery.dto";
-import { UpdateListingDto } from "./dtos/updateListing.dto";
-import { UpdateListingStatusDto } from "./dtos/updateListingStatus.dto";
-import { Listing, ListingStatus } from "./entities/listing.entity";
-import { CategoriesService } from "../categories/category.service";
-import { PaginationMetaResponseDto } from "../common/dtos/paginationMetaResponse.dto";
-import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto";
-import {
-	berlinDay,
-	berlinTime,
-	endOfDay,
-	isCalendarDay,
-	shiftDay,
-	TIME_ZONE,
-} from "../common/utils/berlin-date";
-import { escapeLike } from "../common/utils/escape-like";
-import { Place } from "../places/entities/place.entity";
-import { PlacesService } from "../places/places.service";
-import { TagsService } from "../tags/tags.service";
-import { User } from "../users/entities/user.entity";
+import { CreateListingDto } from "./dtos/createListing.dto.ts";
+import { ListingsQueryDto } from "./dtos/listingsQuery.dto.ts";
+import { UpdateListingDto } from "./dtos/updateListing.dto.ts";
+import { UpdateListingStatusDto } from "./dtos/updateListingStatus.dto.ts";
+import { Listing, ListingStatus } from "./entities/listing.entity.ts";
+import { CategoriesService } from "../categories/category.service.ts";
+import { PaginationMetaResponseDto } from "../common/dtos/paginationMetaResponse.dto.ts";
+import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto.ts";
+import { berlinTime, endOfDay, isCalendarDay } from "../common/utils/berlin-date.ts";
+import { escapeLike } from "../common/utils/escape-like.ts";
+import { Place } from "../places/entities/place.entity.ts";
+import { PlacesService } from "../places/places.service.ts";
+import { TagsService } from "../tags/tags.service.ts";
+import { User } from "../users/entities/user.entity.ts";
 
 type ListingWithDistance = Listing & { distance?: number };
 
@@ -42,13 +37,7 @@ const LISTING_RELATIONS = {
 	category: true,
 	tags: true,
 	place: true,
-};
-
-const END_DATE_RULES = {
-	defaultDays: 28,
-	minDays: 1,
-	maxMonths: 6,
-	deleteAfterDays: 28,
+	images: true,
 };
 
 @Injectable()
@@ -242,12 +231,7 @@ export class ListingsService implements OnApplicationBootstrap {
 					: { createdAt: "DESC" },
 			skip: (page - 1) * limit,
 			take: limit,
-			relations: {
-				owner: true,
-				category: true,
-				tags: true,
-				place: true,
-			},
+			relations: LISTING_RELATIONS,
 		});
 
 		return {
@@ -264,12 +248,7 @@ export class ListingsService implements OnApplicationBootstrap {
 	async findOne(id: string): Promise<Listing> {
 		const listing = await this.listings.findOne({
 			where: { id },
-			relations: {
-				owner: true,
-				category: true,
-				tags: true,
-				place: true,
-			},
+			relations: LISTING_RELATIONS,
 		});
 		if (!listing) {
 			throw new NotFoundException(`Listing with ID ${id} not found.`);
@@ -280,9 +259,9 @@ export class ListingsService implements OnApplicationBootstrap {
 
 	async create(listingPayload: CreateListingDto, currentUser: User) {
 		const createdAt = new Date();
-		const today = berlinDay(createdAt);
+		const today = getBerlinDay(createdAt);
 		const endDate = this.toEndDate(
-			listingPayload.endDate ?? shiftDay(today, { days: END_DATE_RULES.defaultDays }),
+			listingPayload.endDate ?? shiftDay(today, { days: endDateRules.defaultDays }),
 			today,
 		);
 
@@ -316,7 +295,8 @@ export class ListingsService implements OnApplicationBootstrap {
 		return this.listings.save(newListing);
 	}
 
-	async update(listingId: string, listingPayload: UpdateListingDto, currentUser: User) {
+	/** A listing of the current user, for changes: 404 if it doesn't exist, 403 if it's someone else's. */
+	async findOwn(listingId: string, currentUser: User): Promise<Listing> {
 		const listing = await this.listings.findOne({
 			where: { id: listingId },
 			relations: { owner: true },
@@ -330,8 +310,14 @@ export class ListingsService implements OnApplicationBootstrap {
 			throw new ForbiddenException(`You are not allowed to modify this listing.`);
 		}
 
+		return listing;
+	}
+
+	async update(listingId: string, listingPayload: UpdateListingDto, currentUser: User) {
+		const listing = await this.findOwn(listingId, currentUser);
+
 		const endDate = listingPayload.endDate
-			? this.toEndDate(listingPayload.endDate, berlinDay(new Date()))
+			? this.toEndDate(listingPayload.endDate, getBerlinDay())
 			: undefined;
 
 		if (
@@ -367,18 +353,7 @@ export class ListingsService implements OnApplicationBootstrap {
 		listingPayload: UpdateListingStatusDto,
 		currentUser: User,
 	) {
-		const listing = await this.listings.findOne({
-			where: { id: listingId },
-			relations: { owner: true },
-		});
-
-		if (!listing) {
-			throw new NotFoundException(`Listing with ID ${listingId} not found.`);
-		}
-
-		if (listing.owner.id !== currentUser.id) {
-			throw new ForbiddenException(`You are not allowed to modify this listing.`);
-		}
+		const listing = await this.findOwn(listingId, currentUser);
 
 		const { status } = listingPayload;
 
@@ -401,18 +376,7 @@ export class ListingsService implements OnApplicationBootstrap {
 	}
 
 	async remove(listingId: string, currentUser: User) {
-		const listing = await this.listings.findOne({
-			where: { id: listingId },
-			relations: { owner: true },
-		});
-
-		if (!listing) {
-			throw new NotFoundException(`Listing with ID ${listingId} not found.`);
-		}
-
-		if (listing.owner.id !== currentUser.id) {
-			throw new ForbiddenException(`You are not allowed to modify this listing.`);
-		}
+		await this.findOwn(listingId, currentUser);
 
 		const result = await this.listings.delete(listingId);
 
@@ -444,8 +408,8 @@ export class ListingsService implements OnApplicationBootstrap {
 	}
 
 	async deleteExpired(now: Date, trigger: CleanupTrigger): Promise<number> {
-		const firstKeptDay = shiftDay(berlinDay(now), {
-			days: -END_DATE_RULES.deleteAfterDays,
+		const firstKeptDay = shiftDay(getBerlinDay(now), {
+			days: -endDateRules.deleteAfterDays,
 		});
 		const result = await this.listings.delete({
 			endDate: LessThan(berlinTime(`${firstKeptDay} 00:00`)),
@@ -476,13 +440,13 @@ export class ListingsService implements OnApplicationBootstrap {
 			throw new BadRequestException("endDate is not a valid date.");
 		}
 
-		if (day < shiftDay(today, { days: END_DATE_RULES.minDays })) {
+		if (day < shiftDay(today, { days: endDateRules.minDays })) {
 			throw new ConflictException("Listing has to last at least one day.");
 		}
 
-		if (day > shiftDay(today, { months: END_DATE_RULES.maxMonths })) {
+		if (day > shiftDay(today, { months: endDateRules.maxMonths })) {
 			throw new ConflictException(
-				`Listing cannot last longer than ${END_DATE_RULES.maxMonths} months.`,
+				`Listing cannot last longer than ${endDateRules.maxMonths} months.`,
 			);
 		}
 

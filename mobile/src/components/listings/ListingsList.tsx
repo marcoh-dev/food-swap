@@ -1,0 +1,377 @@
+import type { ListingResponse, SortOption } from "@food-swap/shared/types";
+import { Link, router, useNavigation } from "expo-router";
+import type {
+	NavigationProp,
+	ParamListBase,
+	TabNavigationState,
+} from "expo-router/react-navigation";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+	ActivityIndicator,
+	FlatList,
+	Platform,
+	Pressable,
+	RefreshControl,
+	View,
+} from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import ListingCard from "@/components/ListingCard";
+import { OfflineBanner } from "@/components/OfflineBanner";
+import { ServerErrorNotice } from "@/components/ServerErrorNotice";
+import { SortingMenu } from "@/components/SortingMenu";
+import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
+import { useIsOnline } from "@/hooks/useIsOnline";
+import { useListings } from "@/hooks/useListings";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { formatLoadedAt } from "@/lib/date";
+import { formatListingCount, LISTING_STATUS_LABELS, listingImageUrl } from "@/lib/listing";
+import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
+import { cn } from "@/lib/utils";
+
+type Props = {
+	/** Filters the listings; the sort is chosen in the list itself */
+	term?: string;
+	/** The place's slug; also filters the listings */
+	place?: string;
+	/** The category's slug; also filters the listings */
+	category?: string;
+	/** Above the listings: the screen's own content (heading, carousel, search) */
+	header: ReactNode;
+	/** On a stack screen with a native header, instead of a tab with only the status bar above */
+	hasNativeHeader?: boolean;
+	/** Shown when there are no listings */
+	emptyText: string;
+	/** The count's text next to the sorting menu; "132 Angebote" by default */
+	formatCount?: (total: number) => string;
+	/** The count on its own line above the sorting menu, for a long text (e.g. the search) */
+	countAboveSort?: boolean;
+};
+
+// Room for the spinner, the offline text or the error text with its button
+const FOOTER_HEIGHT = 112;
+const FOOTER_SHRINK_MS = 300;
+// The gap between the list's rows (gap-3)
+const LIST_GAP = 12;
+// Scrolled less than this counts as being at the top
+const AT_TOP_THRESHOLD = 40;
+
+// The tab navigator's events that the list listens to
+type TabNavigation = NavigationProp<
+	ParamListBase,
+	string,
+	undefined,
+	TabNavigationState<ParamListBase>,
+	object,
+	{ tabPress: { data: undefined; canPreventDefault: true } }
+>;
+
+export function ListingsList({
+	term,
+	place,
+	category,
+	header,
+	hasNativeHeader,
+	emptyText,
+	formatCount = formatListingCount,
+	countAboveSort,
+}: Props) {
+	const [sort, setSort] = useState<SortOption>("newest");
+	const {
+		data,
+		dataUpdatedAt,
+		isPending,
+		isError,
+		isFetching,
+		reload,
+		listings,
+		fetchNextPage,
+		hasNextPage,
+		isPlaceholderData,
+		isFetchingNextPage,
+		isFetchNextPageError,
+	} = useListings({ sort, term, place, category });
+	const total = data?.pages[0]?.meta.total;
+
+	// A new sort or search brings the listings in a different order; keeping the first visible
+	// listing in place would jump to where it is now, so that's paused until they're shown
+	const [isQueryChanging, setIsQueryChanging] = useState(false);
+	// Near the top, the list doesn't keep its listings in place (see maintainVisibleContentPosition)
+	const [isAtTop, setIsAtTop] = useState(true);
+
+	const listRef = useRef<FlatList<ListingResponse>>(null);
+	const insets = useSafeAreaInsets();
+	const navigation = useNavigation<TabNavigation>();
+	// A second tap on the tab scrolls up. The native tabs would do it themselves, but don't find the
+	// list. Right away, not in the next frame like React Navigation's useScrollToTop: that frame waits
+	// for the re-render after the tap, up to ~0.7 s on Android with a few pages loaded. On iOS the top
+	// is above 0 by the status bar inset (contentInsetAdjustmentBehavior).
+	useEffect(
+		() =>
+			navigation.addListener("tabPress", () => {
+				if (!navigation.isFocused()) return;
+				listRef.current?.scrollToOffset({
+					offset: Platform.OS === "ios" ? -insets.top : 0,
+					animated: true,
+				});
+			}),
+		[navigation, insets.top],
+	);
+
+	const mutedForeground = useThemeColor("--muted-foreground");
+	const card = useThemeColor("--card");
+	const isOnline = useIsOnline();
+	// Re-renders the cards when they get dimmed or undimmed, not only when new data arrives
+	const listExtraData = useMemo(
+		() => ({ dataUpdatedAt, isPlaceholderData }),
+		[dataUpdatedAt, isPlaceholderData],
+	);
+	const [isRefreshing, setIsRefreshing] = useState(false);
+	// While there are more pages, the end of the list keeps a box of the same height for the
+	// spinner and the offline or error text: a quick swipe to the end shows it right away, and the
+	// list doesn't jump when loading starts, fails or the connection changes. After the last page,
+	// the box shrinks smoothly instead of disappearing at once.
+	const footerHeight = useSharedValue(hasNextPage ? FOOTER_HEIGHT : 0);
+	const footerStyle = useAnimatedStyle(() => ({ minHeight: footerHeight.get() }));
+
+	// A new search comes from the screen; like a new sort, it pauses keeping the position
+	const [shownSearch, setShownSearch] = useState({ term, place, category });
+	if (
+		term !== shownSearch.term ||
+		place !== shownSearch.place ||
+		category !== shownSearch.category
+	) {
+		setShownSearch({ term, place, category });
+		setIsQueryChanging(true);
+	}
+
+	const errorNotice = isOnline && isError && !isFetchNextPageError && (
+		<ServerErrorNotice
+			message={
+				data
+					? `Die Angebote konnten nicht aktualisiert werden. Du siehst den Stand von ${formatLoadedAt(dataUpdatedAt)}.`
+					: "Die Angebote konnten nicht geladen werden."
+			}
+		>
+			<Button
+				variant="outline"
+				className="self-start"
+				disabled={isFetching}
+				onPress={() => void reload()}
+			>
+				<Text>Erneut versuchen</Text>
+			</Button>
+		</ServerErrorNotice>
+	);
+
+	useEffect(() => {
+		footerHeight.set(
+			hasNextPage ? FOOTER_HEIGHT : withTiming(0, { duration: FOOTER_SHRINK_MS }),
+		);
+	}, [hasNextPage, footerHeight]);
+
+	useEffect(() => {
+		if (!isQueryChanging || isPlaceholderData) {
+			return;
+		}
+
+		// On the next frame, once the new listings are on screen, keeping the position is back on
+		const frame = requestAnimationFrame(() => setIsQueryChanging(false));
+		return () => cancelAnimationFrame(frame);
+	}, [isQueryChanging, isPlaceholderData]);
+
+	function changeSort(newSort: SortOption) {
+		setIsQueryChanging(true);
+		setSort(newSort);
+	}
+
+	async function refresh() {
+		if (!isOnline) {
+			return;
+		}
+
+		setIsRefreshing(true);
+		await reload();
+		setIsRefreshing(false);
+	}
+
+	function loadMore() {
+		// While the previous sort's list is still shown, its pages don't belong to the new sort
+		if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError && !isPlaceholderData) {
+			void fetchNextPage();
+		}
+	}
+
+	let footer;
+	// While trying again, the spinner shows instead
+	if (isFetchNextPageError && !isFetchingNextPage) {
+		footer = (
+			<>
+				<Text variant="muted" className="text-center">
+					Weitere Angebote konnten nicht geladen werden.
+				</Text>
+				<Button variant="outline" onPress={() => void fetchNextPage()}>
+					<Text>Erneut versuchen</Text>
+				</Button>
+			</>
+		);
+	} else if (hasNextPage && !isOnline) {
+		// Offline, loading the next page waits (TanStack pauses it) and continues once back online
+		footer = (
+			<Text variant="muted" className="text-center">
+				Weitere Angebote werden geladen, sobald du wieder online bist.
+			</Text>
+		);
+	} else if (hasNextPage) {
+		footer = <ActivityIndicator color={mutedForeground} />;
+	}
+
+	// Shown by the list only while it has no listings
+	let emptyList;
+	if (isPending && isOnline) {
+		emptyList = <ActivityIndicator size="large" color={mutedForeground} className="py-12" />;
+	} else if (data) {
+		// Offline or after an error without data, the banner and the error notice explain it
+		emptyList = (
+			<Text variant="muted" className="px-6 py-12 text-center">
+				{emptyText}
+			</Text>
+		);
+	}
+
+	// The list must be the screen's first child: iOS native tabs only find a scroll
+	// view along the first children (tab bar minimising, bottom inset, scroll to top).
+	// It's also there while nothing has loaded yet, so the header with the carousel
+	// stays in place when the offers arrive.
+	return (
+		<View className="flex-1 bg-background">
+			<FlatList
+				ref={listRef}
+				// On the Angebote tab: keeps the screenshot below the Neu form up to date
+				{...(!hasNativeHeader && tabSnapshotScrollProps)}
+				className="bg-background"
+				contentContainerClassName="gap-3 pb-6"
+				contentInsetAdjustmentBehavior="automatic"
+				data={listings}
+				keyExtractor={({ id }) => id}
+				extraData={listExtraData}
+				onEndReached={loadMore}
+				// Loads the next page one screen height before the end (default: half), so a fast swipe
+				// rarely reaches the spinner
+				onEndReachedThreshold={1}
+				// Keeps the listings in place when a notice above them appears or disappears while scrolled down
+				// (e.g. the server error notice). Off near the top, where the list stays at the top anyway when
+				// something above grows: its autoscrollToTopThreshold scrolled iOS to 0 instead of above the
+				// status bar inset, so the heading ended up under the camera
+				maintainVisibleContentPosition={
+					isQueryChanging || isAtTop ? undefined : { minIndexForVisible: 0 }
+				}
+				onScroll={(event) =>
+					setIsAtTop(event.nativeEvent.contentOffset.y <= AT_TOP_THRESHOLD)
+				}
+				scrollEventThrottle={16}
+				// With the search keyboard open, a tap on a listing opens it right away instead of only
+				// closing the keyboard
+				keyboardShouldPersistTaps="handled"
+				ListHeaderComponent={
+					<View
+						className={cn(
+							"gap-4 px-6 pb-1",
+							// iOS adds the status bar and header insets itself (contentInsetAdjustmentBehavior);
+							// on Android, a native header already keeps the content below the status bar
+							Platform.OS === "android" && !hasNativeHeader
+								? "pt-safe-offset-6"
+								: "pt-6",
+						)}
+					>
+						{header}
+						{errorNotice}
+						{data && (
+							<View
+								className={cn(
+									"gap-2",
+									!countAboveSort && "flex-row items-center justify-between",
+								)}
+							>
+								{total !== undefined && (
+									<Text
+										variant="muted"
+										className={cn(!countAboveSort && "flex-1")}
+									>
+										{formatCount(total)}
+									</Text>
+								)}
+								<View
+									className={cn(
+										"flex-row items-center gap-2",
+										// Below the count, the menu stays on the right like next to it
+										countAboveSort && "self-end",
+									)}
+								>
+									<SortingMenu sort={sort} onSortChange={changeSort} />
+								</View>
+							</View>
+						)}
+					</View>
+				}
+				ListEmptyComponent={emptyList}
+				ListFooterComponent={
+					<Animated.View style={footerStyle} className="justify-center gap-3 px-6">
+						{footer}
+					</Animated.View>
+				}
+				// The list's wrapper around the footer: cancels the gap above it (gap-3), so nothing is
+				// left once the box has shrunk to 0
+				ListFooterComponentStyle={{ marginTop: -LIST_GAP }}
+				refreshControl={
+					<RefreshControl
+						refreshing={isRefreshing}
+						onRefresh={refresh}
+						tintColor={mutedForeground}
+						colors={mutedForeground ? [mutedForeground] : undefined}
+						progressBackgroundColor={card}
+					/>
+				}
+				renderItem={({ item }) => (
+					<Link href={`/listings/${item.id}`} asChild>
+						<Pressable
+							accessibilityRole="button"
+							accessibilityLabel={item.title}
+							accessibilityHint="Öffnet das Angebot"
+						>
+							{({ pressed }) => (
+								// Dimmed while the previous sort order is shown and the new one loads (or waits
+								// for the connection)
+								<View
+									className={cn(
+										isPlaceholderData ? "opacity-50" : pressed && "opacity-70",
+									)}
+								>
+									<ListingCard
+										title={item.title}
+										image={item.images[0] && listingImageUrl(item.images[0])}
+										place={item.place}
+										type={item.type}
+										category={item.category}
+										tags={item.tags}
+										createdAt={item.createdAt}
+										endDate={item.endDate}
+										statusLabel={LISTING_STATUS_LABELS[item.status]}
+										now={dataUpdatedAt}
+										onPress={() => router.push(`/listings/${item.id}`)}
+									/>
+								</View>
+							)}
+						</Pressable>
+					</Link>
+				)}
+			/>
+			<OfflineBanner
+				header={hasNativeHeader ? "native" : undefined}
+				loadedAt={data && dataUpdatedAt}
+			/>
+		</View>
+	);
+}

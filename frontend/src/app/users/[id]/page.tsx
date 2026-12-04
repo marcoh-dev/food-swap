@@ -1,6 +1,6 @@
 import { formatDate, isExpired } from "@food-swap/shared/dates";
 import { formatPlace } from "@food-swap/shared/places";
-import type { SortOption } from "@food-swap/shared/types";
+import { parseSort } from "@food-swap/shared/sorting";
 import { cn } from "cn";
 import { PencilIcon } from "lucide-react";
 import type { Metadata } from "next";
@@ -52,7 +52,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 	const isOwner = currentUser?.id === userId;
 
 	const page = parsePage(query.page);
-	const sort: SortOption = query.sort === "endingSoon" ? "endingSoon" : "newest";
+	const sort = parseSort(query.sort, false);
 
 	const view = query.view === "list" ? "list" : "grid";
 	const categories = await getCategories();

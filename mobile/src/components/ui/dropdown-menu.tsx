@@ -3,6 +3,7 @@ import { SymbolView } from "expo-symbols";
 import * as React from "react";
 import { Platform, type StyleProp, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { FadeIn, ReduceMotion } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FullWindowOverlay as RNFullWindowOverlay } from "react-native-screens";
 
 import { NativeOnlyAnimatedView } from "@/components/ui/native-only-animated-view";
@@ -22,6 +23,9 @@ const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
 const FullWindowOverlay = Platform.OS === "ios" ? RNFullWindowOverlay : React.Fragment;
 
+// Space between an open menu and the screen's edges or bars
+const EDGE_GAP = 8;
+
 function DropdownMenuContent({
 	className,
 	overlayClassName,
@@ -33,6 +37,16 @@ function DropdownMenuContent({
 	overlayClassName?: string;
 	portalHost?: string;
 }) {
+	// Near an edge the menu moves back onto the screen; the app is edge to edge, so without the
+	// safe area it would end up behind the status or navigation bar
+	const safeArea = useSafeAreaInsets();
+	const insets = {
+		top: safeArea.top + EDGE_GAP,
+		bottom: safeArea.bottom + EDGE_GAP,
+		left: safeArea.left + EDGE_GAP,
+		right: safeArea.right + EDGE_GAP,
+	};
+
 	return (
 		<DropdownMenuPrimitive.Portal hostName={portalHost}>
 			<FullWindowOverlay>
@@ -66,6 +80,7 @@ function DropdownMenuContent({
 									}),
 									className,
 								)}
+								insets={insets}
 								{...props}
 							/>
 						</TextClassContext.Provider>

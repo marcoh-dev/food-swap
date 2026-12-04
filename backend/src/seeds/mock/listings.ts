@@ -1,8 +1,10 @@
-// Dates are relative to the day the seed runs, in Berlin time.
-// `createdAt` is `today-N HH:mm`: created N days before the seed runs.
-// `end` is `+N` (the listing ends at 23:59 N days after its creation, like the
-// default end date of the listing form) or `today-N` (N days before the seed
-// runs), so listings due for deletion stay due whenever the seed runs.
+/**
+ * Dates are relative to the day the seed runs, in Berlin time.
+ * `createdAt` is `today-N HH:mm`: created N days before the seed runs.
+ * `end` is `+N` (the listing ends at 23:59 N days after its creation, like the
+ * default end date of the listing form) or `today-N` (N days before the seed
+ * runs), so listings due for deletion stay due whenever the seed runs.
+ */
 export type MockListing = {
 	key: string;
 	owner: string;
@@ -15,7 +17,7 @@ export type MockListing = {
 	createdAt: string;
 	end: string;
 	status: "active" | "reserved" | "deactivated";
-	image?: string;
+	images?: string[];
 };
 
 function pexelsImage(id: number): string {
@@ -37,7 +39,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-24 18:24",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(7801106),
+		images: [pexelsImage(7801106), pexelsImage(28971157)],
 	},
 	{
 		key: "jana-02",
@@ -52,7 +54,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-29 17:05",
 		end: "+147",
 		status: "active",
-		image: pexelsImage(17896145),
+		images: [pexelsImage(17896145)],
 	},
 	{
 		key: "jana-03",
@@ -67,7 +69,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-46 11:30",
 		end: "+85",
 		status: "deactivated",
-		image: pexelsImage(30666809),
+		images: [pexelsImage(30666809)],
 	},
 	{
 		key: "jana-04",
@@ -82,7 +84,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-39 20:15",
 		end: "+69",
 		status: "active",
-		image: pexelsImage(6605199),
+		images: [pexelsImage(6605199)],
 	},
 	{
 		key: "jana-05",
@@ -97,7 +99,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-23 08:50",
 		end: "+25",
 		status: "active",
-		image: pexelsImage(1571075),
+		images: [pexelsImage(1571075)],
 	},
 	{
 		key: "jana-06",
@@ -112,7 +114,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-14 16:00",
 		end: "+179",
 		status: "active",
-		image: pexelsImage(28125162),
+		images: [pexelsImage(28125162)],
 	},
 	{
 		key: "jana-07",
@@ -127,7 +129,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-70 19:22",
 		end: "+51",
 		status: "deactivated",
-		image: pexelsImage(4750381),
+		images: [pexelsImage(4750381)],
 	},
 	{
 		key: "jana-08",
@@ -142,7 +144,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-45 18:10",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(214165),
+		images: [pexelsImage(214165)],
 	},
 	{
 		key: "jana-09",
@@ -157,7 +159,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-16 12:40",
 		end: "+145",
 		status: "active",
-		image: pexelsImage(5759142),
+		images: [pexelsImage(5759142)],
 	},
 	{
 		key: "jana-10",
@@ -172,7 +174,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-60 10:15",
 		end: "+103",
 		status: "active",
-		image: pexelsImage(5519121),
+		images: [pexelsImage(5519121)],
 	},
 	{
 		key: "jana-11",
@@ -187,7 +189,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-91 21:00",
 		end: "+137",
 		status: "reserved",
-		image: pexelsImage(1051849),
+		images: [pexelsImage(1051849)],
 	},
 	{
 		key: "jana-12",
@@ -202,7 +204,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-62 07:45",
 		end: "+68",
 		status: "active",
-		image: pexelsImage(4203057),
+		images: [pexelsImage(4203057)],
 	},
 	{
 		key: "jana-13",
@@ -217,7 +219,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-72 15:30",
 		end: "+165",
 		status: "deactivated",
-		image: pexelsImage(4114141),
+		images: [pexelsImage(4114141)],
 	},
 	{
 		key: "jana-14",
@@ -232,7 +234,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-34 17:20",
 		end: "+171",
 		status: "active",
-		image: pexelsImage(5852255),
+		images: [pexelsImage(5852255)],
 	},
 	{
 		key: "jana-15",
@@ -247,7 +249,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-80 18:00",
 		end: "+66",
 		status: "active",
-		image: pexelsImage(10821219),
+		images: [pexelsImage(10821219)],
 	},
 	{
 		key: "jana-16",
@@ -262,7 +264,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-61 13:10",
 		end: "+79",
 		status: "active",
-		image: pexelsImage(28919422),
+		images: [pexelsImage(28919422)],
 	},
 	{
 		key: "jana-17",
@@ -277,7 +279,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-26 20:40",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(221140),
+		images: [pexelsImage(221140)],
 	},
 	{
 		key: "jana-18",
@@ -291,7 +293,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-91 09:00",
 		end: "+128",
 		status: "active",
-		image: pexelsImage(8599718),
+		images: [pexelsImage(8599718)],
 	},
 	{
 		key: "jana-19",
@@ -305,7 +307,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-26 14:30",
 		end: "+177",
 		status: "active",
-		image: pexelsImage(5480240),
+		images: [pexelsImage(5480240)],
 	},
 	{
 		key: "jana-20",
@@ -320,7 +322,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-4 11:00",
 		end: "+171",
 		status: "reserved",
-		image: pexelsImage(4110456),
+		images: [pexelsImage(4110456)],
 	},
 	{
 		key: "jana-21",
@@ -335,7 +337,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-60 18:10",
 		end: "today-29",
 		status: "active",
-		image: pexelsImage(4750381),
+		images: [pexelsImage(4750381)],
 	},
 	{
 		key: "jana-22",
@@ -350,7 +352,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-45 12:30",
 		end: "today-29",
 		status: "deactivated",
-		image: pexelsImage(5519121),
+		images: [pexelsImage(5519121)],
 	},
 
 	// Ole, Himmelpforten and the Altes Land
@@ -367,7 +369,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-21 08:15",
 		end: "+28",
 		status: "reserved",
-		image: pexelsImage(16795582),
+		images: [pexelsImage(16795582), pexelsImage(9545792)],
 	},
 	{
 		key: "ole-02",
@@ -382,7 +384,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-12 10:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(5529521),
+		images: [pexelsImage(5529521)],
 	},
 	{
 		key: "ole-03",
@@ -397,7 +399,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-87 17:30",
 		end: "+105",
 		status: "deactivated",
-		image: pexelsImage(11170935),
+		images: [pexelsImage(11170935)],
 	},
 	{
 		key: "ole-04",
@@ -411,7 +413,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-25 18:45",
 		end: "+134",
 		status: "active",
-		image: pexelsImage(8524123),
+		images: [pexelsImage(8524123)],
 	},
 	{
 		key: "ole-05",
@@ -426,7 +428,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-77 16:20",
 		end: "+129",
 		status: "active",
-		image: pexelsImage(5561311),
+		images: [pexelsImage(5561311)],
 	},
 	{
 		key: "ole-06",
@@ -441,7 +443,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-46 19:00",
 		end: "+42",
 		status: "active",
-		image: pexelsImage(6099159),
+		images: [pexelsImage(6099159)],
 	},
 	{
 		key: "ole-07",
@@ -456,7 +458,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-35 12:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(9944541),
+		images: [pexelsImage(9944541)],
 	},
 	{
 		key: "ole-08",
@@ -471,7 +473,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-77 14:40",
 		end: "+148",
 		status: "reserved",
-		image: pexelsImage(5519121),
+		images: [pexelsImage(5519121)],
 	},
 	{
 		key: "ole-09",
@@ -486,7 +488,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-21 09:30",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(5589002),
+		images: [pexelsImage(5589002)],
 	},
 	{
 		key: "ole-10",
@@ -500,7 +502,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-28 11:20",
 		end: "+28",
 		status: "deactivated",
-		image: pexelsImage(10791628),
+		images: [pexelsImage(10791628)],
 	},
 	{
 		key: "ole-11",
@@ -515,7 +517,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-28 15:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(9545792),
+		images: [pexelsImage(9545792)],
 	},
 	{
 		key: "ole-12",
@@ -529,7 +531,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-23 20:30",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(27025440),
+		images: [pexelsImage(27025440)],
 	},
 	{
 		key: "ole-13",
@@ -543,7 +545,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-19 10:10",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(3904510),
+		images: [pexelsImage(3904510)],
 	},
 	{
 		key: "ole-14",
@@ -557,7 +559,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-101 18:00",
 		end: "+139",
 		status: "active",
-		image: pexelsImage(3004798),
+		images: [pexelsImage(3004798)],
 	},
 	{
 		key: "ole-15",
@@ -571,7 +573,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-20 07:30",
 		end: "+160",
 		status: "deactivated",
-		image: pexelsImage(8129730),
+		images: [pexelsImage(8129730)],
 	},
 	{
 		key: "ole-16",
@@ -586,7 +588,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-33 13:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(5425020),
+		images: [pexelsImage(5425020)],
 	},
 	{
 		key: "ole-17",
@@ -601,7 +603,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-23 09:45",
 		end: "+28",
 		status: "deactivated",
-		image: pexelsImage(13105748),
+		images: [pexelsImage(13105748)],
 	},
 	{
 		key: "ole-18",
@@ -616,7 +618,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-13 17:10",
 		end: "+45",
 		status: "active",
-		image: pexelsImage(8746176),
+		images: [pexelsImage(8746176)],
 	},
 
 	// Mehmet, Berlin-Neukölln
@@ -633,7 +635,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-34 18:30",
 		end: "+148",
 		status: "active",
-		image: pexelsImage(4198043),
+		images: [pexelsImage(4198043)],
 	},
 	{
 		key: "mehmet-02",
@@ -648,7 +650,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-28 20:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(8108152),
+		images: [pexelsImage(8108152)],
 	},
 	{
 		key: "mehmet-03",
@@ -662,7 +664,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-93 17:45",
 		end: "+108",
 		status: "deactivated",
-		image: pexelsImage(12482461),
+		images: [pexelsImage(12482461)],
 	},
 	{
 		key: "mehmet-04",
@@ -676,7 +678,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-33 19:10",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(18476601),
+		images: [pexelsImage(18476601)],
 	},
 	{
 		key: "mehmet-05",
@@ -691,7 +693,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-21 12:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(17617620),
+		images: [pexelsImage(17617620)],
 	},
 	{
 		key: "mehmet-06",
@@ -705,7 +707,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-20 08:30",
 		end: "+23",
 		status: "active",
-		image: pexelsImage(13354860),
+		images: [pexelsImage(13354860)],
 	},
 	{
 		key: "mehmet-07",
@@ -720,7 +722,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-18 21:15",
 		end: "+28",
 		status: "reserved",
-		image: pexelsImage(3846896),
+		images: [pexelsImage(3846896)],
 	},
 	{
 		key: "mehmet-08",
@@ -734,7 +736,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-14 10:00",
 		end: "+8",
 		status: "deactivated",
-		image: pexelsImage(1417945),
+		images: [pexelsImage(1417945)],
 	},
 	{
 		key: "mehmet-09",
@@ -748,7 +750,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-103 18:20",
 		end: "+137",
 		status: "active",
-		image: pexelsImage(10487661),
+		images: [pexelsImage(10487661)],
 	},
 	{
 		key: "mehmet-10",
@@ -762,7 +764,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-19 17:00",
 		end: "+123",
 		status: "active",
-		image: pexelsImage(16790663),
+		images: [pexelsImage(16790663)],
 	},
 	{
 		key: "mehmet-11",
@@ -776,7 +778,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-43 18:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(10899602),
+		images: [pexelsImage(10899602)],
 	},
 	{
 		key: "mehmet-12",
@@ -790,7 +792,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-20 20:30",
 		end: "+179",
 		status: "active",
-		image: pexelsImage(4203059),
+		images: [pexelsImage(4203059)],
 	},
 	{
 		key: "mehmet-13",
@@ -804,7 +806,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-110 19:00",
 		end: "+123",
 		status: "active",
-		image: pexelsImage(19156005),
+		images: [pexelsImage(19156005)],
 	},
 	{
 		key: "mehmet-14",
@@ -818,7 +820,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-21 16:00",
 		end: "+13",
 		status: "active",
-		image: pexelsImage(4519008),
+		images: [pexelsImage(4519008)],
 	},
 	{
 		key: "mehmet-15",
@@ -832,7 +834,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-29 18:00",
 		end: "+140",
 		status: "active",
-		image: pexelsImage(28971157),
+		images: [pexelsImage(28971157)],
 	},
 	{
 		key: "mehmet-16",
@@ -846,7 +848,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-2 14:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(7890176),
+		images: [pexelsImage(7890176), pexelsImage(144206)],
 	},
 	{
 		key: "mehmet-17",
@@ -861,7 +863,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-4 20:40",
 		end: "+15",
 		status: "deactivated",
-		image: pexelsImage(20183046),
+		images: [pexelsImage(20183046)],
 	},
 	{
 		key: "mehmet-18",
@@ -876,7 +878,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-35 18:00",
 		end: "+12",
 		status: "active",
-		image: pexelsImage(10487763),
+		images: [pexelsImage(10487763)],
 	},
 	{
 		key: "mehmet-19",
@@ -890,7 +892,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-9 11:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(8108209),
+		images: [pexelsImage(8108209)],
 	},
 	{
 		key: "mehmet-20",
@@ -904,7 +906,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-13 18:00",
 		end: "+30",
 		status: "active",
-		image: pexelsImage(5447088),
+		images: [pexelsImage(5447088), pexelsImage(12335465)],
 	},
 	{
 		key: "mehmet-21",
@@ -919,7 +921,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-56 17:45",
 		end: "today-28",
 		status: "active",
-		image: pexelsImage(9545792),
+		images: [pexelsImage(9545792)],
 	},
 	{
 		key: "mehmet-22",
@@ -934,7 +936,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-40 09:15",
 		end: "today-28",
 		status: "reserved",
-		image: pexelsImage(4110305),
+		images: [pexelsImage(4110305)],
 	},
 
 	// Lotte, Berlin-Pankow, with her parents' garden in Kotzen
@@ -951,7 +953,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-104 18:00",
 		end: "+154",
 		status: "active",
-		image: pexelsImage(4750381),
+		images: [pexelsImage(4750381)],
 	},
 	{
 		key: "lotte-02",
@@ -965,7 +967,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-88 17:30",
 		end: "+96",
 		status: "reserved",
-		image: pexelsImage(34447116),
+		images: [pexelsImage(34447116)],
 	},
 	{
 		key: "lotte-03",
@@ -980,7 +982,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-70 20:00",
 		end: "+77",
 		status: "active",
-		image: pexelsImage(35428719),
+		images: [pexelsImage(35428719)],
 	},
 	{
 		key: "lotte-04",
@@ -994,7 +996,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-69 11:00",
 		end: "+44",
 		status: "active",
-		image: pexelsImage(7801106),
+		images: [pexelsImage(7801106), pexelsImage(8633675)],
 	},
 	{
 		key: "lotte-05",
@@ -1008,7 +1010,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-77 18:30",
 		end: "+57",
 		status: "deactivated",
-		image: pexelsImage(2682661),
+		images: [pexelsImage(2682661)],
 	},
 	{
 		key: "lotte-06",
@@ -1022,7 +1024,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-4 21:00",
 		end: "+146",
 		status: "active",
-		image: pexelsImage(15209691),
+		images: [pexelsImage(15209691)],
 	},
 	{
 		key: "lotte-07",
@@ -1037,7 +1039,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-31 14:00",
 		end: "+138",
 		status: "active",
-		image: pexelsImage(9545792),
+		images: [pexelsImage(9545792)],
 	},
 	{
 		key: "lotte-08",
@@ -1051,7 +1053,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-7 09:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(2329440),
+		images: [pexelsImage(2329440), pexelsImage(4203057)],
 	},
 	{
 		key: "lotte-09",
@@ -1066,7 +1068,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-35 10:30",
 		end: "+120",
 		status: "active",
-		image: pexelsImage(31064808),
+		images: [pexelsImage(31064808)],
 	},
 	{
 		key: "lotte-10",
@@ -1080,7 +1082,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-9 16:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(4114141),
+		images: [pexelsImage(4114141)],
 	},
 	{
 		key: "lotte-11",
@@ -1094,7 +1096,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-33 17:00",
 		end: "+33",
 		status: "active",
-		image: pexelsImage(19200754),
+		images: [pexelsImage(19200754)],
 	},
 	{
 		key: "lotte-12",
@@ -1109,7 +1111,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-14 19:00",
 		end: "+42",
 		status: "active",
-		image: pexelsImage(5662122),
+		images: [pexelsImage(5662122)],
 	},
 	{
 		key: "lotte-13",
@@ -1123,7 +1125,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-55 12:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(13105748),
+		images: [pexelsImage(13105748)],
 	},
 	{
 		key: "lotte-14",
@@ -1137,7 +1139,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-107 18:00",
 		end: "+113",
 		status: "active",
-		image: pexelsImage(5852255),
+		images: [pexelsImage(5852255)],
 	},
 	{
 		key: "lotte-15",
@@ -1152,7 +1154,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-71 20:00",
 		end: "+112",
 		status: "reserved",
-		image: pexelsImage(15209691),
+		images: [pexelsImage(15209691)],
 	},
 	{
 		key: "lotte-16",
@@ -1166,7 +1168,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-27 15:00",
 		end: "+161",
 		status: "deactivated",
-		image: pexelsImage(33387396),
+		images: [pexelsImage(33387396)],
 	},
 	{
 		key: "lotte-17",
@@ -1181,7 +1183,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-46 19:00",
 		end: "+46",
 		status: "active",
-		image: pexelsImage(6940432),
+		images: [pexelsImage(6940432)],
 	},
 	{
 		key: "lotte-18",
@@ -1195,7 +1197,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-23 08:00",
 		end: "+53",
 		status: "active",
-		image: pexelsImage(12612096),
+		images: [pexelsImage(12612096)],
 	},
 	{
 		key: "lotte-19",
@@ -1209,7 +1211,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-15 16:30",
 		end: "+44",
 		status: "active",
-		image: pexelsImage(5004698),
+		images: [pexelsImage(5004698)],
 	},
 	{
 		key: "lotte-20",
@@ -1223,7 +1225,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-13 18:00",
 		end: "+104",
 		status: "active",
-		image: pexelsImage(121629),
+		images: [pexelsImage(121629)],
 	},
 	{
 		key: "lotte-21",
@@ -1237,7 +1239,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-24 12:00",
 		end: "+177",
 		status: "active",
-		image: pexelsImage(4113916),
+		images: [pexelsImage(4113916), pexelsImage(4113898)],
 	},
 	{
 		key: "lotte-22",
@@ -1252,7 +1254,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-4 18:30",
 		end: "+180",
 		status: "active",
-		image: pexelsImage(12269553),
+		images: [pexelsImage(12269553)],
 	},
 
 	// Fabian, Freiburg-Wiehre and his uncle's vineyard in Pfaffenweiler
@@ -1269,7 +1271,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-73 18:00",
 		end: "+66",
 		status: "active",
-		image: pexelsImage(4198043),
+		images: [pexelsImage(4198043)],
 	},
 	{
 		key: "fabian-02",
@@ -1284,7 +1286,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-73 20:00",
 		end: "+74",
 		status: "active",
-		image: pexelsImage(33984941),
+		images: [pexelsImage(33984941)],
 	},
 	{
 		key: "fabian-03",
@@ -1298,7 +1300,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-12 17:00",
 		end: "+28",
 		status: "reserved",
-		image: pexelsImage(12335465),
+		images: [pexelsImage(12335465)],
 	},
 	{
 		key: "fabian-04",
@@ -1313,7 +1315,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-18 15:00",
 		end: "+67",
 		status: "active",
-		image: pexelsImage(3840335),
+		images: [pexelsImage(3840335)],
 	},
 	{
 		key: "fabian-05",
@@ -1327,7 +1329,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-25 10:00",
 		end: "+28",
 		status: "reserved",
-		image: pexelsImage(3904510),
+		images: [pexelsImage(3904510)],
 	},
 	{
 		key: "fabian-06",
@@ -1341,7 +1343,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-44 14:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(5474401),
+		images: [pexelsImage(5474401)],
 	},
 	{
 		key: "fabian-07",
@@ -1355,7 +1357,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-42 20:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(19773739),
+		images: [pexelsImage(19773739)],
 	},
 	{
 		key: "fabian-08",
@@ -1369,7 +1371,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-4 18:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(4750381),
+		images: [pexelsImage(4750381)],
 	},
 	{
 		key: "fabian-09",
@@ -1384,7 +1386,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-58 18:00",
 		end: "+137",
 		status: "active",
-		image: pexelsImage(708777),
+		images: [pexelsImage(708777)],
 	},
 	{
 		key: "fabian-10",
@@ -1398,7 +1400,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-23 17:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(1274614),
+		images: [pexelsImage(1274614)],
 	},
 	{
 		key: "fabian-11",
@@ -1412,7 +1414,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-40 11:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(31064808),
+		images: [pexelsImage(31064808)],
 	},
 	{
 		key: "fabian-12",
@@ -1426,7 +1428,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-70 16:00",
 		end: "+157",
 		status: "active",
-		image: pexelsImage(633480),
+		images: [pexelsImage(633480), pexelsImage(5519121)],
 	},
 	{
 		key: "fabian-13",
@@ -1441,7 +1443,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-1 18:00",
 		end: "+174",
 		status: "active",
-		image: pexelsImage(7004842),
+		images: [pexelsImage(7004842)],
 	},
 	{
 		key: "fabian-14",
@@ -1455,7 +1457,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-22 12:00",
 		end: "+66",
 		status: "active",
-		image: pexelsImage(29862508),
+		images: [pexelsImage(29862508)],
 	},
 	{
 		key: "fabian-15",
@@ -1469,7 +1471,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-79 09:00",
 		end: "+144",
 		status: "deactivated",
-		image: pexelsImage(11170935),
+		images: [pexelsImage(11170935)],
 	},
 	{
 		key: "fabian-16",
@@ -1484,7 +1486,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-41 17:00",
 		end: "+162",
 		status: "active",
-		image: pexelsImage(2253534),
+		images: [pexelsImage(2253534)],
 	},
 	{
 		key: "fabian-17",
@@ -1498,7 +1500,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-11 14:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(3682193),
+		images: [pexelsImage(3682193)],
 	},
 	{
 		key: "fabian-18",
@@ -1512,7 +1514,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-5 20:00",
 		end: "+2",
 		status: "active",
-		image: pexelsImage(5471920),
+		images: [pexelsImage(5471920)],
 	},
 	{
 		key: "fabian-19",
@@ -1527,7 +1529,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-63 16:00",
 		end: "+65",
 		status: "active",
-		image: pexelsImage(18510468),
+		images: [pexelsImage(18510468)],
 	},
 	{
 		key: "fabian-20",
@@ -1542,7 +1544,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-59 18:00",
 		end: "+63",
 		status: "active",
-		image: pexelsImage(5503195),
+		images: [pexelsImage(5503195), pexelsImage(8633675), pexelsImage(1274614)],
 	},
 
 	// Ines, Freiburg-Herdern and Kirchzarten
@@ -1559,7 +1561,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-13 20:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(7782153),
+		images: [pexelsImage(7782153)],
 	},
 	{
 		key: "ines-02",
@@ -1573,7 +1575,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-25 18:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(8633675),
+		images: [pexelsImage(8633675)],
 	},
 	{
 		key: "ines-03",
@@ -1587,7 +1589,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-24 09:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(4881596),
+		images: [pexelsImage(4881596)],
 	},
 	{
 		key: "ines-04",
@@ -1602,7 +1604,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-100 14:00",
 		end: "+145",
 		status: "active",
-		image: pexelsImage(9944541),
+		images: [pexelsImage(9944541)],
 	},
 	{
 		key: "ines-05",
@@ -1616,7 +1618,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-25 20:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(19773739),
+		images: [pexelsImage(19773739)],
 	},
 	{
 		key: "ines-06",
@@ -1630,7 +1632,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-46 10:00",
 		end: "+119",
 		status: "active",
-		image: pexelsImage(4113900),
+		images: [pexelsImage(4113900)],
 	},
 	{
 		key: "ines-07",
@@ -1645,7 +1647,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-34 18:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(12627162),
+		images: [pexelsImage(12627162)],
 	},
 	{
 		key: "ines-08",
@@ -1660,7 +1662,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-38 17:00",
 		end: "+41",
 		status: "deactivated",
-		image: pexelsImage(131054),
+		images: [pexelsImage(131054)],
 	},
 	{
 		key: "ines-09",
@@ -1674,7 +1676,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-13 12:00",
 		end: "+175",
 		status: "active",
-		image: pexelsImage(8580780),
+		images: [pexelsImage(8580780)],
 	},
 	{
 		key: "ines-10",
@@ -1688,7 +1690,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-19 17:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(10791628),
+		images: [pexelsImage(10791628)],
 	},
 	{
 		key: "ines-11",
@@ -1702,7 +1704,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-51 11:00",
 		end: "+174",
 		status: "active",
-		image: pexelsImage(7890176),
+		images: [pexelsImage(7890176)],
 	},
 	{
 		key: "ines-12",
@@ -1717,7 +1719,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-41 19:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(6823261),
+		images: [pexelsImage(6823261)],
 	},
 	{
 		key: "ines-13",
@@ -1731,7 +1733,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-103 08:00",
 		end: "+103",
 		status: "active",
-		image: pexelsImage(4750380),
+		images: [pexelsImage(4750380)],
 	},
 	{
 		key: "ines-14",
@@ -1745,7 +1747,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-26 17:00",
 		end: "+81",
 		status: "reserved",
-		image: pexelsImage(547263),
+		images: [pexelsImage(547263)],
 	},
 	{
 		key: "ines-15",
@@ -1760,7 +1762,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-4 20:00",
 		end: "+51",
 		status: "active",
-		image: pexelsImage(5946647),
+		images: [pexelsImage(5946647)],
 	},
 	{
 		key: "ines-16",
@@ -1774,7 +1776,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-14 15:00",
 		end: "+12",
 		status: "active",
-		image: pexelsImage(8963990),
+		images: [pexelsImage(8963990)],
 	},
 	{
 		key: "ines-17",
@@ -1788,7 +1790,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-60 20:00",
 		end: "+157",
 		status: "active",
-		image: pexelsImage(9462571),
+		images: [pexelsImage(9462571)],
 	},
 	{
 		key: "ines-18",
@@ -1802,7 +1804,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-48 11:00",
 		end: "+49",
 		status: "active",
-		image: pexelsImage(70077),
+		images: [pexelsImage(70077)],
 	},
 
 	// Gerda, Elend, Sorge and Rübeland in the Harz mountains
@@ -1819,7 +1821,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-26 10:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(5005518),
+		images: [pexelsImage(5005518)],
 	},
 	{
 		key: "gerda-02",
@@ -1834,7 +1836,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-89 15:00",
 		end: "+170",
 		status: "active",
-		image: pexelsImage(33984944),
+		images: [pexelsImage(33984944)],
 	},
 	{
 		key: "gerda-03",
@@ -1849,7 +1851,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-97 09:00",
 		end: "+73",
 		status: "deactivated",
-		image: pexelsImage(15305308),
+		images: [pexelsImage(15305308)],
 	},
 	{
 		key: "gerda-04",
@@ -1864,7 +1866,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-17 11:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(70077),
+		images: [pexelsImage(70077)],
 	},
 	{
 		key: "gerda-05",
@@ -1879,7 +1881,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-20 14:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(32908162),
+		images: [pexelsImage(32908162)],
 	},
 	{
 		key: "gerda-06",
@@ -1894,7 +1896,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-24 16:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(2714463),
+		images: [pexelsImage(2714463)],
 	},
 	{
 		key: "gerda-07",
@@ -1908,7 +1910,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-55 18:00",
 		end: "+108",
 		status: "active",
-		image: pexelsImage(1051849),
+		images: [pexelsImage(1051849)],
 	},
 	{
 		key: "gerda-08",
@@ -1918,11 +1920,11 @@ export const mockListings: MockListing[] = [
 		description: "Ein Sack, ca. 12 kg. Tausch gegen Eingemachtes oder Honig.",
 		category: "gemuese",
 		type: "swap",
-		tags: ["vegan", "glutenfrei", "selbst-angebaut"],
+		tags: ["vegan", "vegetarisch", "bio", "selbst-angebaut", "glutenfrei", "laktosefrei"],
 		createdAt: "today-3 10:00",
 		end: "+159",
 		status: "active",
-		image: pexelsImage(4110456),
+		images: [pexelsImage(4110456), pexelsImage(31064808)],
 	},
 	{
 		key: "gerda-09",
@@ -1936,7 +1938,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-5 15:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(9588901),
+		images: [pexelsImage(9588901)],
 	},
 	{
 		key: "gerda-10",
@@ -1950,7 +1952,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-18 09:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(121629),
+		images: [pexelsImage(121629)],
 	},
 	{
 		key: "gerda-11",
@@ -1965,7 +1967,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-35 13:00",
 		end: "+94",
 		status: "reserved",
-		image: pexelsImage(4480158),
+		images: [pexelsImage(4480158)],
 	},
 	{
 		key: "gerda-12",
@@ -1979,7 +1981,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-38 11:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(9960271),
+		images: [pexelsImage(9960271)],
 	},
 	{
 		key: "gerda-13",
@@ -1993,7 +1995,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-28 10:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(28338523),
+		images: [pexelsImage(28338523)],
 	},
 	{
 		key: "gerda-14",
@@ -2007,7 +2009,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-87 12:00",
 		end: "+118",
 		status: "active",
-		image: pexelsImage(22156650),
+		images: [pexelsImage(22156650)],
 	},
 	{
 		key: "gerda-15",
@@ -2021,7 +2023,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-18 08:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(4198113),
+		images: [pexelsImage(4198113)],
 	},
 	{
 		key: "gerda-16",
@@ -2035,7 +2037,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-43 17:00",
 		end: "+49",
 		status: "deactivated",
-		image: pexelsImage(20371247),
+		images: [pexelsImage(20371247)],
 	},
 	{
 		key: "gerda-17",
@@ -2049,7 +2051,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-16 19:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(145406),
+		images: [pexelsImage(145406)],
 	},
 	{
 		key: "gerda-18",
@@ -2063,7 +2065,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-69 18:00",
 		end: "+138",
 		status: "active",
-		image: pexelsImage(4881596),
+		images: [pexelsImage(4881596)],
 	},
 	{
 		key: "gerda-19",
@@ -2077,7 +2079,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-31 10:00",
 		end: "+45",
 		status: "active",
-		image: pexelsImage(4207778),
+		images: [pexelsImage(4207778)],
 	},
 	{
 		key: "gerda-20",
@@ -2091,7 +2093,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-14 11:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(144206),
+		images: [pexelsImage(144206)],
 	},
 	{
 		key: "gerda-21",
@@ -2105,7 +2107,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-27 14:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(10705641),
+		images: [pexelsImage(10705641)],
 	},
 	{
 		key: "gerda-22",
@@ -2119,7 +2121,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-39 17:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(4772856),
+		images: [pexelsImage(4772856)],
 	},
 
 	// Heinz, Linsengericht and Kleinkahl
@@ -2135,7 +2137,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-37 17:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(17617620),
+		images: [pexelsImage(17617620), pexelsImage(4203057)],
 	},
 	{
 		key: "heinz-02",
@@ -2150,7 +2152,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-25 12:00",
 		end: "+52",
 		status: "active",
-		image: pexelsImage(13322408),
+		images: [pexelsImage(13322408)],
 	},
 	{
 		key: "heinz-03",
@@ -2165,7 +2167,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-77 18:00",
 		end: "+106",
 		status: "active",
-		image: pexelsImage(10313342),
+		images: [pexelsImage(10313342)],
 	},
 	{
 		key: "heinz-04",
@@ -2180,7 +2182,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-11 10:00",
 		end: "+159",
 		status: "active",
-		image: pexelsImage(35155442),
+		images: [pexelsImage(35155442)],
 	},
 	{
 		key: "heinz-05",
@@ -2194,7 +2196,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-97 16:00",
 		end: "+119",
 		status: "deactivated",
-		image: pexelsImage(9588901),
+		images: [pexelsImage(9588901)],
 	},
 	{
 		key: "heinz-06",
@@ -2209,7 +2211,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-19 09:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(4113898),
+		images: [pexelsImage(4113898)],
 	},
 	{
 		key: "heinz-07",
@@ -2223,7 +2225,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-10 10:00",
 		end: "+17",
 		status: "active",
-		image: pexelsImage(31064808),
+		images: [pexelsImage(31064808)],
 	},
 	{
 		key: "heinz-08",
@@ -2237,7 +2239,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-81 14:00",
 		end: "+94",
 		status: "active",
-		image: pexelsImage(33387396),
+		images: [pexelsImage(33387396)],
 	},
 	{
 		key: "heinz-09",
@@ -2251,7 +2253,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-54 11:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(28844409),
+		images: [pexelsImage(28844409), pexelsImage(30510843)],
 	},
 	{
 		key: "heinz-10",
@@ -2265,7 +2267,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-53 19:00",
 		end: "+90",
 		status: "deactivated",
-		image: pexelsImage(9462573),
+		images: [pexelsImage(9462573)],
 	},
 	{
 		key: "heinz-11",
@@ -2280,7 +2282,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-67 18:00",
 		end: "+167",
 		status: "active",
-		image: pexelsImage(6099159),
+		images: [pexelsImage(6099159)],
 	},
 	{
 		key: "heinz-12",
@@ -2294,7 +2296,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-89 15:00",
 		end: "+143",
 		status: "active",
-		image: pexelsImage(7717466),
+		images: [pexelsImage(7717466)],
 	},
 	{
 		key: "heinz-13",
@@ -2309,7 +2311,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-48 13:00",
 		end: "+84",
 		status: "active",
-		image: pexelsImage(4110305),
+		images: [pexelsImage(4110305)],
 	},
 	{
 		key: "heinz-14",
@@ -2323,7 +2325,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-28 09:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(7890188),
+		images: [pexelsImage(7890188)],
 	},
 	{
 		key: "heinz-15",
@@ -2338,7 +2340,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-46 19:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(7936946),
+		images: [pexelsImage(7936946)],
 	},
 	{
 		key: "heinz-16",
@@ -2352,7 +2354,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-22 11:00",
 		end: "+28",
 		status: "reserved",
-		image: pexelsImage(36617926),
+		images: [pexelsImage(36617926)],
 	},
 	{
 		key: "heinz-17",
@@ -2366,7 +2368,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-20 17:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(4203057),
+		images: [pexelsImage(4203057)],
 	},
 	{
 		key: "heinz-18",
@@ -2380,7 +2382,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-14 12:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(1417945),
+		images: [pexelsImage(1417945)],
 	},
 	{
 		key: "heinz-19",
@@ -2394,7 +2396,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-32 15:00",
 		end: "+121",
 		status: "active",
-		image: pexelsImage(11170935),
+		images: [pexelsImage(11170935)],
 	},
 	{
 		key: "heinz-20",
@@ -2408,7 +2410,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-65 18:00",
 		end: "+140",
 		status: "active",
-		image: pexelsImage(35428719),
+		images: [pexelsImage(35428719)],
 	},
 
 	// Kim, Faulenrost, Kummerow and Teterow in Mecklenburg
@@ -2424,7 +2426,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-31 18:00",
 		end: "+87",
 		status: "active",
-		image: pexelsImage(373019),
+		images: [pexelsImage(373019)],
 	},
 	{
 		key: "kim-02",
@@ -2439,7 +2441,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-15 11:00",
 		end: "+82",
 		status: "active",
-		image: pexelsImage(5312378),
+		images: [pexelsImage(5312378)],
 	},
 	{
 		key: "kim-03",
@@ -2453,7 +2455,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-37 19:00",
 		end: "+72",
 		status: "active",
-		image: pexelsImage(6105009),
+		images: [pexelsImage(6105009)],
 	},
 	{
 		key: "kim-04",
@@ -2468,7 +2470,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-40 10:00",
 		end: "+123",
 		status: "active",
-		image: pexelsImage(4110456),
+		images: [pexelsImage(4110456)],
 	},
 	{
 		key: "kim-05",
@@ -2482,7 +2484,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-3 18:00",
 		end: "+4",
 		status: "active",
-		image: pexelsImage(539451),
+		images: [pexelsImage(539451)],
 	},
 	{
 		key: "kim-06",
@@ -2496,7 +2498,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-26 12:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(768089),
+		images: [pexelsImage(768089)],
 	},
 	{
 		key: "kim-07",
@@ -2510,7 +2512,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-37 10:00",
 		end: "+153",
 		status: "active",
-		image: pexelsImage(30819269),
+		images: [pexelsImage(30819269)],
 	},
 	{
 		key: "kim-08",
@@ -2524,7 +2526,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-59 19:00",
 		end: "+84",
 		status: "active",
-		image: pexelsImage(5502852),
+		images: [pexelsImage(5502852)],
 	},
 	{
 		key: "kim-09",
@@ -2538,7 +2540,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-50 08:00",
 		end: "+70",
 		status: "active",
-		image: pexelsImage(11513152),
+		images: [pexelsImage(11513152), pexelsImage(4881596)],
 	},
 	{
 		key: "kim-10",
@@ -2553,7 +2555,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-50 15:00",
 		end: "+90",
 		status: "active",
-		image: pexelsImage(30510843),
+		images: [pexelsImage(30510843), pexelsImage(10705641), pexelsImage(5519121)],
 	},
 	{
 		key: "kim-11",
@@ -2567,7 +2569,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-21 18:00",
 		end: "+63",
 		status: "deactivated",
-		image: pexelsImage(434295),
+		images: [pexelsImage(434295)],
 	},
 	{
 		key: "kim-12",
@@ -2581,7 +2583,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-15 18:00",
 		end: "+117",
 		status: "deactivated",
-		image: pexelsImage(4750381),
+		images: [pexelsImage(4750381)],
 	},
 	{
 		key: "kim-13",
@@ -2595,7 +2597,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-34 15:00",
 		end: "+165",
 		status: "active",
-		image: pexelsImage(248440),
+		images: [pexelsImage(248440), pexelsImage(8524123)],
 	},
 	{
 		key: "kim-14",
@@ -2609,7 +2611,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-49 10:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(5589002),
+		images: [pexelsImage(5589002)],
 	},
 	{
 		key: "kim-15",
@@ -2624,7 +2626,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-6 17:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(3622479),
+		images: [pexelsImage(3622479)],
 	},
 	{
 		key: "kim-16",
@@ -2638,7 +2640,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-16 12:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(6316673),
+		images: [pexelsImage(6316673)],
 	},
 	{
 		key: "kim-17",
@@ -2652,7 +2654,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-14 09:00",
 		end: "+109",
 		status: "active",
-		image: pexelsImage(4113898),
+		images: [pexelsImage(4113898)],
 	},
 	{
 		key: "kim-18",
@@ -2666,7 +2668,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-86 14:00",
 		end: "+149",
 		status: "active",
-		image: pexelsImage(11170935),
+		images: [pexelsImage(11170935)],
 	},
 
 	// Friederike, Himmelpforten: a long title, to check how the app and the web shorten it
@@ -2698,7 +2700,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-29 17:00",
 		end: "+106",
 		status: "active",
-		image: pexelsImage(20371247),
+		images: [pexelsImage(20371247)],
 	},
 	{
 		key: "sepp-02",
@@ -2713,7 +2715,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-22 16:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(20371247),
+		images: [pexelsImage(20371247)],
 	},
 	{
 		key: "sepp-03",
@@ -2728,7 +2730,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-106 10:00",
 		end: "+111",
 		status: "active",
-		image: pexelsImage(70077),
+		images: [pexelsImage(70077)],
 	},
 	{
 		key: "sepp-04",
@@ -2742,7 +2744,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-62 19:00",
 		end: "+73",
 		status: "active",
-		image: pexelsImage(8108152),
+		images: [pexelsImage(8108152)],
 	},
 	{
 		key: "sepp-05",
@@ -2756,7 +2758,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-24 17:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(2329440),
+		images: [pexelsImage(2329440)],
 	},
 	{
 		key: "sepp-06",
@@ -2770,7 +2772,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-16 15:00",
 		end: "+28",
 		status: "deactivated",
-		image: pexelsImage(8524123),
+		images: [pexelsImage(8524123)],
 	},
 	{
 		key: "sepp-07",
@@ -2785,7 +2787,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-5 15:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(5742606),
+		images: [pexelsImage(5742606)],
 	},
 	{
 		key: "sepp-08",
@@ -2799,7 +2801,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-9 11:00",
 		end: "+179",
 		status: "active",
-		image: pexelsImage(22156650),
+		images: [pexelsImage(22156650)],
 	},
 	{
 		key: "sepp-09",
@@ -2813,7 +2815,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-102 19:00",
 		end: "+103",
 		status: "reserved",
-		image: pexelsImage(8963428),
+		images: [pexelsImage(8963428)],
 	},
 	{
 		key: "sepp-10",
@@ -2827,7 +2829,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-4 14:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(17896143),
+		images: [pexelsImage(17896143), pexelsImage(30819269), pexelsImage(2714463)],
 	},
 	{
 		key: "sepp-11",
@@ -2841,7 +2843,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-32 18:00",
 		end: "+158",
 		status: "active",
-		image: pexelsImage(5503195),
+		images: [pexelsImage(5503195)],
 	},
 	{
 		key: "sepp-12",
@@ -2855,7 +2857,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-22 16:00",
 		end: "+167",
 		status: "active",
-		image: pexelsImage(633480),
+		images: [pexelsImage(633480)],
 	},
 	{
 		key: "sepp-13",
@@ -2869,7 +2871,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-11 08:00",
 		end: "+47",
 		status: "active",
-		image: pexelsImage(11513152),
+		images: [pexelsImage(11513152)],
 	},
 	{
 		key: "sepp-14",
@@ -2884,7 +2886,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-23 17:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(34447116),
+		images: [pexelsImage(34447116)],
 	},
 	{
 		key: "sepp-15",
@@ -2899,7 +2901,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-25 19:00",
 		end: "+73",
 		status: "active",
-		image: pexelsImage(5604824),
+		images: [pexelsImage(5604824)],
 	},
 	{
 		key: "sepp-16",
@@ -2914,7 +2916,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-26 12:00",
 		end: "+83",
 		status: "active",
-		image: pexelsImage(4111270),
+		images: [pexelsImage(4111270)],
 	},
 	{
 		key: "sepp-17",
@@ -2928,7 +2930,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-29 10:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(12612096),
+		images: [pexelsImage(12612096)],
 	},
 	{
 		key: "sepp-18",
@@ -2942,7 +2944,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-105 10:00",
 		end: "+163",
 		status: "active",
-		image: pexelsImage(4110456),
+		images: [pexelsImage(4110456)],
 	},
 	{
 		key: "sepp-19",
@@ -2956,7 +2958,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-27 19:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(3846896),
+		images: [pexelsImage(3846896)],
 	},
 	{
 		key: "sepp-20",
@@ -2970,7 +2972,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-96 15:00",
 		end: "+157",
 		status: "active",
-		image: pexelsImage(8964027),
+		images: [pexelsImage(8964027)],
 	},
 	{
 		key: "sepp-21",
@@ -2984,7 +2986,7 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-108 17:00",
 		end: "+141",
 		status: "active",
-		image: pexelsImage(547263),
+		images: [pexelsImage(547263)],
 	},
 	{
 		key: "sepp-22",
@@ -2998,6 +3000,6 @@ export const mockListings: MockListing[] = [
 		createdAt: "today-15 11:00",
 		end: "+28",
 		status: "active",
-		image: pexelsImage(22156650),
+		images: [pexelsImage(22156650)],
 	},
 ];

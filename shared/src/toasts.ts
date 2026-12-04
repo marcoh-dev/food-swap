@@ -1,6 +1,6 @@
-import type { ToastType } from "@/lib/types/toast.types";
+export type ToastType = "success" | "info" | "warning" | "error";
 
-/** Toasts by key: `showToast(key)` on the client, `?toast=key` after a server redirect. */
+/** Toasts by key, the same texts on the web and in the app: `showToast(key)`, on the web also `?toast=key` after a server redirect. */
 export const toastMessages = {
 	registered: {
 		type: "success",
@@ -33,6 +33,10 @@ export const toastMessages = {
 	"listing-created": {
 		type: "success",
 		message: "Angebot erstellt.",
+	},
+	"listing-photo-error": {
+		type: "error",
+		message: "Nicht alle Fotos konnten hochgeladen werden.",
 	},
 	"listing-saved": {
 		type: "success",

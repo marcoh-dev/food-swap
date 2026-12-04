@@ -1,18 +1,19 @@
+import { ACCESS_TOKEN_MINUTES } from "@food-swap/shared/auth";
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { AuthController } from "./auth.controller";
-import { AuthService } from "./auth.service";
-import { RefreshToken } from "./entities/refreshToken.entity";
-import { JwtStrategy } from "./jwt.strategy";
-import { LocalStrategy } from "./local.strategy";
-import { ChatsModule } from "../chats/chats.module";
-import { PushModule } from "../push/push.module";
-import { User } from "../users/entities/user.entity";
-import { UsersModule } from "../users/users.module";
+import { AuthController } from "./auth.controller.ts";
+import { AuthService } from "./auth.service.ts";
+import { RefreshToken } from "./entities/refreshToken.entity.ts";
+import { JwtStrategy } from "./jwt.strategy.ts";
+import { LocalStrategy } from "./local.strategy.ts";
+import { ChatsModule } from "../chats/chats.module.ts";
+import { PushModule } from "../push/push.module.ts";
+import { User } from "../users/entities/user.entity.ts";
+import { UsersModule } from "../users/users.module.ts";
 
 @Module({
 	imports: [
@@ -27,10 +28,7 @@ import { UsersModule } from "../users/users.module";
 			inject: [ConfigService],
 			useFactory: (configService: ConfigService) => ({
 				secret: configService.getOrThrow<string>("JWT_SECRET"),
-				signOptions: {
-					// Short, because access tokens can't be revoked; the apps renew them with the refresh token
-					expiresIn: "15m",
-				},
+				signOptions: { expiresIn: `${ACCESS_TOKEN_MINUTES}m` },
 			}),
 		}),
 	],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { profileSchema, registrationSchema } from "./user.schemas";
+import { profileSchema, registrationSchema } from "./user.schemas.ts";
 
 // The first error message, as shown below the form field
 const firstError = (values: { username: string; password: string }) =>

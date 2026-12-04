@@ -1,21 +1,22 @@
+import { RADIUS_OPTIONS_KM } from "@food-swap/shared/radius";
+import { SEARCH_TERM_MAX_LENGTH } from "@food-swap/shared/schemas/listing";
+import { SORT_OPTIONS } from "@food-swap/shared/sorting";
+import type { SortOption } from "@food-swap/shared/types";
 import { OmitType } from "@nestjs/mapped-types";
 import { Transform, Type } from "class-transformer";
 import { IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator";
 
-import { PaginationQueryDto } from "../../common/dtos/paginationQuery.dto";
-import { toSlugArray } from "../../common/utils/trim-string";
-
-const RADIUS_OPTIONS_KM = [5, 10, 20, 50];
+import { PaginationQueryDto } from "../../common/dtos/paginationQuery.dto.ts";
+import { toSlugArray } from "../../common/utils/trim-string.ts";
 
 export class ListingsQueryDto extends OmitType(PaginationQueryDto, ["sort"] as const) {
 	@IsOptional()
-	@IsIn(["newest", "endingSoon", "nearest"])
-	sort?: "newest" | "endingSoon" | "nearest";
+	@IsIn(SORT_OPTIONS)
+	sort?: SortOption;
 
 	@IsOptional()
 	@IsString()
-	// Same as SEARCH_TERM_MAX_LENGTH in @food-swap/shared (the backend can't import it)
-	@MaxLength(100)
+	@MaxLength(SEARCH_TERM_MAX_LENGTH)
 	term?: string;
 
 	@IsOptional()

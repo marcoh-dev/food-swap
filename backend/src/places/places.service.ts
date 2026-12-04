@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsNull, Not, Repository } from "typeorm";
 
-import { Place } from "./entities/place.entity";
+import { Place } from "./entities/place.entity.ts";
 
 // As many as fit between the field and the keyboard in the app, and in the web list without scrolling
 const SUGGESTION_LIMIT = 5;

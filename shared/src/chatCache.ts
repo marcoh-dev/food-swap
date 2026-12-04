@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/query-core";
 
-import type { ChatDetail, ChatListItem, ChatMessage } from "./types";
+import type { ChatDetail, ChatListItem, ChatMessage } from "./types/index.ts";
 
 // TanStack Query cache keys and updates for the chat, the same in the app and on the web.
 // Only types come from TanStack (query-core), so this package doesn't depend on it at runtime.

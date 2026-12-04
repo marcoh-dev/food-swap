@@ -15,11 +15,12 @@
 		"rootDir": "./",
 		"outDir": "./dist",
 		"incremental": true,
+		"rewriteRelativeImportExtensions": true,
 		"skipLibCheck": true,
 		"strict": true,
 		"noUncheckedIndexedAccess": true,
 		"forceConsistentCasingInFileNames": true,
 		"noFallthroughCasesInSwitch": true,
-		"types": ["node", "vitest/globals"]
+		"types": ["node", "vitest/globals", "multer"]
 	}
 }

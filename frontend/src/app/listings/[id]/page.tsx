@@ -1,4 +1,5 @@
 import { isExpired } from "@food-swap/shared/dates";
+import { parseRadius } from "@food-swap/shared/radius";
 import type { ListingChatStatus } from "@food-swap/shared/types";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,7 +12,6 @@ import SearchBar from "@/components/search/SearchBar";
 import BackButton from "@/components/shared/BackButton";
 import { getCategories } from "@/lib/categories.service";
 import { getListingChatStatus } from "@/lib/chats.service";
-import { parseRadius } from "@/lib/constants/listing.constants";
 import { pageTitles } from "@/lib/constants/titles.constants";
 import { getListingById } from "@/lib/listings.service";
 import { getPlaceBySlug } from "@/lib/places.service";

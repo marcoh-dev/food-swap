@@ -1,4 +1,4 @@
-import type { Place } from "./place.types";
+import type { Place } from "./place.types.ts";
 
 export type UserCredentials = {
 	username: string;

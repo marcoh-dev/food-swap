@@ -1,18 +1,19 @@
 import { z } from "zod";
 
-import { validateEndDate } from "../endDate";
-import { MISSING_PLACE_MESSAGE } from "../messages";
+import { validateEndDate } from "../endDate.ts";
+import { MISSING_PLACE_MESSAGE } from "../messages.ts";
 
-const TITLE_MAX_LENGTH = 100;
+// Limits of a listing; the backend checks the same
+export const TITLE_MAX_LENGTH = 100;
+export const DESCRIPTION_MAX_LENGTH = 2000;
+export const LISTING_IMAGES_MAX = 3;
+/** Largest uploaded photo in bytes; photos are compressed on the device to far less. */
+export const LISTING_IMAGE_MAX_BYTES = 1024 * 1024;
+/** Longest side of an uploaded photo in pixels; larger photos are made smaller before the upload. */
+export const LISTING_PHOTO_MAX_SIDE = 1200;
 
 /** Longest search term: as long as a listing title, so a whole title can be searched. */
 export const SEARCH_TERM_MAX_LENGTH = TITLE_MAX_LENGTH;
-
-const imageUrlSchema = z.url({ protocol: /^https?$/ });
-
-function isEmptyOrImageUrl(value: string): boolean {
-	return value === "" || imageUrlSchema.safeParse(value).success;
-}
 
 export function createListingSchema(originalEndDate?: string) {
 	return z.object({
@@ -28,12 +29,10 @@ export function createListingSchema(originalEndDate?: string) {
 			.string()
 			.trim()
 			.min(1, "Bitte gib eine Beschreibung ein.")
-			.max(2000, "Die Beschreibung darf höchstens 2000 Zeichen lang sein."),
-		image: z
-			.string()
-			.trim()
-			.max(500, "Die URL darf höchstens 500 Zeichen lang sein.")
-			.refine(isEmptyOrImageUrl, "Bitte gib eine gültige URL ein."),
+			.max(
+				DESCRIPTION_MAX_LENGTH,
+				`Die Beschreibung darf höchstens ${DESCRIPTION_MAX_LENGTH} Zeichen lang sein.`,
+			),
 		placeId: z.string().min(1, MISSING_PLACE_MESSAGE),
 		categoryId: z.string().min(1, "Bitte wähle eine Kategorie."),
 		type: z.enum(

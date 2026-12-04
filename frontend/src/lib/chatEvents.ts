@@ -8,6 +8,7 @@ import {
 	setChatUnreadInCache,
 	UNREAD_CHATS_COUNT_QUERY_KEY,
 } from "@food-swap/shared/chat-cache";
+import { chatNotification } from "@food-swap/shared/chat-notification";
 import type { ChatListItem, ChatMessage } from "@food-swap/shared/types";
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -47,13 +48,12 @@ async function showNotification(
 		findChat(queryClient.getQueryData<ChatListItem[]>(CHAT_LIST_QUERY_KEY)) ??
 		findChat((await getChatsAction()).data);
 
-	const notification = new Notification(
-		`Neue Nachricht von ${chat?.otherName ?? "Gelöschtes Konto"}`,
-		{
-			body: `${chat?.listingTitle ?? "Gelöschtes Angebot"}: ${message.content}`,
-			tag: message.chatId,
-		},
-	);
+	const { title, body } = chatNotification({
+		senderName: chat?.otherName ?? "Gelöschtes Konto",
+		listingTitle: chat?.listingTitle ?? null,
+		content: message.content,
+	});
+	const notification = new Notification(title, { body, tag: message.chatId });
 
 	notification.onclick = () => {
 		window.focus();

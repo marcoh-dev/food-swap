@@ -26,7 +26,7 @@ Every day, perfectly good food ends up in the bin. Food Swap connects people who
 
 ### Requirements
 
-- Node.js 24 (see `.nvmrc`, run `fnm use` or `nvm use`)
+- Node.js 26 (see `.nvmrc`, run `fnm use` or `nvm use`)
 - pnpm 12 (`brew install pnpm`, see `devEngines` in `package.json`; npm is blocked)
 - Docker (for the local database)
 
@@ -68,7 +68,7 @@ The phone and the computer need to be on the same Wi-Fi; otherwise use `pnpm mob
 
 **Preview build (Android):** a standalone APK with the JavaScript included that talks to the live backend, for presenting and testing without a computer: `eas build --profile preview --platform android` in `mobile/`. It gets the live backend URL from the EAS environment `preview` (variable `EXPO_PUBLIC_API_URL`).
 
-**Updates without a new build (EAS Update):** JavaScript changes reach installed preview builds without a new APK: run `pnpm update:preview` in `mobile/` on `main` after merging, not on PR branches: the preview build talks to the live backend, which deploys from `main`. Publishing before a demo is enough, since each update contains all of `main`. The app downloads the update on start and shows it from the next start on, so close and reopen it twice. Native changes (see "New build" above) still need a new preview build; older builds simply keep their JavaScript.
+**Updates without a new build (EAS Update):** JavaScript changes reach installed preview builds without a new APK: run `pnpm update:preview` on `main` after merging (from the root or `mobile/`), not on PR branches: the preview build talks to the live backend, which deploys from `main`. Publishing before a demo is enough, since each update contains all of `main`. The app downloads the update on start and shows it from the next start on, so close and reopen it twice. Native changes (see "New build" above) still need a new preview build; older builds simply keep their JavaScript.
 
 - Always use the script: it publishes with the EAS environment `preview`, so the update talks to the live backend and not to the URL in your `.env.local`.
 - The script stops before publishing when you're not on `main`, have uncommitted changes, or the app's runtime version differs from the latest preview build's (then the update would reach no build: native changes need a new preview build).
@@ -82,20 +82,37 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 
 ### Shared package
 
-`shared/` (`@food-swap/shared`) holds what web and mobile both use, so it exists only once:
+`shared/` (`@food-swap/shared`) holds what web, mobile and the backend share, so it exists only once:
 
-| Import                           | Content                                                                                                                                                 |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@food-swap/shared/theme.css`    | colours for light and dark mode (each app decides what `dark` means: the `.dark` class on the web, the phone setting on mobile)                         |
-| `@food-swap/shared/types`        | API types: the shapes the backend sends and receives (`ListingResponse`, `User`, `CurrentUser`, …)                                                      |
-| `@food-swap/shared/schemas/user` | zod schemas for login, registration and profile, with their validation messages                                                                         |
-| `@food-swap/shared/dates`        | dates and times in Berlin time (`getDaysUntil`, `getBerlinDay`, `formatTime`, `formatDate`), the "ends soon" limit and the end date and deletion labels |
-| `@food-swap/shared/places`       | places as text: `formatPlace` shows a place as "PLZ Ort" (e.g. `22765 Hamburg`), or just the name if it has no postal code                              |
-| `@food-swap/shared/sorting`      | sort options as text: `SORT_LABELS` names each sort option for the menu (e.g. `endingSoon` → "Endet bald")                                              |
-| `@food-swap/shared/messages`     | texts used by both apps (e.g. the login error)                                                                                                          |
-| `@food-swap/shared/assets/*`     | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                     |
+| Import                                | Content                                                                                                                                                                                                                                       |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@food-swap/shared/theme.css`         | colours for light and dark mode (each app decides what `dark` means: the `.dark` class on the web, the phone setting on mobile)                                                                                                               |
+| `@food-swap/shared/types`             | API types: the shapes the backend sends and receives (`ListingResponse`, `User`, `CurrentUser`, …)                                                                                                                                            |
+| `@food-swap/shared/schemas/user`      | zod schemas for login, registration and profile, with their validation messages                                                                                                                                                               |
+| `@food-swap/shared/schemas/listing`   | `createListingSchema` for the listing form with its validation messages, the length limits (`TITLE_MAX_LENGTH`, …), `SEARCH_TERM_MAX_LENGTH` and the photo limits (`LISTING_IMAGES_MAX`, `LISTING_IMAGE_MAX_BYTES`, `LISTING_PHOTO_MAX_SIDE`) |
+| `@food-swap/shared/listing-payload`   | `toNewListing`: the request body for a new listing from the form values                                                                                                                                                                       |
+| `@food-swap/shared/dates`             | dates and times in Berlin time (`getDaysUntil`, `getBerlinDay`, `formatTime`, `formatDate`), the "ends soon" limit and the end date and deletion labels                                                                                       |
+| `@food-swap/shared/images`            | `resolveImageUrl`: the full address of a listing image (uploaded photos come as a path on the backend)                                                                                                                                        |
+| `@food-swap/shared/endDate`           | the end day of a listing: its rules (`endDateRules`, default 28 days, at most 6 months), `validateEndDate` and the days the calendar offers                                                                                                   |
+| `@food-swap/shared/places`            | places as text: `formatPlace` shows a place as "PLZ Ort" (e.g. `22765 Hamburg`), or just the name if it has no postal code; `roundCoordinate` rounds a position to ~100 m                                                                     |
+| `@food-swap/shared/radius`            | radius search around a place: the steps (`RADIUS_OPTIONS_KM`, `RADIUS_STEPS`), `parseRadius` for search parameters and `radiusLabel` (e.g. "+5 km")                                                                                           |
+| `@food-swap/shared/sorting`           | sort options: `SORT_LABELS` for the menu (e.g. `endingSoon` → "Endet bald"), `sortOptions` ("Entfernung" only with a place) and `parseSort` for search parameters                                                                             |
+| `@food-swap/shared/chat-cache`        | TanStack Query keys and cache updates for chats, the same in the app and on the web                                                                                                                                                           |
+| `@food-swap/shared/chat-messages`     | `CHAT_MESSAGE_MAX_LENGTH` and `isSameMessageGroup` (messages of the same person in the same minute show the time once)                                                                                                                        |
+| `@food-swap/shared/chat-notification` | `chatNotification`: title and text of the notification for a new chat message (web in-tab notification and push), long messages shortened to 100 characters                                                                                   |
+| `@food-swap/shared/reserved-names`    | `isReservedName`: usernames and profile names reserved for the team or mistakable for app texts (e.g. `admin`, `Gelöschtes Konto`)                                                                                                            |
+| `@food-swap/shared/auth`              | `ACCESS_TOKEN_MINUTES` and `REFRESH_TOKEN_DAYS`: how long an access token is valid and how long a login lasts without being used                                                                                                              |
+| `@food-swap/shared/messages`          | texts used by both apps (e.g. the login error)                                                                                                                                                                                                |
+| `@food-swap/shared/toasts`            | toast texts by key (`toastMessages`, `ToastKey`), the same on the web and in the app (e.g. "Profil gespeichert.")                                                                                                                             |
+| `@food-swap/shared/assets/*`          | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                                                                                                           |
 
-Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, `frontend/src/lib/schemas`, fonts and text sizes in `frontend/src/app/globals.css`); more can move to `shared` once both apps need it. The package has no build step: it exports its TypeScript files directly, Metro handles them, and Next.js compiles them through `transpilePackages` in `next.config.ts`. Inside `shared` there is no `@/` alias, so it uses relative imports. New files need an entry in `exports` in `shared/package.json`.
+Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, `frontend/src/lib/schemas`, fonts and text sizes in `frontend/src/app/globals.css`); more can move to `shared` once both apps need it. The package has no build step: it exports its TypeScript files directly. Metro handles them, Next.js compiles them through `transpilePackages` in `next.config.ts`, and the backend loads them with Node, which runs TypeScript by removing the types. That's why code in `shared` follows Node's rules:
+
+- Relative imports end in `.ts` (`import { formatTime } from "./dates.ts"`); there is no `@/` alias. `pnpm typecheck` reports a missing ending.
+- Only TypeScript that works once the types are removed: no `enum`, `namespace` or constructor parameter properties (`erasableSyntaxOnly` reports them). Use a union of strings or an `as const` object instead of an `enum`.
+- Packages that `shared` imports go into `shared/package.json`. On Render, `--filter backend...` installs them together with the backend.
+
+New files need an entry in `exports` in `shared/package.json`.
 
 ### Login and tokens
 
@@ -142,7 +159,7 @@ After a reconnect, all `["chats"]` queries are reloaded, because events sent whi
 - **Marking as read:** like in the app, an open chat is marked read only when its newest message is from the other person and seen: the tab is visible and the chat is scrolled to the newest message (`ChatConversation`). A message that arrives while the user is scrolled up or the tab is hidden keeps the chat unread until then; while scrolled up, the button at the bottom shows "Neue Nachricht" and scrolls down. Sending a message while scrolled up scrolls down to it.
 - **Drafts:** unsent text is kept per chat, and per listing for a first message, in the tab's `sessionStorage` (`frontend/src/lib/chatDrafts.ts`) until it's sent successfully, also after switching chats, a failed send or a reload; logging out removes them.
 
-Browser notifications are also shown from the `newMessage` listener in `chatEvents.ts` (helpers in `frontend/src/lib/notifications.ts`; `NotificationPermissionPrompt` asks for the permission). They show a notification for messages from others, unless that chat is open in a visible tab. Whether notifications are on is stored per browser in `localStorage` and can be changed in the profile. Once a browser has a push subscription, the service worker shows the notifications instead and the tab stays silent, so each message shows once (see "Push notifications").
+Browser notifications are also shown from the `newMessage` listener in `chatEvents.ts` (helpers in `frontend/src/lib/notifications.ts`; `NotificationPermissionPrompt` asks for the permission). They show a notification for messages from others, unless that chat is open in a visible tab; title and text come from `@food-swap/shared/chat-notification`, like the push's. Whether notifications are on is stored per browser in `localStorage` and can be changed in the profile. Once a browser has a push subscription, the service worker shows the notifications instead and the tab stays silent, so each message shows once (see "Push notifications").
 
 ### Chat data flow (app)
 
@@ -160,7 +177,7 @@ The app keeps all chat data in the TanStack Query cache, under keys starting wit
 New chat messages also go out as push notifications to the recipient's devices, so they arrive when no FoodSwap tab is open or the app is closed (web push, #112; the Android app, #176). The backend part is in `backend/src/push/`:
 
 - **Subscriptions:** a device that allows notifications sends its subscription to `POST /push-subscriptions`: a browser with the type `web` (endpoint at the browser's push service plus two keys), the app with the type `expo` (its Expo push token, `ExponentPushToken[…]`, as the endpoint, no keys). `DELETE /push-subscriptions` removes it. They're stored per device in `push_subscriptions`, renewed on each visit or app start (`lastSeenAt`) and moved to another account if one logs in on the same device.
-- **Sending:** after a chat message is saved, `ChatsService` hands it to `PushService` in the background, so a failed push never fails the message. Only the other person gets it, on all their devices; the texts are built in `pushMessage.ts` (the same as the web's in-tab notification). Browsers get it through web push; subscriptions the push service no longer knows (404/410) are deleted. The app gets it through Expo's push service (`expo-server-sdk`), which delivers through Firebase Cloud Messaging on Android; the message carries the chat ID (to open the chat on tap) and the Android channel `chat-messages` (`CHAT_CHANNEL_ID`, which the app must create); tokens Expo reports as `DeviceNotRegistered` (e.g. app uninstalled) are deleted.
+- **Sending:** after a chat message is saved, `ChatsService` hands it to `PushService` in the background, so a failed push never fails the message. Only the other person gets it, on all their devices; title and text come from `@food-swap/shared/chat-notification`, the same as the web's in-tab notification. Browsers get it through web push; subscriptions the push service no longer knows (404/410) are deleted. The app gets it through Expo's push service (`expo-server-sdk`), which delivers through Firebase Cloud Messaging on Android; the message carries the chat ID (to open the chat on tap) and the Android channel `chat-messages` (`CHAT_CHANNEL_ID`, which the app must create); tokens Expo reports as `DeviceNotRegistered` (e.g. app uninstalled) are deleted.
 - **Ending:** "Überall abmelden" deletes all of a user's subscriptions; a daily job (and one on startup) deletes those not renewed within the login lifetime (`REFRESH_TOKEN_DAYS`); deleting an account deletes its subscriptions.
 - **Keys:** web push needs a VAPID key pair (see the environment variables). Without it, everything works, only no web pushes are sent, which is fine for local development and the tests. Pushes to the app need no keys in the backend: Expo sends them with the Firebase key stored in the EAS project.
 
@@ -215,6 +232,8 @@ In the app (`mobile/src/lib/pushNotifications.ts`): only in the Android developm
 | `NEXT_PUBLIC_FOODSWAP_API_URL` | `http://localhost:3000`                | live backend URL                                                                       |
 | `INTERNAL_API_SECRET`          | the same as in `backend/.env`          | the same as on Render; never prefix it with `NEXT_PUBLIC_`                             |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | `VAPID_PUBLIC_KEY` from `backend/.env` | the live `VAPID_PUBLIC_KEY` from Render; without it, the web doesn't subscribe to push |
+
+`frontend/src/env.ts` checks the `NEXT_PUBLIC_` variables when the web starts or is built: without a valid `NEXT_PUBLIC_FOODSWAP_API_URL`, `pnpm dev` and the Vercel build stop with a message. On Vercel it's needed for Production and Preview.
 
 **`mobile/.env.local`**
 
@@ -314,7 +333,7 @@ Put values containing `&`, `?`, `!`, `#` or `$` in single quotes, in the shell a
 | `pnpm --filter backend seed:mock:live`                           | adds or updates the mock data in the live database (`backend/.env.live`)          |
 | `pnpm --filter backend seed:mock:remove`                         | removes the mock data                                                             |
 
-`pnpm sync` switches to `main`, pulls, installs exactly the locked dependencies (`pnpm install`, which skips quickly when nothing changed), starts the database and runs pending migrations. It stops if you have uncommitted changes that conflict, and it migrates the database in your `backend/.env`, so make sure that points to your local database.
+`pnpm sync` switches to `main`, pulls (and removes local references to branches deleted on GitHub), installs exactly the locked dependencies (`pnpm install`, which skips quickly when nothing changed), starts the database and runs pending migrations. It stops if you have uncommitted changes that conflict, and it migrates the database in your `backend/.env`, so make sure that points to your local database.
 
 If the dependencies changed and you use VS Code, run **Developer: Reload Window** (Cmd/Ctrl+Shift+P) afterwards, because the TypeScript and ESLint servers keep using the old files until they restart.
 
@@ -332,6 +351,17 @@ ESLint checks the imports in both projects (`import/order`, `import/no-duplicate
 Other rules: `any` and unused variables or imports are errors, the frontend uses the recommended accessibility rules of `eslint-plugin-jsx-a11y`, and TypeScript runs with `noUncheckedIndexedAccess`, so `list[0]` has the type `T | undefined`.
 
 In VS Code, open the repository folder itself (not a parent folder), so `.vscode/settings.json` applies, and install the recommended extensions (ESLint, Prettier, Tailwind CSS IntelliSense; CSS files open in Tailwind mode, so `@theme` and similar rules are not flagged). Wrong imports are then shown right away, saving a file formats it and fixes the import order (`.vscode/settings.json`), and auto-imports use `@/…`. From the terminal, `pnpm lint:fix` and `pnpm format` do the same. Only `../…` imports are not fixed automatically; change them to `@/…` by hand. This also applies to the shadcn files in `components/ui/`, so run both commands after `pnpm --filter frontend shadcn add`. The same applies to the React Native Reusables files in `mobile/src/components/ui/`.
+
+### Backend as ES module
+
+The backend is an ES module (`"type": "module"`), like the other projects. What that means when writing code:
+
+- Relative imports end in `.ts` (`import { AuthService } from "./auth.service.ts"`); the build turns them into `.js`. VS Code adds the ending to auto-imports, and `pnpm typecheck` reports a missing one.
+- Entity relations use `Relation<…>` (`owner!: Relation<User>`, `listings!: Relation<Listing[]>`). Entities import each other, and without it the backend crashes on start with `Cannot access 'User' before initialization`. The tests don't notice, so CI loads the built backend to catch it.
+- `import.meta.dirname` instead of `__dirname`.
+- If a named import from an older CommonJS package is `undefined` in Vitest, use its default import (see `auth/local.strategy.ts`).
+
+Node can't run the entities' decorators directly, so the seeds and the TypeORM commands (`migration:*`) build the backend first and run from `dist`. That takes a few seconds longer.
 
 ### Tests
 
@@ -366,12 +396,12 @@ CI runs `pnpm check`, the unit tests, the integration tests and the build on eve
 
 ### API requests with Bruno
 
-`backend/bruno` is a [Bruno](https://www.usebruno.com/) collection with requests for every endpoint. Open the folder in Bruno and pick an environment (`local` or `live-server`). Run `auth/Login` (or `auth/Register`) first: it stores the access token that the other requests use and the refresh token for `auth/Refresh` and `auth/Logout`. The access token expires after 15 minutes; run `auth/Refresh` (or `auth/Login`) again then. `listings/Clean up Listings` uses `CLEANUP_SECRET` from `backend/bruno/.env` instead, which has to match the one in `backend/.env`.
+`backend/bruno` is a [Bruno](https://www.usebruno.com/) collection with requests for every endpoint. Open the folder in Bruno and pick an environment (`local` or `live-server`). Run `auth/Login` (or `auth/Register`) first: it stores the access token that the other requests use and the refresh token for `auth/Refresh` and `auth/Logout`. The access token expires after 15 minutes; run `auth/Refresh` (or `auth/Login`) again then. `listings/Clean up Listings` uses `CLEANUP_SECRET` from `backend/bruno/.env` instead, which has to match the one in `backend/.env`. `listings/Upload Listing Image` sends `backend/bruno/fixtures/photo.jpg` (the app icon as a JPEG); set the listing ID to one of your own listings, and use the returned ID in `listings/Get Image` and `listings/Delete Listing Image`.
 
 ## Deployment
 
 - **Frontend:** Vercel deploys `main` automatically.
-- **Backend:** Render deploys `main` automatically with an empty Root Directory, Build Command `pnpm install --frozen-lockfile --filter backend && pnpm --filter backend build` and Start Command `pnpm --filter backend migration:run:prod && pnpm --filter backend start:prod`. Pending migrations run on every deploy. If one fails, the app does not start and Render keeps the previous version running.
+- **Backend:** Render deploys `main` automatically with an empty Root Directory, Build Command `pnpm install --frozen-lockfile --filter backend... && pnpm --filter backend build` (`backend...` also installs the packages of `shared`, which the backend imports) and Start Command `pnpm --filter backend migration:run:prod && pnpm --filter backend start:prod`. Pending migrations run on every deploy. If one fails, the app does not start and Render keeps the previous version running.
 - **Database:** Neon (free plan, region Frankfurt, Postgres 18), using the direct connection string, not the `-pooler` one. It sleeps after 5 minutes without queries, so the first request after a quiet period takes up to a second longer. The free plan has 1 GB of storage and monthly limits for compute and network transfer; if one is reached, the database stops until the next month.
 - **Listing cleanup:** listings are deleted on the 29th day after their end day. The backend does this on startup, daily at 03:00 (only while it is awake) and when `POST /listings/cleanup` is called. On the Render free plan the backend sleeps, so the `Listing cleanup` GitHub workflow (`.github/workflows/cleanup.yml`) calls that endpoint every night at 01:17 UTC, which also wakes it up. It needs the repository variable `BACKEND_URL` (live backend URL, without a trailing slash) and the repository secret `CLEANUP_SECRET` (the same value as on Render). Start it by hand under Actions → Listing cleanup → Run workflow; the log shows how many listings were deleted. GitHub pauses scheduled workflows after 60 days without repository activity; the cleanup on startup still runs then.
 

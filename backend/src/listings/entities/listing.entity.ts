@@ -1,4 +1,5 @@
 import {
+	AfterLoad,
 	Column,
 	Entity,
 	Index,
@@ -6,14 +7,17 @@ import {
 	JoinTable,
 	ManyToMany,
 	ManyToOne,
+	OneToMany,
 	PrimaryGeneratedColumn,
 	UpdateDateColumn,
 } from "typeorm";
+import type { Relation } from "typeorm";
 
-import { Category } from "../../categories/entities/category.entity";
-import { Place } from "../../places/entities/place.entity";
-import { Tag } from "../../tags/entities/tag.entity";
-import { User } from "../../users/entities/user.entity";
+import { ListingImage } from "./listingImage.entity.ts";
+import { Category } from "../../categories/entities/category.entity.ts";
+import { Place } from "../../places/entities/place.entity.ts";
+import { Tag } from "../../tags/entities/tag.entity.ts";
+import { User } from "../../users/entities/user.entity.ts";
 
 export enum ListingType {
 	SWAP = "swap",
@@ -38,8 +42,8 @@ export class Listing {
 	@Column()
 	description!: string;
 
-	@Column({ type: "varchar", length: 500, nullable: true })
-	image!: string | null;
+	@OneToMany(() => ListingImage, (image) => image.listing)
+	images!: Relation<ListingImage[]>;
 
 	@Index("IDX_listings_place_id")
 	@Column({ name: "place_id" })
@@ -50,7 +54,7 @@ export class Listing {
 		name: "place_id",
 		foreignKeyConstraintName: "FK_listings_place_id",
 	})
-	place!: Place;
+	place!: Relation<Place>;
 
 	@Column({
 		type: "enum",
@@ -69,7 +73,7 @@ export class Listing {
 		nullable: false,
 		onDelete: "CASCADE",
 	})
-	owner!: User;
+	owner!: Relation<User>;
 
 	@Column({ name: "category_id", nullable: true })
 	categoryId!: string | null;
@@ -79,7 +83,7 @@ export class Listing {
 		onDelete: "SET NULL",
 	})
 	@JoinColumn({ name: "category_id" })
-	category!: Category | null;
+	category!: Relation<Category | null>;
 
 	@ManyToMany(() => Tag, (tag) => tag.listings)
 	@JoinTable({
@@ -87,7 +91,7 @@ export class Listing {
 		joinColumn: { name: "listing_id", referencedColumnName: "id" },
 		inverseJoinColumn: { name: "tag_id", referencedColumnName: "id" },
 	})
-	tags!: Tag[];
+	tags!: Relation<Tag[]>;
 
 	@Column({ type: "timestamptz", default: () => "CURRENT_TIMESTAMP" })
 	createdAt!: Date;
@@ -97,4 +101,10 @@ export class Listing {
 
 	@UpdateDateColumn({ type: "timestamptz" })
 	updatedAt!: Date;
+
+	// In order, the cover first, whichever query loaded them
+	@AfterLoad()
+	sortImages() {
+		this.images?.sort((a, b) => a.position - b.position);
+	}
 }

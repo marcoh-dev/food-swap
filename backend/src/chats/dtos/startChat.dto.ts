@@ -1,6 +1,6 @@
 import { IsUUID } from "class-validator";
 
-import { SendMessageDto } from "./sendMessage.dto";
+import { SendMessageDto } from "./sendMessage.dto.ts";
 
 export class StartChatDto extends SendMessageDto {
 	@IsUUID()

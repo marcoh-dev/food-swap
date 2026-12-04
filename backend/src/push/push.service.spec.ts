@@ -1,16 +1,15 @@
 import { Logger } from "@nestjs/common";
 import type { ConfigService } from "@nestjs/config";
 import type { Repository } from "typeorm";
-import webpush, { WebPushError } from "web-push";
+import { sendNotification, WebPushError } from "web-push";
 
-import { PushSubscription, PushSubscriptionType } from "./entities/pushSubscription.entity";
-import { CHAT_CHANNEL_ID, PushService } from "./push.service";
+import { PushSubscription, PushSubscriptionType } from "./entities/pushSubscription.entity.ts";
+import { CHAT_CHANNEL_ID, PushService } from "./push.service.ts";
 
 // The real WebPushError stays (for instanceof); nothing is sent to a real push service
 vi.mock("web-push", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("web-push")>();
-	const mocked = { ...actual, setVapidDetails: vi.fn(), sendNotification: vi.fn() };
-	return { ...mocked, default: mocked };
+	return { ...actual, setVapidDetails: vi.fn(), sendNotification: vi.fn() };
 });
 
 // Nothing is sent to Expo's real push service; each test decides the tickets it answers with
@@ -62,7 +61,7 @@ const gone = () => new WebPushError("Gone", 410, {}, "", "https://push.example.c
 describe("PushService.sendToUser", () => {
 	beforeEach(() => {
 		expoSend.mockReset().mockResolvedValue([{ status: "ok", id: "ticket-1" }]);
-		vi.mocked(webpush.sendNotification).mockReset().mockResolvedValue({
+		vi.mocked(sendNotification).mockReset().mockResolvedValue({
 			statusCode: 201,
 			body: "",
 			headers: {},
@@ -74,15 +73,15 @@ describe("PushService.sendToUser", () => {
 
 		await service.sendToUser("user-1", MESSAGE);
 
-		expect(webpush.sendNotification).toHaveBeenCalledTimes(2);
-		expect(webpush.sendNotification).toHaveBeenCalledWith(
+		expect(sendNotification).toHaveBeenCalledTimes(2);
+		expect(sendNotification).toHaveBeenCalledWith(
 			{ endpoint: "https://push.example.com/s1", keys: { p256dh: "key", auth: "secret" } },
 			JSON.stringify(MESSAGE),
 		);
 	});
 
 	it("deletes a subscription the push service no longer knows", async () => {
-		vi.mocked(webpush.sendNotification).mockRejectedValue(gone());
+		vi.mocked(sendNotification).mockRejectedValue(gone());
 		const { service, repository } = createService();
 
 		await service.sendToUser("user-1", MESSAGE);
@@ -91,7 +90,7 @@ describe("PushService.sendToUser", () => {
 	});
 
 	it("keeps the subscription and doesn't throw on other errors", async () => {
-		vi.mocked(webpush.sendNotification).mockRejectedValue(
+		vi.mocked(sendNotification).mockRejectedValue(
 			new WebPushError("Server error", 500, {}, "", "https://push.example.com/s1"),
 		);
 		const { service, repository } = createService();
@@ -116,7 +115,7 @@ describe("PushService.sendToUser", () => {
 
 		await service.sendToUser("user-1", MESSAGE);
 
-		expect(webpush.sendNotification).not.toHaveBeenCalled();
+		expect(sendNotification).not.toHaveBeenCalled();
 		expect(expoSend).toHaveBeenCalledTimes(1);
 	});
 
@@ -128,7 +127,7 @@ describe("PushService.sendToUser", () => {
 
 		await service.sendToUser("user-1", MESSAGE);
 
-		expect(webpush.sendNotification).toHaveBeenCalledTimes(1);
+		expect(sendNotification).toHaveBeenCalledTimes(1);
 		expect(expoSend).toHaveBeenCalledWith([
 			{
 				to: "ExponentPushToken[a]",
@@ -185,6 +184,6 @@ describe("PushService.sendToUser", () => {
 		]);
 
 		await expect(service.sendToUser("user-1", MESSAGE)).resolves.toBeUndefined();
-		expect(webpush.sendNotification).toHaveBeenCalledTimes(1);
+		expect(sendNotification).toHaveBeenCalledTimes(1);
 	});
 });

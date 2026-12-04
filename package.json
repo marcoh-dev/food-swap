@@ -1,14 +1,14 @@
 {
 	"name": "food-swap",
 	"private": true,
-	"packageManager": "pnpm@12.23.0",
+	"packageManager": "pnpm@12.26.0",
 	"engines": {
-		"node": "24.x"
+		"node": "26.x"
 	},
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "^12.23.0",
+			"version": "^12.26.0",
 			"onFail": "download"
 		}
 	},
@@ -25,10 +25,11 @@
 		"typecheck": "pnpm -r typecheck",
 		"build": "pnpm -r build",
 		"test": "pnpm -r test",
-		"sync": "git switch main && git pull && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
-		"sync:branch": "git fetch origin && git merge --no-commit origin/main && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
+		"sync": "git switch main && git pull --prune && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
+		"sync:branch": "git fetch --prune origin && git merge --no-commit origin/main && pnpm install && pnpm db:up && pnpm --filter backend migration:run",
 		"check": "pnpm lint && pnpm format:check && pnpm typecheck",
-		"mobile": "pnpm --filter mobile start"
+		"mobile": "pnpm --filter mobile start",
+		"update:preview": "pnpm --filter mobile update:preview"
 	},
 	"devDependencies": {
 		"concurrently": "^10.0.7",

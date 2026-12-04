@@ -3,13 +3,14 @@ import { JwtService } from "@nestjs/jwt";
 import { Test } from "@nestjs/testing";
 import type { Socket } from "socket.io";
 import request from "supertest";
-import { App } from "supertest/types";
+import type { App } from "supertest/types.js";
 import { DataSource } from "typeorm";
 
-import { AppModule } from "../src/app.module";
-import { resetRateLimits } from "./setup/rate-limits";
-import { ChatsGateway } from "../src/chats/chats.gateway";
-import { User } from "../src/users/entities/user.entity";
+import { AppModule } from "../src/app.module.ts";
+import { resetRateLimits } from "./setup/rate-limits.ts";
+import { ChatsGateway } from "../src/chats/chats.gateway.ts";
+import { configureApp } from "../src/configureApp.ts";
+import { User } from "../src/users/entities/user.entity.ts";
 
 const PASSWORD = "Tomate123!";
 
@@ -47,6 +48,7 @@ describe("Chat socket tickets (integration)", () => {
 		}).compile();
 
 		app = moduleRef.createNestApplication();
+		configureApp(app);
 		await app.init();
 
 		dataSource = app.get(DataSource);
