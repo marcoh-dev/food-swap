@@ -2,6 +2,7 @@ import type { ListingFormValues } from "@food-swap/shared/schemas/listing";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { createListing, LISTINGS_QUERY_KEY, uploadListingPhoto } from "@/api/listings";
+import { deletePhoto } from "@/lib/photos";
 import { askForPushPermission } from "@/lib/pushNotifications";
 import { showToast } from "@/lib/toast";
 
@@ -10,7 +11,8 @@ type NewListingInput = { values: ListingFormValues; photos: string[] };
 
 /**
  * Creates a listing, then uploads its photos one by one in their order. A failed photo doesn't
- * fail the listing, which exists by then: the rest are still uploaded and a toast says so.
+ * fail the listing, which exists by then: the rest are still uploaded and a toast says so. The
+ * local photo files are deleted afterwards.
  */
 async function createListingWithPhotos({ values, photos }: NewListingInput) {
 	const listing = await createListing(values);
@@ -21,6 +23,9 @@ async function createListingWithPhotos({ values, photos }: NewListingInput) {
 			await uploadListingPhoto(listing.id, uri);
 		} catch {
 			failedPhotos++;
+		} finally {
+			// The listing exists now, so a failed photo can't be sent again either
+			deletePhoto(uri);
 		}
 	}
 

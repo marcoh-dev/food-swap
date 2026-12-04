@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { createListing, uploadListingPhoto } from "@/api/listings";
 import { useCreateListing } from "@/hooks/useCreateListing";
+import { deletePhoto } from "@/lib/photos";
 import { showToast } from "@/lib/toast";
 import { createTestFormValues, createTestListing } from "@/test/fixtures";
 
@@ -13,6 +14,7 @@ jest.mock("@/api/listings", () => ({
 	createListing: jest.fn(),
 	uploadListingPhoto: jest.fn(),
 }));
+jest.mock("@/lib/photos", () => ({ deletePhoto: jest.fn() }));
 jest.mock("@/lib/pushNotifications", () => ({ askForPushPermission: jest.fn() }));
 // Toasts need native code, which tests don't have
 jest.mock("@/lib/toast", () => ({ showToast: jest.fn() }));
@@ -63,6 +65,8 @@ describe("useCreateListing", () => {
 		// Both toasts show, stacked
 		expect(showToast).toHaveBeenCalledWith("listing-created");
 		expect(showToast).toHaveBeenCalledWith("listing-photo-error");
+		// Deleted either way, since the listing can't get the photo later
+		expect(jest.mocked(deletePhoto).mock.calls).toEqual([["a"], ["b"]]);
 	});
 
 	it("sends no upload for a listing without photos", async () => {

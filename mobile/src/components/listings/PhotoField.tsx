@@ -8,7 +8,7 @@ import { Pressable, View } from "react-native";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { compressPhoto } from "@/lib/photos";
+import { compressPhoto, deletePhoto } from "@/lib/photos";
 
 type Props = {
 	/** Local URIs of the compressed photos, in order; the first is the cover. */
@@ -41,6 +41,8 @@ export function PhotoField({ photos, onChange }: Props) {
 			}
 			const picked = result.assets.slice(0, spaceLeft);
 			const compressed = await Promise.all(picked.map((asset) => compressPhoto(asset.uri)));
+			// The picker's copies of the originals (several MB each) aren't needed anymore
+			result.assets.forEach((asset) => deletePhoto(asset.uri));
 			onChange([...photos, ...compressed.map((photo) => photo.uri)]);
 		} catch {
 			setError("Die Fotos konnten nicht geladen werden.");
@@ -61,7 +63,10 @@ export function PhotoField({ photos, onChange }: Props) {
 						<View key={uri} className="size-24 overflow-hidden rounded-md">
 							<Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" />
 							<Pressable
-								onPress={() => onChange(photos.filter((photo) => photo !== uri))}
+								onPress={() => {
+									deletePhoto(uri);
+									onChange(photos.filter((photo) => photo !== uri));
+								}}
 								className="absolute top-1 right-1 rounded-full bg-black/60 p-1"
 								accessibilityRole="button"
 								accessibilityLabel={`Foto ${i + 1} entfernen`}

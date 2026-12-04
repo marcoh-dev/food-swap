@@ -4,10 +4,10 @@ import { launchImageLibraryAsync } from "expo-image-picker";
 import { useState } from "react";
 
 import { PhotoField } from "@/components/listings/PhotoField";
-import { compressPhoto } from "@/lib/photos";
+import { compressPhoto, deletePhoto } from "@/lib/photos";
 
 jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn() }));
-jest.mock("@/lib/photos", () => ({ compressPhoto: jest.fn() }));
+jest.mock("@/lib/photos", () => ({ compressPhoto: jest.fn(), deletePhoto: jest.fn() }));
 
 /** The picker returns these photos. */
 function pickerReturns(...uris: string[]) {
@@ -44,6 +44,8 @@ describe("PhotoField", () => {
 		expect(compressPhoto).toHaveBeenCalledWith("b");
 		expect(screen.getByRole("button", { name: "Foto 1 entfernen" })).toBeOnTheScreen();
 		expect(screen.getByRole("button", { name: "Foto 2 entfernen" })).toBeOnTheScreen();
+		// The picker's copies of the originals are deleted once compressed
+		expect(jest.mocked(deletePhoto).mock.calls).toEqual([["a"], ["b"]]);
 	});
 
 	it("keeps the first 3 photos when the picker returns more", async () => {
@@ -80,6 +82,7 @@ describe("PhotoField", () => {
 		await userEvent.press(screen.getByRole("button", { name: "Foto 1 entfernen" }));
 
 		expect(onChange).toHaveBeenCalledWith(["b"]);
+		expect(deletePhoto).toHaveBeenCalledWith("a");
 	});
 
 	it("adds nothing when the picker is closed", async () => {

@@ -25,6 +25,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { useFirstErrorFocus } from "@/hooks/useFirstErrorFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useTags } from "@/hooks/useTags";
+import { deletePhoto } from "@/lib/photos";
 
 type Props = {
 	defaultValues: DefaultValues<ListingFormValues>;
@@ -102,6 +103,7 @@ export function ListingForm({
 				text: "Verwerfen",
 				style: "destructive",
 				onPress: () => {
+					photos.forEach(deletePhoto);
 					setIsLeaving(true);
 					// Turns the prevention off and closes the screen
 					repeat();
