@@ -90,22 +90,22 @@ export default function ListingCard({
 			</View>
 
 			<View className="min-w-0 flex-1 gap-1">
-				<Text className="font-medium text-base text-foreground" numberOfLines={2}>
+				<Text className="-mt-1 font-medium text-base text-foreground" numberOfLines={2}>
 					{title}
 				</Text>
-				<View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-					<View className="shrink flex-row items-center gap-1">
+				<View className="flex-row items-center gap-3">
+					<View className="min-w-0 shrink flex-row items-center gap-1">
 						<SymbolView
 							name={{ ios: "mappin", android: "location_on" }}
 							size={12}
 							tintColor={mutedForeground}
 						/>
-						<Text className="text-xs text-muted-foreground" numberOfLines={1}>
+						<Text className="shrink text-xs text-muted-foreground" numberOfLines={1}>
 							{formatPlace(place)}
 						</Text>
 					</View>
 
-					<View className="flex-row items-center gap-1">
+					<View className="shrink-0 flex-row items-center gap-1">
 						<SymbolView
 							name={{ ios: "calendar", android: "calendar_today" }}
 							size={12}
