@@ -28,6 +28,7 @@ import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
 import { formatListingCount, LISTING_STATUS_LABELS, listingImageUrl } from "@/lib/listing";
+import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -248,6 +249,8 @@ export function ListingsList({
 		<View className="flex-1 bg-background">
 			<FlatList
 				ref={listRef}
+				// On the Angebote tab: keeps the screenshot below the Neu form up to date
+				{...(!hasNativeHeader && tabSnapshotScrollProps)}
 				className="bg-background"
 				contentContainerClassName="gap-3 pb-6"
 				contentInsetAdjustmentBehavior="automatic"
