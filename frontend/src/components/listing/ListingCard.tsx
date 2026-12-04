@@ -69,9 +69,9 @@ export default function ListingCard({
 						: "aspect-square w-full sm:aspect-[4/3] lg:aspect-video",
 				)}
 			>
-				{listing.image ? (
+				{listing.images[0] ? (
 					<Image
-						src={listing.image}
+						src={listing.images[0].url}
 						alt={isDetail ? listing.title : ""}
 						fill
 						sizes={

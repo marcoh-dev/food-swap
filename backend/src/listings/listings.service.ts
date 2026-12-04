@@ -37,6 +37,7 @@ const LISTING_RELATIONS = {
 	category: true,
 	tags: true,
 	place: true,
+	images: true,
 };
 
 @Injectable()
@@ -230,12 +231,7 @@ export class ListingsService implements OnApplicationBootstrap {
 					: { createdAt: "DESC" },
 			skip: (page - 1) * limit,
 			take: limit,
-			relations: {
-				owner: true,
-				category: true,
-				tags: true,
-				place: true,
-			},
+			relations: LISTING_RELATIONS,
 		});
 
 		return {
@@ -252,12 +248,7 @@ export class ListingsService implements OnApplicationBootstrap {
 	async findOne(id: string): Promise<Listing> {
 		const listing = await this.listings.findOne({
 			where: { id },
-			relations: {
-				owner: true,
-				category: true,
-				tags: true,
-				place: true,
-			},
+			relations: LISTING_RELATIONS,
 		});
 		if (!listing) {
 			throw new NotFoundException(`Listing with ID ${id} not found.`);

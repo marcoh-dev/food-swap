@@ -348,7 +348,7 @@ export function ListingsList({
 								>
 									<ListingCard
 										title={item.title}
-										image={item.image}
+										image={item.images[0]?.url}
 										place={item.place}
 										type={item.type}
 										category={item.category}

@@ -17,8 +17,10 @@ import { cn } from "@/lib/utils";
 
 type ListingCardProps = Pick<
 	ListingResponse,
-	"title" | "image" | "place" | "type" | "category" | "tags" | "createdAt" | "endDate"
+	"title" | "place" | "type" | "category" | "tags" | "createdAt" | "endDate"
 > & {
+	/** The cover photo's URL. */
+	image?: string;
 	statusLabel?: string;
 	now: number;
 	/** Opens the listing from a tap on the tags, which sit in their own scroll view. */

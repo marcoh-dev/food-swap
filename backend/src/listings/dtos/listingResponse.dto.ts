@@ -1,5 +1,6 @@
 import { Expose, Type } from "class-transformer";
 
+import { ListingImageResponseDto } from "./listingImageResponse.dto.ts";
 import { CategoryResponseDto } from "../../categories/dtos/categoryResponse.dto.ts";
 import { PlaceResponseDto } from "../../places/dtos/placeResponse.dto.ts";
 import { TagResponseDto } from "../../tags/dtos/tagResponse.dto.ts";
@@ -17,7 +18,8 @@ export class ListingResponseDto {
 	description!: string;
 
 	@Expose()
-	image!: string | null;
+	@Type(() => ListingImageResponseDto)
+	images!: ListingImageResponseDto[];
 
 	@Expose()
 	@Type(() => PlaceResponseDto)

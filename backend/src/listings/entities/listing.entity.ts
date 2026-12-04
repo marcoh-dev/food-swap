@@ -1,4 +1,5 @@
 import {
+	AfterLoad,
 	Column,
 	Entity,
 	Index,
@@ -6,11 +7,13 @@ import {
 	JoinTable,
 	ManyToMany,
 	ManyToOne,
+	OneToMany,
 	PrimaryGeneratedColumn,
 	UpdateDateColumn,
 } from "typeorm";
 import type { Relation } from "typeorm";
 
+import { ListingImage } from "./listingImage.entity.ts";
 import { Category } from "../../categories/entities/category.entity.ts";
 import { Place } from "../../places/entities/place.entity.ts";
 import { Tag } from "../../tags/entities/tag.entity.ts";
@@ -39,8 +42,8 @@ export class Listing {
 	@Column()
 	description!: string;
 
-	@Column({ type: "varchar", length: 500, nullable: true })
-	image!: string | null;
+	@OneToMany(() => ListingImage, (image) => image.listing)
+	images!: Relation<ListingImage[]>;
 
 	@Index("IDX_listings_place_id")
 	@Column({ name: "place_id" })
@@ -98,4 +101,10 @@ export class Listing {
 
 	@UpdateDateColumn({ type: "timestamptz" })
 	updatedAt!: Date;
+
+	// In order, the cover first, whichever query loaded them
+	@AfterLoad()
+	sortImages() {
+		this.images?.sort((a, b) => a.position - b.position);
+	}
 }
