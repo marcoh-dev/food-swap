@@ -46,7 +46,7 @@ export default function ListingCard({
 
 	return (
 		<View className="flex-row gap-3 rounded-2xl bg-card p-2">
-			<View className="w-2/5 bg-muted">
+			<View className="aspect-[10/11] w-2/5 self-start overflow-hidden rounded-lg bg-muted">
 				{image ? (
 					<Image
 						source={{ uri: image }}
@@ -89,7 +89,7 @@ export default function ListingCard({
 				)}
 			</View>
 
-			<View className="min-w-0 flex-1 gap-1 px-4 py-3">
+			<View className="min-w-0 flex-1 gap-1">
 				<Text className="font-medium text-base text-foreground" numberOfLines={2}>
 					{title}
 				</Text>
