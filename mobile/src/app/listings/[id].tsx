@@ -174,9 +174,9 @@ export default function ListingDetail() {
 				{errorNotice && <View className="px-6 py-4">{errorNotice}</View>}
 
 				<View className="aspect-square w-full bg-muted">
-					{listing.image ? (
+					{listing.images[0] ? (
 						<Image
-							source={{ uri: listing.image }}
+							source={{ uri: listing.images[0].url }}
 							className="absolute inset-0"
 							resizeMode="cover"
 							accessibilityLabel={listing.title}
