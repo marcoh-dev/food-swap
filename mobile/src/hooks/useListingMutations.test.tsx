@@ -6,25 +6,32 @@ import type { ReactNode } from "react";
 
 import {
 	deleteListing,
+	deleteListingPhoto,
 	fetchListing,
 	listingQueryKey,
 	LISTINGS_LIST_QUERY_KEY,
 	updateListing,
 	updateListingStatus,
+	uploadListingPhoto,
 } from "@/api/listings";
 import { useDeleteListing } from "@/hooks/useDeleteListing";
 import { useListing } from "@/hooks/useListing";
 import { useUpdateListing } from "@/hooks/useUpdateListing";
 import { useUpdateListingStatus } from "@/hooks/useUpdateListingStatus";
+import { deletePhoto, type FormPhoto } from "@/lib/photos";
+import { showToast } from "@/lib/toast";
 import { createTestFormValues, createTestListing } from "@/test/fixtures";
 
 jest.mock("@/api/listings", () => ({
 	...jest.requireActual<object>("@/api/listings"),
 	deleteListing: jest.fn(),
+	deleteListingPhoto: jest.fn(),
 	fetchListing: jest.fn(),
 	updateListing: jest.fn(),
 	updateListingStatus: jest.fn(),
+	uploadListingPhoto: jest.fn(),
 }));
+jest.mock("@/lib/photos", () => ({ deletePhoto: jest.fn() }));
 // Toasts need native code, which tests don't have
 jest.mock("@/lib/toast", () => ({ showToast: jest.fn() }));
 
@@ -54,22 +61,63 @@ beforeEach(() => {
 });
 
 describe("useUpdateListing", () => {
+	const IMAGE_A = { id: "image-a", url: "/images/image-a" };
+	const IMAGE_B = { id: "image-b", url: "/images/image-b" };
+	const IMAGE_NEW = { id: "image-new", url: "/images/image-new" };
+
+	/** Saves listing-1 with these photos in the form. */
+	async function save(photos: FormPhoto[] = []) {
+		const { result } = await renderHook(() => useUpdateListing(), { wrapper });
+		return act(() =>
+			result.current.mutateAsync({
+				id: "listing-1",
+				values: createTestFormValues({ title: "Rote Tomaten" }),
+				originalEndDate: "2026-12-31",
+				photos,
+			}),
+		);
+	}
+
 	it("shows the saved listing on the detail page and reloads the lists", async () => {
 		queryClient.setQueryData(listingQueryKey("listing-1"), createTestListing());
 		const saved = createTestListing({ title: "Rote Tomaten" });
 		jest.mocked(updateListing).mockResolvedValue(saved);
 
-		const { result } = await renderHook(() => useUpdateListing(), { wrapper });
-		await act(() =>
-			result.current.mutateAsync({
-				id: "listing-1",
-				values: createTestFormValues({ title: "Rote Tomaten" }),
-				originalEndDate: "2026-12-31",
-			}),
-		);
+		await save();
 
 		expect(cachedListing()).toEqual(saved);
 		expect(isInvalidated(LIST_KEY)).toBe(true);
+	});
+
+	it("deletes removed photos and uploads new ones after saving", async () => {
+		jest.mocked(updateListing).mockResolvedValue(
+			createTestListing({ images: [IMAGE_A, IMAGE_B] }),
+		);
+		jest.mocked(uploadListingPhoto).mockResolvedValue(IMAGE_NEW);
+
+		// Photo A stays, B was removed, one is new
+		await save([{ uri: "https://a", imageId: "image-a" }, { uri: "file:///new.jpg" }]);
+
+		expect(deleteListingPhoto).toHaveBeenCalledWith("listing-1", "image-b");
+		expect(uploadListingPhoto).toHaveBeenCalledWith("listing-1", "file:///new.jpg");
+		expect(deletePhoto).toHaveBeenCalledWith("file:///new.jpg");
+		// The detail page shows the photos as they are now, not the backend's answer from before
+		expect(cachedListing()?.images).toEqual([IMAGE_A, IMAGE_NEW]);
+		expect(showToast).not.toHaveBeenCalledWith("listing-photo-error");
+	});
+
+	it("saves the rest and says so when a photo fails", async () => {
+		jest.mocked(updateListing).mockResolvedValue(createTestListing({ images: [IMAGE_A] }));
+		jest.mocked(deleteListingPhoto).mockRejectedValue(new Error("offline"));
+		jest.mocked(uploadListingPhoto).mockResolvedValue(IMAGE_NEW);
+
+		await save([{ uri: "file:///new.jpg" }]);
+
+		expect(uploadListingPhoto).toHaveBeenCalled();
+		// The photo that couldn't be deleted is still there
+		expect(cachedListing()?.images).toEqual([IMAGE_A, IMAGE_NEW]);
+		expect(showToast).toHaveBeenCalledWith("listing-saved");
+		expect(showToast).toHaveBeenCalledWith("listing-photo-error");
 	});
 });
 

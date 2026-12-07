@@ -17,6 +17,7 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListing } from "@/hooks/useListing";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useUpdateListing } from "@/hooks/useUpdateListing";
+import { listingImageUrl } from "@/lib/listing";
 
 export default function EditListing() {
 	return (
@@ -103,15 +104,21 @@ function EditListingForm({ listing }: { listing: ListingResponse }) {
 				endDate: originalEndDate,
 			}}
 			defaultPlace={listing.place}
+			defaultPhotos={listing.images.map((image) => ({
+				uri: listingImageUrl(image),
+				imageId: image.id,
+			}))}
 			// The end date may already be in the past; it can stay as long as it isn't changed
 			originalEndDate={originalEndDate}
 			submitLabel="Speichern"
 			discardTitle="Änderungen verwerfen?"
 			discardMessage="Deine Änderungen gehen verloren."
 			errorMessage="Das Angebot konnte nicht gespeichert werden. Bitte versuche es später noch mal."
-			onSubmit={(values) =>
-				updateListing.mutateAsync({ id: listing.id, values, originalEndDate })
-			}
+			// Resolves once the photos are saved too, so the detail page shows them
+			onSubmit={async (values, photos) => {
+				const input = { id: listing.id, values, originalEndDate, photos };
+				return (await updateListing.mutateAsync(input)).listing;
+			}}
 			isSaving={updateListing.isPending}
 			isError={updateListing.isError}
 			// The hook has already updated the detail page and the lists

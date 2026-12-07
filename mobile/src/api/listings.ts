@@ -85,6 +85,10 @@ export function deleteListing(id: string) {
 	return del(`/listings/${id}`);
 }
 
+export function deleteListingPhoto(listingId: string, imageId: string) {
+	return del(`/listings/${listingId}/images/${imageId}`);
+}
+
 /** Uploads one photo (a local JPEG, see `compressPhoto`) to a listing; the backend adds it last. */
 export function uploadListingPhoto(listingId: string, uri: string) {
 	const body = new FormData();

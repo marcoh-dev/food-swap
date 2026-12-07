@@ -38,8 +38,8 @@ async function launchCamera() {
 }
 
 /**
- * Photos for a new listing: chosen from the gallery or taken with the camera, compressed right
- * away, shown as thumbnails.
+ * A listing's photos: chosen from the gallery or taken with the camera, compressed right away,
+ * shown as thumbnails next to the saved ones.
  */
 export function PhotoField({ photos, onChange }: Props) {
 	const [loading, setLoading] = useState<Source>();
