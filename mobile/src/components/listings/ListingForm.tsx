@@ -25,7 +25,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { useFirstErrorFocus } from "@/hooks/useFirstErrorFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useTags } from "@/hooks/useTags";
-import { deletePhoto } from "@/lib/photos";
+import { discardPhoto, type FormPhoto } from "@/lib/photos";
 
 type Props = {
 	defaultValues: DefaultValues<ListingFormValues>;
@@ -37,8 +37,8 @@ type Props = {
 	errorMessage: string;
 	/** Shows the photo field; only the Neu form has it, editing photos comes with #321. */
 	withPhotos?: boolean;
-	/** Gets the chosen photos' local URIs too, empty without `withPhotos`. */
-	onSubmit: (values: ListingFormValues, photos: string[]) => Promise<ListingResponse>;
+	/** Gets the photos too, empty without `withPhotos`. */
+	onSubmit: (values: ListingFormValues, photos: FormPhoto[]) => Promise<ListingResponse>;
 	onSaved: (listing: ListingResponse) => void;
 	isSaving: boolean;
 	isError: boolean;
@@ -76,7 +76,7 @@ export function ListingForm({
 
 	const [place, setPlace] = useState(defaultPlace);
 	const [placeQuery, setPlaceQuery] = useState(initialPlaceQuery);
-	const [photos, setPhotos] = useState<string[]>([]);
+	const [photos, setPhotos] = useState<FormPhoto[]>([]);
 
 	const { scrollProps, fieldProps, inputRef, focusFirstError, scrollToTop } =
 		useFirstErrorFocus(LABELS);
@@ -103,7 +103,7 @@ export function ListingForm({
 				text: "Verwerfen",
 				style: "destructive",
 				onPress: () => {
-					photos.forEach(deletePhoto);
+					photos.forEach(discardPhoto);
 					setIsLeaving(true);
 					// Turns the prevention off and closes the screen
 					repeat();

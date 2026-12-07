@@ -12,14 +12,14 @@ import { Alert, Linking, Pressable, View } from "react-native";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { compressPhoto, deletePhoto } from "@/lib/photos";
+import { compressPhoto, deletePhoto, discardPhoto, type FormPhoto } from "@/lib/photos";
 
 type Source = "library" | "camera";
 
 type Props = {
-	/** Local URIs of the compressed photos, in order; the first is the cover. */
-	photos: string[];
-	onChange: (photos: string[]) => void;
+	/** The photos in order; the first is the cover. */
+	photos: FormPhoto[];
+	onChange: (photos: FormPhoto[]) => void;
 };
 
 /** Opens the camera, or explains how to allow it when access is denied. */
@@ -70,7 +70,7 @@ export function PhotoField({ photos, onChange }: Props) {
 			const compressed = await Promise.all(picked.map((asset) => compressPhoto(asset.uri)));
 			// The picker's and camera's originals (several MB each) aren't needed anymore
 			result.assets.forEach((asset) => deletePhoto(asset.uri));
-			onChange([...photos, ...compressed.map((photo) => photo.uri)]);
+			onChange([...photos, ...compressed.map((photo) => ({ uri: photo.uri }))]);
 		} catch {
 			setError(
 				source === "camera"
@@ -90,13 +90,17 @@ export function PhotoField({ photos, onChange }: Props) {
 		>
 			{photos.length > 0 && (
 				<View className="flex-row gap-3">
-					{photos.map((uri, i) => (
-						<View key={uri} className="size-24 overflow-hidden rounded-md">
-							<Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" />
+					{photos.map((photo, i) => (
+						<View key={photo.uri} className="size-24 overflow-hidden rounded-md">
+							<Image
+								source={{ uri: photo.uri }}
+								style={{ flex: 1 }}
+								contentFit="cover"
+							/>
 							<Pressable
 								onPress={() => {
-									deletePhoto(uri);
-									onChange(photos.filter((photo) => photo !== uri));
+									discardPhoto(photo);
+									onChange(photos.filter((other) => other !== photo));
 								}}
 								className="absolute top-1 right-1 rounded-full bg-black/60 p-1"
 								accessibilityRole="button"
