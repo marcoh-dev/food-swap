@@ -1,14 +1,20 @@
 import { LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import { Image } from "expo-image";
-import { launchImageLibraryAsync } from "expo-image-picker";
+import {
+	launchCameraAsync,
+	launchImageLibraryAsync,
+	requestCameraPermissionsAsync,
+} from "expo-image-picker";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Alert, Linking, Pressable, View } from "react-native";
 
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { compressPhoto, deletePhoto } from "@/lib/photos";
+
+type Source = "library" | "camera";
 
 type Props = {
 	/** Local URIs of the compressed photos, in order; the first is the cover. */
@@ -16,24 +22,45 @@ type Props = {
 	onChange: (photos: string[]) => void;
 };
 
-/** Photos for a new listing: chosen from the gallery, compressed right away, shown as thumbnails. */
+/** Opens the camera, or explains how to allow it when access is denied. */
+async function launchCamera() {
+	const { granted } = await requestCameraPermissionsAsync();
+	if (granted) return launchCameraAsync({ mediaTypes: ["images"] });
+
+	Alert.alert(
+		"Kein Zugriff auf die Kamera",
+		"Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen.",
+		[
+			{ text: "Abbrechen", style: "cancel" },
+			{ text: "Einstellungen öffnen", onPress: () => void Linking.openSettings() },
+		],
+	);
+}
+
+/**
+ * Photos for a new listing: chosen from the gallery or taken with the camera, compressed right
+ * away, shown as thumbnails.
+ */
 export function PhotoField({ photos, onChange }: Props) {
-	const [isPicking, setIsPicking] = useState(false);
+	const [loading, setLoading] = useState<Source>();
 	const [error, setError] = useState<string>();
 	const spaceLeft = LISTING_IMAGES_MAX - photos.length;
 
-	async function pickPhotos() {
+	async function addPhotos(source: Source) {
 		setError(undefined);
-		setIsPicking(true);
+		setLoading(source);
 		try {
-			// The system photo picker needs no permission
-			const result = await launchImageLibraryAsync({
-				mediaTypes: ["images"],
-				allowsMultipleSelection: true,
-				selectionLimit: spaceLeft,
-				orderedSelection: true,
-			});
-			if (result.canceled) return;
+			const result =
+				source === "camera"
+					? await launchCamera()
+					: // The system photo picker needs no permission
+						await launchImageLibraryAsync({
+							mediaTypes: ["images"],
+							allowsMultipleSelection: true,
+							selectionLimit: spaceLeft,
+							orderedSelection: true,
+						});
+			if (!result || result.canceled) return;
 
 			// Older Android versions ignore the limit
 			if (result.assets.length > spaceLeft) {
@@ -41,13 +68,17 @@ export function PhotoField({ photos, onChange }: Props) {
 			}
 			const picked = result.assets.slice(0, spaceLeft);
 			const compressed = await Promise.all(picked.map((asset) => compressPhoto(asset.uri)));
-			// The picker's copies of the originals (several MB each) aren't needed anymore
+			// The picker's and camera's originals (several MB each) aren't needed anymore
 			result.assets.forEach((asset) => deletePhoto(asset.uri));
 			onChange([...photos, ...compressed.map((photo) => photo.uri)]);
 		} catch {
-			setError("Die Fotos konnten nicht geladen werden.");
+			setError(
+				source === "camera"
+					? "Das Foto konnte nicht geladen werden."
+					: "Die Fotos konnten nicht geladen werden.",
+			);
 		} finally {
-			setIsPicking(false);
+			setLoading(undefined);
 		}
 	}
 
@@ -83,14 +114,26 @@ export function PhotoField({ photos, onChange }: Props) {
 				</View>
 			)}
 			{spaceLeft > 0 && (
-				<Button
-					variant="outline"
-					className="self-start"
-					disabled={isPicking}
-					onPress={() => void pickPhotos()}
-				>
-					<Text>{isPicking ? "Fotos werden geladen …" : "Aus Galerie"}</Text>
-				</Button>
+				<View className="flex-row flex-wrap gap-3">
+					<Button
+						variant="outline"
+						disabled={loading !== undefined}
+						onPress={() => void addPhotos("library")}
+					>
+						<Text>
+							{loading === "library" ? "Fotos werden geladen …" : "Aus Galerie"}
+						</Text>
+					</Button>
+					<Button
+						variant="outline"
+						disabled={loading !== undefined}
+						onPress={() => void addPhotos("camera")}
+					>
+						<Text>
+							{loading === "camera" ? "Foto wird geladen …" : "Foto aufnehmen"}
+						</Text>
+					</Button>
+				</View>
 			)}
 		</FormField>
 	);
