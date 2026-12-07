@@ -90,7 +90,8 @@
 		"typecheck": "expo customize tsconfig.json && tsc --noEmit",
 		"check": "pnpm lint && pnpm format:check && pnpm typecheck",
 		"expo-doctor": "npm_config_force=true pnpm dlx expo-doctor",
-		"test": "jest"
+		"test": "jest",
+		"build:plz-coords": "node scripts/build-plz-coords.mjs"
 	},
 	"private": true,
 	"engines": {
