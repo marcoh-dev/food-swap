@@ -55,11 +55,12 @@ function NewListingForm({ initialPlace }: { initialPlace: Place | null }) {
 			discardTitle="Angebot verwerfen?"
 			discardMessage="Deine Eingaben gehen verloren."
 			errorMessage="Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal."
-			withPhotos
 			// Resolves once the photos are uploaded too, so the detail page shows them
-			onSubmit={async (values, photos) =>
-				(await createListing.mutateAsync({ values, photos })).listing
-			}
+			onSubmit={async (values, photos) => {
+				// All of them are new local files here
+				const uris = photos.map((photo) => photo.uri);
+				return (await createListing.mutateAsync({ values, photos: uris })).listing;
+			}}
 			isSaving={createListing.isPending}
 			isError={createListing.isError}
 			onSaved={(listing) => {

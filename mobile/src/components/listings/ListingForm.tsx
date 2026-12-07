@@ -25,7 +25,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { useFirstErrorFocus } from "@/hooks/useFirstErrorFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useTags } from "@/hooks/useTags";
-import { deletePhoto } from "@/lib/photos";
+import { discardPhoto, type FormPhoto } from "@/lib/photos";
 
 type Props = {
 	defaultValues: DefaultValues<ListingFormValues>;
@@ -35,10 +35,10 @@ type Props = {
 	discardTitle: string;
 	discardMessage: string;
 	errorMessage: string;
-	/** Shows the photo field; only the Neu form has it, editing photos comes with #321. */
-	withPhotos?: boolean;
-	/** Gets the chosen photos' local URIs too, empty without `withPhotos`. */
-	onSubmit: (values: ListingFormValues, photos: string[]) => Promise<ListingResponse>;
+	/** The listing's saved photos when editing. */
+	defaultPhotos?: FormPhoto[];
+	/** Gets the photos too: the saved ones that stay and the new ones. */
+	onSubmit: (values: ListingFormValues, photos: FormPhoto[]) => Promise<ListingResponse>;
 	onSaved: (listing: ListingResponse) => void;
 	isSaving: boolean;
 	isError: boolean;
@@ -61,7 +61,7 @@ export function ListingForm({
 	discardTitle,
 	discardMessage,
 	errorMessage,
-	withPhotos = false,
+	defaultPhotos = [],
 	onSubmit,
 	onSaved,
 	isSaving,
@@ -76,7 +76,9 @@ export function ListingForm({
 
 	const [place, setPlace] = useState(defaultPlace);
 	const [placeQuery, setPlaceQuery] = useState(initialPlaceQuery);
-	const [photos, setPhotos] = useState<string[]>([]);
+	// Kept from the first render, so changes are compared with the photos the form started with
+	const [initialPhotos] = useState(defaultPhotos);
+	const [photos, setPhotos] = useState(initialPhotos);
 
 	const { scrollProps, fieldProps, inputRef, focusFirstError, scrollToTop } =
 		useFirstErrorFocus(LABELS);
@@ -91,7 +93,10 @@ export function ListingForm({
 
 	// A typed place without a picked result leaves placeId empty, so the form doesn't see it
 	const hasChanges =
-		form.formState.isDirty || placeQuery !== initialPlaceQuery || photos.length > 0;
+		form.formState.isDirty ||
+		placeQuery !== initialPlaceQuery ||
+		photos.length !== initialPhotos.length ||
+		photos.some((photo, i) => photo !== initialPhotos[i]);
 	// Set when the screen may close (saved, changes discarded)
 	const [isLeaving, setIsLeaving] = useState(false);
 
@@ -103,7 +108,7 @@ export function ListingForm({
 				text: "Verwerfen",
 				style: "destructive",
 				onPress: () => {
-					photos.forEach(deletePhoto);
+					photos.forEach(discardPhoto);
 					setIsLeaving(true);
 					// Turns the prevention off and closes the screen
 					repeat();
@@ -210,7 +215,7 @@ export function ListingForm({
 						)}
 					/>
 				</View>
-				{withPhotos && <PhotoField photos={photos} onChange={setPhotos} />}
+				<PhotoField photos={photos} onChange={setPhotos} />
 				<View {...fieldProps("placeId")}>
 					<Controller
 						name="placeId"

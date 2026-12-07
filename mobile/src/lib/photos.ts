@@ -2,6 +2,9 @@ import { LISTING_PHOTO_MAX_SIDE } from "@food-swap/shared/schemas/listing";
 import { File } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
+/** A photo in the listing form: already saved on the server (`imageId`) or a new local file. */
+export type FormPhoto = { uri: string; imageId?: string };
+
 // About 150–250 KB for a phone photo at the longest side above
 const JPEG_QUALITY = 0.7;
 
@@ -34,4 +37,9 @@ export function deletePhoto(uri: string) {
 	} catch {
 		// Already gone; cleaning up must never stop a listing from being saved
 	}
+}
+
+/** Deletes a new photo's local file; saved photos stay on the server until the form is saved. */
+export function discardPhoto(photo: FormPhoto) {
+	if (!photo.imageId) deletePhoto(photo.uri);
 }

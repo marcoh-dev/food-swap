@@ -36,7 +36,7 @@ export const toastMessages = {
 	},
 	"listing-photo-error": {
 		type: "error",
-		message: "Nicht alle Fotos konnten hochgeladen werden.",
+		message: "Nicht alle Fotos konnten gespeichert werden.",
 	},
 	"listing-saved": {
 		type: "success",

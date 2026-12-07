@@ -133,6 +133,7 @@ const cases: Case[] = [
 				id: "listing-1",
 				values: LISTING,
 				originalEndDate: LISTING.endDate,
+				photos: [],
 			}),
 	},
 	{

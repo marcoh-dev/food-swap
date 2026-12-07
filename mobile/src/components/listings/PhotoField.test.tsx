@@ -10,7 +10,7 @@ import { useState } from "react";
 import { Alert, type AlertButton, Linking } from "react-native";
 
 import { PhotoField } from "@/components/listings/PhotoField";
-import { compressPhoto, deletePhoto } from "@/lib/photos";
+import { compressPhoto, deletePhoto, discardPhoto, type FormPhoto } from "@/lib/photos";
 
 jest.mock("expo-image-picker", () => ({
 	...jest.requireActual<object>("expo-image-picker"),
@@ -18,7 +18,11 @@ jest.mock("expo-image-picker", () => ({
 	launchImageLibraryAsync: jest.fn(),
 	requestCameraPermissionsAsync: jest.fn(),
 }));
-jest.mock("@/lib/photos", () => ({ compressPhoto: jest.fn(), deletePhoto: jest.fn() }));
+jest.mock("@/lib/photos", () => ({
+	compressPhoto: jest.fn(),
+	deletePhoto: jest.fn(),
+	discardPhoto: jest.fn(),
+}));
 
 /** The picker returns these photos. */
 function pickerReturns(...uris: string[]) {
@@ -44,7 +48,7 @@ function cameraReturns(uri: string, granted = true) {
 
 /** The field with its photos kept in state, like in the form. */
 function Field() {
-	const [photos, setPhotos] = useState<string[]>([]);
+	const [photos, setPhotos] = useState<FormPhoto[]>([]);
 	return <PhotoField photos={photos} onChange={setPhotos} />;
 }
 
@@ -103,12 +107,12 @@ describe("PhotoField", () => {
 
 	it("removes the photo whose button was pressed", async () => {
 		const onChange = jest.fn();
-		await render(<PhotoField photos={["a", "b"]} onChange={onChange} />);
+		await render(<PhotoField photos={[{ uri: "a" }, { uri: "b" }]} onChange={onChange} />);
 
 		await userEvent.press(screen.getByRole("button", { name: "Foto 1 entfernen" }));
 
-		expect(onChange).toHaveBeenCalledWith(["b"]);
-		expect(deletePhoto).toHaveBeenCalledWith("a");
+		expect(onChange).toHaveBeenCalledWith([{ uri: "b" }]);
+		expect(discardPhoto).toHaveBeenCalledWith({ uri: "a" });
 	});
 
 	it("adds nothing when the picker is closed", async () => {
