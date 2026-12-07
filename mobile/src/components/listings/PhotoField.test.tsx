@@ -1,12 +1,23 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { launchImageLibraryAsync } from "expo-image-picker";
+import {
+	launchCameraAsync,
+	launchImageLibraryAsync,
+	PermissionStatus,
+	requestCameraPermissionsAsync,
+} from "expo-image-picker";
 import { useState } from "react";
+import { Alert, type AlertButton, Linking } from "react-native";
 
 import { PhotoField } from "@/components/listings/PhotoField";
 import { compressPhoto, deletePhoto } from "@/lib/photos";
 
-jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn() }));
+jest.mock("expo-image-picker", () => ({
+	...jest.requireActual<object>("expo-image-picker"),
+	launchCameraAsync: jest.fn(),
+	launchImageLibraryAsync: jest.fn(),
+	requestCameraPermissionsAsync: jest.fn(),
+}));
 jest.mock("@/lib/photos", () => ({ compressPhoto: jest.fn(), deletePhoto: jest.fn() }));
 
 /** The picker returns these photos. */
@@ -14,6 +25,20 @@ function pickerReturns(...uris: string[]) {
 	jest.mocked(launchImageLibraryAsync).mockResolvedValue({
 		canceled: false,
 		assets: uris.map((uri) => ({ uri, width: 4000, height: 3000 })),
+	});
+}
+
+/** The camera returns this photo, with access granted or not. */
+function cameraReturns(uri: string, granted = true) {
+	jest.mocked(requestCameraPermissionsAsync).mockResolvedValue({
+		granted,
+		status: granted ? PermissionStatus.GRANTED : PermissionStatus.DENIED,
+		canAskAgain: false,
+		expires: "never",
+	});
+	jest.mocked(launchCameraAsync).mockResolvedValue({
+		canceled: false,
+		assets: [{ uri, width: 4000, height: 3000 }],
 	});
 }
 
@@ -25,6 +50,7 @@ function Field() {
 
 beforeEach(() => {
 	jest.clearAllMocks();
+	jest.spyOn(Alert, "alert").mockImplementation(() => {});
 	jest.mocked(compressPhoto).mockImplementation((uri) =>
 		Promise.resolve({ uri: `${uri}-small`, width: 1200, height: 900 }),
 	);
@@ -93,5 +119,46 @@ describe("PhotoField", () => {
 
 		expect(compressPhoto).not.toHaveBeenCalled();
 		expect(screen.queryByRole("button", { name: "Foto 1 entfernen" })).not.toBeOnTheScreen();
+	});
+
+	it("adds a photo taken with the camera, compressed", async () => {
+		cameraReturns("a");
+		await render(<Field />);
+
+		await userEvent.press(screen.getByRole("button", { name: "Foto aufnehmen" }));
+
+		expect(compressPhoto).toHaveBeenCalledWith("a");
+		expect(screen.getByRole("button", { name: "Foto 1 entfernen" })).toBeOnTheScreen();
+		// The camera's original is deleted once compressed
+		expect(deletePhoto).toHaveBeenCalledWith("a");
+	});
+
+	it("adds nothing when the camera is closed without a photo", async () => {
+		cameraReturns("a");
+		jest.mocked(launchCameraAsync).mockResolvedValue({ canceled: true, assets: null });
+		await render(<Field />);
+
+		await userEvent.press(screen.getByRole("button", { name: "Foto aufnehmen" }));
+
+		expect(compressPhoto).not.toHaveBeenCalled();
+		expect(screen.queryByRole("button", { name: "Foto 1 entfernen" })).not.toBeOnTheScreen();
+	});
+
+	it("explains how to allow the camera when access is denied", async () => {
+		cameraReturns("a", false);
+		const openSettings = jest.spyOn(Linking, "openSettings").mockResolvedValue();
+		await render(<Field />);
+
+		await userEvent.press(screen.getByRole("button", { name: "Foto aufnehmen" }));
+
+		expect(launchCameraAsync).not.toHaveBeenCalled();
+		expect(Alert.alert).toHaveBeenCalledWith(
+			"Kein Zugriff auf die Kamera",
+			expect.any(String),
+			expect.any(Array),
+		);
+		const buttons = jest.mocked(Alert.alert).mock.calls[0]?.[2] as AlertButton[];
+		buttons.find((button) => button.text === "Einstellungen öffnen")?.onPress?.();
+		expect(openSettings).toHaveBeenCalled();
 	});
 });
