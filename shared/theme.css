@@ -30,6 +30,8 @@
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
+
+	--shadow-card: var(--card-shadow);
 }
 
 :root {
@@ -62,6 +64,8 @@
 	--border: #ddd6c8;
 	--input: #8f8777;
 	--ring: #093451;
+	--card-shadow:
+		0 0 1px rgb(60 40 20 / 0.05), 0 1px 2px rgb(60 40 20 / 0.08), 0 4px 8px rgb(60 40 20 / 0.08);
 
 	@variant dark {
 		--background: #1a282e;
@@ -93,5 +97,6 @@
 		--border: #3e555e;
 		--input: #889398;
 		--ring: #849725;
+		--card-shadow: 0 0 #0000;
 	}
 }

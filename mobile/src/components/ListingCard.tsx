@@ -55,8 +55,13 @@ export default function ListingCard({
 	);
 
 	return (
-		<View className={cn("h-44 flex-row overflow-hidden bg-card", tagsPressed && "opacity-70")}>
-			<View className="w-2/5 bg-muted">
+		<View
+			className={cn(
+				"flex-row gap-3 rounded-2xl bg-card p-2 shadow-card",
+				tagsPressed && "opacity-70",
+			)}
+		>
+			<View className="aspect-[10/11] w-2/5 self-start overflow-hidden rounded-lg bg-muted">
 				{image ? (
 					<Image
 						source={{ uri: image }}
@@ -100,23 +105,23 @@ export default function ListingCard({
 				)}
 			</View>
 
-			<View className="min-w-0 flex-1 gap-1 px-4 py-3">
-				<Text className="font-medium text-base text-foreground" numberOfLines={2}>
+			<View className="min-w-0 flex-1 gap-1">
+				<Text className="-mt-1 font-medium text-base text-foreground" numberOfLines={2}>
 					{title}
 				</Text>
-				<View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-					<View className="shrink flex-row items-center gap-1">
+				<View className="flex-row items-center gap-3">
+					<View className="min-w-0 shrink flex-row items-center gap-1">
 						<SymbolView
 							name={{ ios: "mappin", android: "location_on" }}
 							size={12}
 							tintColor={mutedForeground}
 						/>
-						<Text className="text-xs text-muted-foreground" numberOfLines={1}>
+						<Text className="shrink text-xs text-muted-foreground" numberOfLines={1}>
 							{formatPlace(place)}
 						</Text>
 					</View>
 
-					<View className="flex-row items-center gap-1">
+					<View className="shrink-0 flex-row items-center gap-1">
 						<SymbolView
 							name={{ ios: "calendar", android: "calendar_today" }}
 							size={12}
@@ -145,7 +150,7 @@ export default function ListingCard({
 					{tags.length > 0 && (
 						// Reaches into the space to the image and to the card's end, so tags that don't fit
 						// continue there and fade out instead of being cut off at the text
-						<View className="-mx-4 self-stretch">
+						<View className="-mr-2 -ml-3 self-stretch">
 							<ScrollView
 								horizontal
 								showsHorizontalScrollIndicator={false}
@@ -159,7 +164,7 @@ export default function ListingCard({
 									onPress={onPress}
 									onPressIn={() => setTagsPressed(true)}
 									onPressOut={() => setTagsPressed(false)}
-									className="gap-1 px-4"
+									className="gap-1 pr-2 pl-3"
 								>
 									{tagRows.map((row, i) => (
 										<View key={i} className="flex-row gap-1">
@@ -181,7 +186,7 @@ export default function ListingCard({
 							{card && (
 								<>
 									<View
-										className="pointer-events-none absolute inset-y-0 left-0 w-4"
+										className="pointer-events-none absolute inset-y-0 left-0 w-3"
 										style={{
 											backgroundImage: `linear-gradient(to right, ${card} 35%, ${card}00)`,
 										}}
