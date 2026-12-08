@@ -10,6 +10,7 @@ import {
 	fetchListing,
 	listingQueryKey,
 	LISTINGS_LIST_QUERY_KEY,
+	reorderListingPhotos,
 	updateListing,
 	updateListingStatus,
 	uploadListingPhoto,
@@ -27,6 +28,7 @@ jest.mock("@/api/listings", () => ({
 	deleteListing: jest.fn(),
 	deleteListingPhoto: jest.fn(),
 	fetchListing: jest.fn(),
+	reorderListingPhotos: jest.fn(),
 	updateListing: jest.fn(),
 	updateListingStatus: jest.fn(),
 	uploadListingPhoto: jest.fn(),
@@ -104,6 +106,8 @@ describe("useUpdateListing", () => {
 		// The detail page shows the photos as they are now, not the backend's answer from before
 		expect(cachedListing()?.images).toEqual([IMAGE_A, IMAGE_NEW]);
 		expect(showToast).not.toHaveBeenCalledWith("listing-photo-error");
+		// The backend already has them in this order
+		expect(reorderListingPhotos).not.toHaveBeenCalled();
 	});
 
 	it("saves the rest and says so when a photo fails", async () => {
@@ -114,8 +118,51 @@ describe("useUpdateListing", () => {
 		await save([{ uri: "file:///new.jpg" }]);
 
 		expect(uploadListingPhoto).toHaveBeenCalled();
-		// The photo that couldn't be deleted is still there
-		expect(cachedListing()?.images).toEqual([IMAGE_A, IMAGE_NEW]);
+		// The photo that couldn't be deleted is still there, after the form's photos
+		expect(reorderListingPhotos).toHaveBeenCalledWith("listing-1", ["image-new", "image-a"]);
+		expect(cachedListing()?.images).toEqual([IMAGE_NEW, IMAGE_A]);
+		expect(showToast).toHaveBeenCalledWith("listing-saved");
+		expect(showToast).toHaveBeenCalledWith("listing-photo-error");
+	});
+
+	it("saves a changed order", async () => {
+		// Dragged or moved with a screen reader: the form only passes the new order
+		jest.mocked(updateListing).mockResolvedValue(
+			createTestListing({ images: [IMAGE_A, IMAGE_B] }),
+		);
+
+		await save([
+			{ uri: "https://b", imageId: "image-b" },
+			{ uri: "https://a", imageId: "image-a" },
+		]);
+
+		expect(reorderListingPhotos).toHaveBeenCalledWith("listing-1", ["image-b", "image-a"]);
+		expect(cachedListing()?.images).toEqual([IMAGE_B, IMAGE_A]);
+	});
+
+	it("puts a new photo first with the ID from its upload", async () => {
+		jest.mocked(updateListing).mockResolvedValue(createTestListing({ images: [IMAGE_A] }));
+		jest.mocked(uploadListingPhoto).mockResolvedValue(IMAGE_NEW);
+
+		await save([{ uri: "file:///new.jpg" }, { uri: "https://a", imageId: "image-a" }]);
+
+		// The backend added it last
+		expect(reorderListingPhotos).toHaveBeenCalledWith("listing-1", ["image-new", "image-a"]);
+		expect(cachedListing()?.images).toEqual([IMAGE_NEW, IMAGE_A]);
+	});
+
+	it("keeps the old order and says so when saving the order fails", async () => {
+		jest.mocked(updateListing).mockResolvedValue(
+			createTestListing({ images: [IMAGE_A, IMAGE_B] }),
+		);
+		jest.mocked(reorderListingPhotos).mockRejectedValue(new Error("offline"));
+
+		await save([
+			{ uri: "https://b", imageId: "image-b" },
+			{ uri: "https://a", imageId: "image-a" },
+		]);
+
+		expect(cachedListing()?.images).toEqual([IMAGE_A, IMAGE_B]);
 		expect(showToast).toHaveBeenCalledWith("listing-saved");
 		expect(showToast).toHaveBeenCalledWith("listing-photo-error");
 	});
