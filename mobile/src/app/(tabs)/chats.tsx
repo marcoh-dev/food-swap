@@ -23,6 +23,7 @@ import { useChats } from "@/hooks/useChats";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
+import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
 import { cn } from "@/lib/utils";
 
 export default function Chats() {
@@ -92,6 +93,7 @@ function ChatList() {
 	return (
 		<View className="flex-1 bg-background">
 			<FlatList
+				{...tabSnapshotScrollProps}
 				className="bg-background"
 				// No extra space below the last row: its own padding and border end the list
 				contentInsetAdjustmentBehavior="automatic"

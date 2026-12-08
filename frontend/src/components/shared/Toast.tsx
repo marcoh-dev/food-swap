@@ -1,10 +1,9 @@
 "use client";
 
+import { isToastKey, type ToastKey, toastMessages } from "@food-swap/shared/toasts";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
-
-import { isToastKey, type ToastKey, toastMessages } from "@/lib/constants/toast.constants";
 
 /** Shows one of the toastMessages; the key as id keeps it from showing twice. */
 export function showToast(key: ToastKey) {

@@ -1,6 +1,11 @@
-import type { SortOption } from "@food-swap/shared/types";
-import { Link } from "expo-router";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import type { ListingResponse, SortOption } from "@food-swap/shared/types";
+import { Link, router, useNavigation } from "expo-router";
+import type {
+	NavigationProp,
+	ParamListBase,
+	TabNavigationState,
+} from "expo-router/react-navigation";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -10,8 +15,10 @@ import {
 	View,
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ListingCard from "@/components/ListingCard";
+import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { SortingMenu } from "@/components/SortingMenu";
@@ -21,7 +28,8 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
-import { formatListingCount, LISTING_STATUS_LABELS } from "@/lib/listing";
+import { formatListingCount, LISTING_STATUS_LABELS, listingImageUrl } from "@/lib/listing";
+import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -41,6 +49,12 @@ type Props = {
 	formatCount?: (total: number) => string;
 	/** The count on its own line above the sorting menu, for a long text (e.g. the search) */
 	countAboveSort?: boolean;
+	/** Shows only this user's listings (on the profile), instead of the offers */
+	userId?: string;
+	/** Also called on pull to refresh, e.g. to reload the profile above the list */
+	onRefresh?: () => Promise<unknown>;
+	/** Shows "Bearbeiten", the status menu and deleting under each listing (the owner's own list) */
+	showOwnerActions?: boolean;
 };
 
 // Room for the spinner, the offline text or the error text with its button
@@ -48,6 +62,18 @@ const FOOTER_HEIGHT = 112;
 const FOOTER_SHRINK_MS = 300;
 // The gap between the list's rows (gap-3)
 const LIST_GAP = 12;
+// Scrolled less than this counts as being at the top
+const AT_TOP_THRESHOLD = 40;
+
+// The tab navigator's events that the list listens to
+type TabNavigation = NavigationProp<
+	ParamListBase,
+	string,
+	undefined,
+	TabNavigationState<ParamListBase>,
+	object,
+	{ tabPress: { data: undefined; canPreventDefault: true } }
+>;
 
 export function ListingsList({
 	term,
@@ -58,6 +84,9 @@ export function ListingsList({
 	emptyText,
 	formatCount = formatListingCount,
 	countAboveSort,
+	userId,
+	onRefresh,
+	showOwnerActions,
 }: Props) {
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
@@ -73,12 +102,33 @@ export function ListingsList({
 		isPlaceholderData,
 		isFetchingNextPage,
 		isFetchNextPageError,
-	} = useListings({ sort, term, place, category });
+	} = useListings({ sort, term, place, category, userId });
 	const total = data?.pages[0]?.meta.total;
 
 	// A new sort or search brings the listings in a different order; keeping the first visible
 	// listing in place would jump to where it is now, so that's paused until they're shown
 	const [isQueryChanging, setIsQueryChanging] = useState(false);
+	// Near the top, the list doesn't keep its listings in place (see maintainVisibleContentPosition)
+	const [isAtTop, setIsAtTop] = useState(true);
+
+	const listRef = useRef<FlatList<ListingResponse>>(null);
+	const insets = useSafeAreaInsets();
+	const navigation = useNavigation<TabNavigation>();
+	// A second tap on the tab scrolls up. The native tabs would do it themselves, but don't find the
+	// list. Right away, not in the next frame like React Navigation's useScrollToTop: that frame waits
+	// for the re-render after the tap, up to ~0.7 s on Android with a few pages loaded. On iOS the top
+	// is above 0 by the status bar inset (contentInsetAdjustmentBehavior).
+	useEffect(
+		() =>
+			navigation.addListener("tabPress", () => {
+				if (!navigation.isFocused()) return;
+				listRef.current?.scrollToOffset({
+					offset: Platform.OS === "ios" ? -insets.top : 0,
+					animated: true,
+				});
+			}),
+		[navigation, insets.top],
+	);
 
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const card = useThemeColor("--card");
@@ -153,7 +203,8 @@ export function ListingsList({
 		}
 
 		setIsRefreshing(true);
-		await reload();
+		// The screen's own content above the list (e.g. the profile) reloads along with it
+		await Promise.all([reload(), onRefresh?.()]);
 		setIsRefreshing(false);
 	}
 
@@ -208,6 +259,9 @@ export function ListingsList({
 	return (
 		<View className="flex-1 bg-background">
 			<FlatList
+				ref={listRef}
+				// On the Angebote tab: keeps the screenshot below the Neu form up to date
+				{...(!hasNativeHeader && tabSnapshotScrollProps)}
 				className="bg-background"
 				contentContainerClassName="gap-3 pb-6"
 				contentInsetAdjustmentBehavior="automatic"
@@ -218,13 +272,17 @@ export function ListingsList({
 				// Loads the next page one screen height before the end (default: half), so a fast swipe
 				// rarely reaches the spinner
 				onEndReachedThreshold={1}
-				// Keeps the listings in place when a notice above them appears or disappears (e.g. the server
-				// error notice while scrolled down); at the top, the list stays at the top so the notice shows
+				// Keeps the listings in place when a notice above them appears or disappears while scrolled down
+				// (e.g. the server error notice). Off near the top, where the list stays at the top anyway when
+				// something above grows: its autoscrollToTopThreshold scrolled iOS to 0 instead of above the
+				// status bar inset, so the heading ended up under the camera
 				maintainVisibleContentPosition={
-					isQueryChanging
-						? undefined
-						: { minIndexForVisible: 0, autoscrollToTopThreshold: 40 }
+					isQueryChanging || isAtTop ? undefined : { minIndexForVisible: 0 }
 				}
+				onScroll={(event) =>
+					setIsAtTop(event.nativeEvent.contentOffset.y <= AT_TOP_THRESHOLD)
+				}
+				scrollEventThrottle={16}
 				// With the search keyboard open, a tap on a listing opens it right away instead of only
 				// closing the keyboard
 				keyboardShouldPersistTaps="handled"
@@ -263,7 +321,10 @@ export function ListingsList({
 										countAboveSort && "self-end",
 									)}
 								>
-									<SortingMenu sort={sort} onSortChange={changeSort} />
+									{/* Nothing to sort without listings; the count stays (e.g. "0 Ergebnisse") */}
+									{total !== 0 && (
+										<SortingMenu sort={sort} onSortChange={changeSort} />
+									)}
 								</View>
 							</View>
 						)}
@@ -288,37 +349,49 @@ export function ListingsList({
 					/>
 				}
 				renderItem={({ item }) => (
-					<Link href={`/listings/${item.id}`} asChild>
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel={item.title}
-							accessibilityHint="Öffnet das Angebot"
-						>
-							{({ pressed }) => (
-								// Dimmed while the previous sort order is shown and the new one loads (or waits
-								// for the connection)
-								<View
-									className={cn(
-										"px-2",
-										isPlaceholderData ? "opacity-50" : pressed && "opacity-70",
-									)}
-								>
-									<ListingCard
-										title={item.title}
-										image={item.image}
-										place={item.place}
-										type={item.type}
-										category={item.category}
-										tags={item.tags}
-										createdAt={item.createdAt}
-										endDate={item.endDate}
-										statusLabel={LISTING_STATUS_LABELS[item.status]}
-										now={dataUpdatedAt}
-									/>
-								</View>
-							)}
-						</Pressable>
-					</Link>
+					<View>
+						<Link href={`/listings/${item.id}`} asChild>
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={item.title}
+								accessibilityHint="Öffnet das Angebot"
+							>
+								{({ pressed }) => (
+									// Dimmed while the previous sort order is shown and the new one loads (or waits
+									// for the connection)
+									<View
+										className={cn(
+											"px-2",
+											isPlaceholderData
+												? "opacity-50"
+												: pressed && "opacity-70",
+										)}
+									>
+										<ListingCard
+											title={item.title}
+											image={
+												item.images[0] && listingImageUrl(item.images[0])
+											}
+											place={item.place}
+											type={item.type}
+											category={item.category}
+											tags={item.tags}
+											createdAt={item.createdAt}
+											endDate={item.endDate}
+											statusLabel={LISTING_STATUS_LABELS[item.status]}
+											now={dataUpdatedAt}
+											onPress={() => router.push(`/listings/${item.id}`)}
+										/>
+									</View>
+								)}
+							</Pressable>
+						</Link>
+						{showOwnerActions && (
+							<View className={cn("px-3 pb-3", isPlaceholderData && "opacity-50")}>
+								<ListingOwnerActions listing={item} />
+							</View>
+						)}
+					</View>
 				)}
 			/>
 			<OfflineBanner

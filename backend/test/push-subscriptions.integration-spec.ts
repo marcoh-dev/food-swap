@@ -1,10 +1,11 @@
-import { INestApplication, ValidationPipe } from "@nestjs/common";
+import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 import type { App } from "supertest/types.js";
 import { DataSource } from "typeorm";
 
 import { AppModule } from "../src/app.module.ts";
+import { configureApp } from "../src/configureApp.ts";
 import { resetRateLimits } from "./setup/rate-limits.ts";
 import { PushSubscription } from "../src/push/entities/pushSubscription.entity.ts";
 import { PushService } from "../src/push/push.service.ts";
@@ -69,10 +70,7 @@ describe("Push subscriptions (integration)", () => {
 		}).compile();
 
 		app = moduleRef.createNestApplication();
-		// The same validation as in main.ts, so invalid subscriptions are rejected like in production
-		app.useGlobalPipes(
-			new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
-		);
+		configureApp(app);
 		await app.init();
 
 		dataSource = app.get(DataSource);

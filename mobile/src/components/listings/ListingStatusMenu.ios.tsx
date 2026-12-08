@@ -1,0 +1,67 @@
+import { Button, Divider, Host, Menu, RNHostView } from "@expo/ui/swift-ui";
+import { accessibilityLabel, disabled as disabledModifier } from "@expo/ui/swift-ui/modifiers";
+import { statusLabels, statusOrder, statusTransitions } from "@food-swap/shared/listing-status";
+import type { ListingStatus } from "@food-swap/shared/types";
+import { View } from "react-native";
+
+import { ListingStatusMenuButton } from "@/components/listings/ListingStatusMenuButton";
+
+type Props = {
+	status: ListingStatus;
+	onStatusChange: (status: ListingStatus) => void;
+	onDelete: () => void;
+	/** E.g. while a status change is running */
+	disabled?: boolean;
+};
+
+/**
+ * iOS: the native menu with the statuses and "Löschen", opened by the same button as the dropdown
+ * on Android. Buttons instead of an inline picker (like the sorting menu), because a picker can't
+ * disable single options.
+ */
+export function ListingStatusMenu({ status, onStatusChange, onDelete, disabled }: Props) {
+	// "Ausstehend" can't be changed, so the menu doesn't open
+	if (status === "pending" || disabled) {
+		return <ListingStatusMenuButton status={status} disabled />;
+	}
+
+	const allowedTargets = statusTransitions[status] ?? [];
+
+	return (
+		<Host matchContents>
+			<Menu
+				label={
+					<RNHostView matchContents>
+						{/* SwiftUI handles the tap; the button is only the look */}
+						<View pointerEvents="none">
+							<ListingStatusMenuButton status={status} />
+						</View>
+					</RNHostView>
+				}
+				modifiers={[accessibilityLabel(`Status: ${statusLabels[status]}`)]}
+			>
+				{statusOrder
+					.filter((option) => option !== "pending")
+					.map((option) => (
+						<Button
+							key={option}
+							label={statusLabels[option]}
+							// Marks the current status, like the checkmark of a picker
+							systemImage={option === status ? "checkmark" : undefined}
+							onPress={() => {
+								if (option !== status) onStatusChange(option);
+							}}
+							// Greyed out and announced as dimmed by VoiceOver
+							modifiers={[
+								disabledModifier(
+									option !== status && !allowedTargets.includes(option),
+								),
+							]}
+						/>
+					))}
+				<Divider />
+				<Button label="Löschen" role="destructive" systemImage="trash" onPress={onDelete} />
+			</Menu>
+		</Host>
+	);
+}

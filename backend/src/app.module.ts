@@ -18,6 +18,7 @@ import { Message } from "./chats/entities/message.entity.ts";
 import { ClientIpThrottlerGuard } from "./common/guards/clientIpThrottler.guard.ts";
 import { GENERAL_LIMIT } from "./common/rateLimits.ts";
 import { Listing } from "./listings/entities/listing.entity.ts";
+import { ListingImage } from "./listings/entities/listingImage.entity.ts";
 import { ListingsModule } from "./listings/listings.module.ts";
 import { Place } from "./places/entities/place.entity.ts";
 import { PlacesModule } from "./places/places.module.ts";
@@ -41,6 +42,7 @@ import { UsersModule } from "./users/users.module.ts";
 				entities: [
 					User,
 					Listing,
+					ListingImage,
 					Chat,
 					Message,
 					Category,

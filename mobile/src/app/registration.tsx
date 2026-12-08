@@ -76,10 +76,6 @@ export default function Registration() {
 
 		registration.mutate(result.data, {
 			onSuccess: () => {
-				// The visible toast comes with #183
-				AccessibilityInfo.announceForAccessibility(
-					"Registrierung erfolgreich! Willkommen bei FoodSwap.",
-				);
 				router.back();
 				if (isLoginRedirect(redirect)) {
 					router.navigate(redirect);

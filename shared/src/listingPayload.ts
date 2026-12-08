@@ -9,7 +9,6 @@ export function toNewListing(values: ListingFormValues, endDate?: string): NewLi
 	return {
 		title: values.title,
 		description: values.description,
-		image: values.image,
 		placeId: values.placeId,
 		type: values.type,
 		categoryId: values.categoryId || null,

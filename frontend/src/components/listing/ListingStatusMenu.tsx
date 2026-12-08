@@ -1,5 +1,6 @@
 "use client";
 
+import { statusLabels, statusOrder, statusTransitions } from "@food-swap/shared/listing-status";
 import type { ListingStatus } from "@food-swap/shared/types";
 import { ChevronDownIcon, Trash2Icon } from "lucide-react";
 
@@ -14,7 +15,6 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSelectLikeMenu } from "@/hooks/useSelectLikeMenu";
-import { statusActions, statusLabels, statusOrder } from "@/lib/constants/listing.constants";
 
 type Props = {
 	status: ListingStatus;
@@ -23,7 +23,7 @@ type Props = {
 };
 
 export default function ListingStatusMenu({ status, onStatusChange, onDeleteClick }: Props) {
-	const allowedTargets = (statusActions[status] ?? []).map((action) => action.targetStatus);
+	const allowedTargets = statusTransitions[status] ?? [];
 
 	const visibleStatuses =
 		status === "pending"

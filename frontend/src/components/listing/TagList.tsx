@@ -118,7 +118,9 @@ export default function TagList({ tags, max, scrollable = false }: Props) {
 			role="list"
 			aria-label="Tags"
 			className={cn(
-				"no-scrollbar flex w-full flex-col gap-1 overflow-x-auto overscroll-x-contain contain-inline-size",
+				"no-scrollbar flex flex-col gap-1 self-stretch overflow-x-auto overscroll-x-contain contain-inline-size",
+				// On phones the row reaches into the card's side padding, so tags that don't fit fade out there
+				"max-sm:-mx-(--card-spacing) max-sm:mask-card-edges max-sm:px-(--card-spacing)",
 				"sm:flex-row sm:flex-wrap sm:overflow-visible",
 			)}
 		>
