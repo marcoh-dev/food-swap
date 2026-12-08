@@ -7,10 +7,16 @@ import {
 	requestCameraPermissionsAsync,
 } from "expo-image-picker";
 import { useState } from "react";
-import { Alert, type AlertButton, Linking } from "react-native";
+import { ActionSheetIOS, Alert, type AlertButton, Linking } from "react-native";
 
 import { PhotoField } from "@/components/listings/PhotoField";
-import { compressPhoto, deletePhoto, discardPhoto, type FormPhoto } from "@/lib/photos";
+import {
+	compressPhoto,
+	deletePhoto,
+	discardPhoto,
+	type FormPhoto,
+	type PhotoSource,
+} from "@/lib/photos";
 
 jest.mock("expo-image-picker", () => ({
 	...jest.requireActual<object>("expo-image-picker"),
@@ -19,6 +25,7 @@ jest.mock("expo-image-picker", () => ({
 	requestCameraPermissionsAsync: jest.fn(),
 }));
 jest.mock("@/lib/photos", () => ({
+	...jest.requireActual<object>("@/lib/photos"),
 	compressPhoto: jest.fn(),
 	deletePhoto: jest.fn(),
 	discardPhoto: jest.fn(),
@@ -46,6 +53,14 @@ function cameraReturns(uri: string, granted = true) {
 	});
 }
 
+/** Presses the add slot and chooses in the sheet; iOS is the test platform. */
+async function addFrom(source: PhotoSource) {
+	jest.spyOn(ActionSheetIOS, "showActionSheetWithOptions").mockImplementation(
+		(_options, callback) => callback(source === "library" ? 0 : 1),
+	);
+	await userEvent.press(screen.getByRole("button", { name: "Foto hinzufügen" }));
+}
+
 /** The field with its photos kept in state, like in the form. */
 function Field() {
 	const [photos, setPhotos] = useState<FormPhoto[]>([]);
@@ -65,7 +80,7 @@ describe("PhotoField", () => {
 		pickerReturns("a", "b");
 		await render(<Field />);
 
-		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+		await addFrom("library");
 
 		expect(launchImageLibraryAsync).toHaveBeenCalledWith(
 			expect.objectContaining({ allowsMultipleSelection: true, selectionLimit: 3 }),
@@ -83,22 +98,22 @@ describe("PhotoField", () => {
 		pickerReturns("a", "b", "c", "d");
 		await render(<Field />);
 
-		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+		await addFrom("library");
 
 		expect(screen.getByText("Du kannst maximal 3 Fotos hinzufügen.")).toBeOnTheScreen();
 		expect(screen.getByRole("button", { name: "Foto 3 entfernen" })).toBeOnTheScreen();
 		expect(screen.queryByRole("button", { name: "Foto 4 entfernen" })).not.toBeOnTheScreen();
-		// Full, so there's nothing more to choose
-		expect(screen.queryByRole("button", { name: "Aus Galerie" })).not.toBeOnTheScreen();
+		// Full, so there's no slot left to add to
+		expect(screen.queryByRole("button", { name: "Foto hinzufügen" })).not.toBeOnTheScreen();
 	});
 
 	it("only lets the picker choose the photos still allowed", async () => {
 		pickerReturns("a");
 		await render(<Field />);
-		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+		await addFrom("library");
 		pickerReturns("b");
 
-		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+		await addFrom("library");
 
 		expect(launchImageLibraryAsync).toHaveBeenLastCalledWith(
 			expect.objectContaining({ selectionLimit: 2 }),
@@ -115,11 +130,34 @@ describe("PhotoField", () => {
 		expect(discardPhoto).toHaveBeenCalledWith({ uri: "a" });
 	});
 
+	it("shows the photos, then one add slot, and marks the first photo as the cover", async () => {
+		await render(<PhotoField photos={[{ uri: "a" }]} onChange={jest.fn()} />);
+
+		expect(screen.getAllByRole("button", { name: "Foto hinzufügen" })).toHaveLength(1);
+		expect(screen.getAllByText("Titelbild")).toHaveLength(1);
+	});
+
+	it("offers the gallery and the camera in the sheet, and adds nothing when cancelled", async () => {
+		const showSheet = jest
+			.spyOn(ActionSheetIOS, "showActionSheetWithOptions")
+			.mockImplementation((_options, callback) => callback(2));
+		await render(<Field />);
+
+		await userEvent.press(screen.getByRole("button", { name: "Foto hinzufügen" }));
+
+		expect(showSheet).toHaveBeenCalledWith(
+			{ options: ["Aus Galerie", "Foto aufnehmen", "Abbrechen"], cancelButtonIndex: 2 },
+			expect.any(Function),
+		);
+		expect(launchImageLibraryAsync).not.toHaveBeenCalled();
+		expect(launchCameraAsync).not.toHaveBeenCalled();
+	});
+
 	it("adds nothing when the picker is closed", async () => {
 		jest.mocked(launchImageLibraryAsync).mockResolvedValue({ canceled: true, assets: null });
 		await render(<Field />);
 
-		await userEvent.press(screen.getByRole("button", { name: "Aus Galerie" }));
+		await addFrom("library");
 
 		expect(compressPhoto).not.toHaveBeenCalled();
 		expect(screen.queryByRole("button", { name: "Foto 1 entfernen" })).not.toBeOnTheScreen();
@@ -129,7 +167,7 @@ describe("PhotoField", () => {
 		cameraReturns("a");
 		await render(<Field />);
 
-		await userEvent.press(screen.getByRole("button", { name: "Foto aufnehmen" }));
+		await addFrom("camera");
 
 		expect(compressPhoto).toHaveBeenCalledWith("a");
 		expect(screen.getByRole("button", { name: "Foto 1 entfernen" })).toBeOnTheScreen();
@@ -142,7 +180,7 @@ describe("PhotoField", () => {
 		jest.mocked(launchCameraAsync).mockResolvedValue({ canceled: true, assets: null });
 		await render(<Field />);
 
-		await userEvent.press(screen.getByRole("button", { name: "Foto aufnehmen" }));
+		await addFrom("camera");
 
 		expect(compressPhoto).not.toHaveBeenCalled();
 		expect(screen.queryByRole("button", { name: "Foto 1 entfernen" })).not.toBeOnTheScreen();
@@ -153,7 +191,7 @@ describe("PhotoField", () => {
 		const openSettings = jest.spyOn(Linking, "openSettings").mockResolvedValue();
 		await render(<Field />);
 
-		await userEvent.press(screen.getByRole("button", { name: "Foto aufnehmen" }));
+		await addFrom("camera");
 
 		expect(launchCameraAsync).not.toHaveBeenCalled();
 		expect(Alert.alert).toHaveBeenCalledWith(

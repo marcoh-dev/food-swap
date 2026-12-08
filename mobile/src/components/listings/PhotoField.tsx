@@ -7,14 +7,19 @@ import {
 } from "expo-image-picker";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { Alert, Linking, Pressable, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, Pressable, View } from "react-native";
 
 import { FormField } from "@/components/FormField";
-import { Button } from "@/components/ui/button";
+import { PhotoSourceSheet } from "@/components/listings/PhotoSourceSheet";
 import { Text } from "@/components/ui/text";
-import { compressPhoto, deletePhoto, discardPhoto, type FormPhoto } from "@/lib/photos";
-
-type Source = "library" | "camera";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import {
+	compressPhoto,
+	deletePhoto,
+	discardPhoto,
+	type FormPhoto,
+	type PhotoSource,
+} from "@/lib/photos";
 
 type Props = {
 	/** The photos in order; the first is the cover. */
@@ -38,17 +43,19 @@ async function launchCamera() {
 }
 
 /**
- * A listing's photos: chosen from the gallery or taken with the camera, compressed right away,
- * shown as thumbnails next to the saved ones.
+ * A listing's photos in slots: the photos, then empty slots. The next free slot opens a sheet to
+ * choose from the gallery or take a photo; new photos are compressed right away.
  */
 export function PhotoField({ photos, onChange }: Props) {
-	const [loading, setLoading] = useState<Source>();
+	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string>();
+	const mutedForeground = useThemeColor("--muted-foreground");
+	const overlayForeground = useThemeColor("--overlay-foreground");
 	const spaceLeft = LISTING_IMAGES_MAX - photos.length;
 
-	async function addPhotos(source: Source) {
+	async function addPhotos(source: PhotoSource) {
 		setError(undefined);
-		setLoading(source);
+		setLoading(true);
 		try {
 			const result =
 				source === "camera"
@@ -78,7 +85,7 @@ export function PhotoField({ photos, onChange }: Props) {
 					: "Die Fotos konnten nicht geladen werden.",
 			);
 		} finally {
-			setLoading(undefined);
+			setLoading(false);
 		}
 	}
 
@@ -88,57 +95,68 @@ export function PhotoField({ photos, onChange }: Props) {
 			description={`Bis zu ${LISTING_IMAGES_MAX} Fotos, das erste ist das Titelbild.`}
 			error={error}
 		>
-			{photos.length > 0 && (
-				<View className="flex-row gap-3">
-					{photos.map((photo, i) => (
-						<View key={photo.uri} className="size-24 overflow-hidden rounded-md">
-							<Image
-								source={{ uri: photo.uri }}
-								style={{ flex: 1 }}
-								contentFit="cover"
+			<View className="flex-row gap-3">
+				{photos.map((photo, i) => (
+					<View key={photo.uri} className="size-24 overflow-hidden rounded-md">
+						<Image source={{ uri: photo.uri }} style={{ flex: 1 }} contentFit="cover" />
+						{i === 0 && (
+							<View className="absolute inset-x-0 bottom-0 bg-overlay py-0.5">
+								<Text className="text-center text-xs text-overlay-foreground">
+									Titelbild
+								</Text>
+							</View>
+						)}
+						<Pressable
+							onPress={() => {
+								discardPhoto(photo);
+								onChange(photos.filter((other) => other !== photo));
+							}}
+							className="absolute top-1 right-1 rounded-full bg-overlay p-1"
+							accessibilityRole="button"
+							accessibilityLabel={`Foto ${i + 1} entfernen`}
+							hitSlop={8}
+						>
+							<SymbolView
+								name={{ ios: "xmark", android: "close" }}
+								tintColor={overlayForeground}
+								size={14}
 							/>
-							<Pressable
-								onPress={() => {
-									discardPhoto(photo);
-									onChange(photos.filter((other) => other !== photo));
-								}}
-								className="absolute top-1 right-1 rounded-full bg-black/60 p-1"
-								accessibilityRole="button"
-								accessibilityLabel={`Foto ${i + 1} entfernen`}
-								hitSlop={8}
-							>
-								<SymbolView
-									name={{ ios: "xmark", android: "close" }}
-									tintColor="white"
-									size={14}
-								/>
-							</Pressable>
-						</View>
-					))}
-				</View>
-			)}
-			{spaceLeft > 0 && (
-				<View className="flex-row flex-wrap gap-3">
-					<Button
-						variant="outline"
-						disabled={loading !== undefined}
-						onPress={() => void addPhotos("library")}
-					>
-						<Text>
-							{loading === "library" ? "Fotos werden geladen …" : "Aus Galerie"}
-						</Text>
-					</Button>
-					<Button
-						variant="outline"
-						disabled={loading !== undefined}
-						onPress={() => void addPhotos("camera")}
-					>
-						<Text>
-							{loading === "camera" ? "Foto wird geladen …" : "Foto aufnehmen"}
-						</Text>
-					</Button>
-				</View>
-			)}
+						</Pressable>
+					</View>
+				))}
+				{Array.from({ length: spaceLeft }, (_, i) =>
+					// Only the next free slot adds photos, so there are no gaps
+					i === 0 ? (
+						<PhotoSourceSheet key="add" onSelect={(source) => void addPhotos(source)}>
+							{(open) => (
+								<Pressable
+									onPress={open}
+									disabled={loading}
+									className="size-24 items-center justify-center rounded-md border-2 border-dashed border-border"
+									accessibilityRole="button"
+									accessibilityLabel="Foto hinzufügen"
+									accessibilityState={{ busy: loading }}
+								>
+									{loading ? (
+										<ActivityIndicator color={mutedForeground} />
+									) : (
+										<SymbolView
+											name={{ ios: "plus", android: "add" }}
+											tintColor={mutedForeground}
+											size={24}
+										/>
+									)}
+								</Pressable>
+							)}
+						</PhotoSourceSheet>
+					) : (
+						<View
+							key={i}
+							className="size-24 rounded-md border-2 border-dashed border-border"
+						/>
+					),
+				)}
+			</View>
 		</FormField>
 	);
 }

@@ -26,6 +26,8 @@
 	--color-highlight-muted-foreground: var(--highlight-muted-foreground);
 	--color-highlight-border: var(--highlight-border);
 	--color-info: var(--info);
+	--color-overlay: var(--overlay);
+	--color-overlay-foreground: var(--overlay-foreground);
 
 	--color-border: var(--border);
 	--color-input: var(--input);
@@ -59,6 +61,9 @@
 	--highlight-muted-foreground: #ead9e5;
 	--highlight-border: #824a76;
 	--info: #2866bb;
+	/* Over photos, the same in both modes (repeated below like every token) */
+	--overlay: #00000099;
+	--overlay-foreground: #fdfbf7;
 	--border: #ddd6c8;
 	--input: #8f8777;
 	--ring: #093451;
@@ -90,6 +95,8 @@
 		--highlight-muted-foreground: #dfcbdb;
 		--highlight-border: #683d62;
 		--info: #6ea2ea;
+		--overlay: #00000099;
+		--overlay-foreground: #fdfbf7;
 		--border: #3e555e;
 		--input: #889398;
 		--ring: #849725;
