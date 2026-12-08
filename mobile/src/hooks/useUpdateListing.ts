@@ -5,6 +5,7 @@ import {
 	deleteListingPhoto,
 	listingQueryKey,
 	LISTINGS_LIST_QUERY_KEY,
+	reorderListingPhotos,
 	updateListing,
 	uploadListingPhoto,
 } from "@/api/listings";
@@ -16,13 +17,16 @@ type UpdateListingInput = Parameters<typeof updateListing>[0] & { photos: FormPh
 
 /**
  * Saves a listing, then its photos: saved photos no longer in the form are deleted, new ones
- * uploaded in their order. A failed photo doesn't fail the save, like when creating: the rest
- * still go through and a toast says so. The new photos' local files are deleted afterwards.
+ * uploaded, then the form's order is saved if the backend's differs. A failed photo doesn't fail
+ * the save, like when creating: the rest still go through and a toast says so. The new photos'
+ * local files are deleted afterwards.
  */
 async function updateListingWithPhotos({ photos, ...input }: UpdateListingInput) {
 	const listing = await updateListing(input);
 	const keptIds = new Set(photos.map((photo) => photo.imageId));
+	// The photos in the backend's order: kept ones as before, new ones added last
 	const images: ListingImage[] = [];
+	const uploaded = new Map<string, ListingImage>();
 	let failedPhotos = 0;
 
 	for (const image of listing.images) {
@@ -39,7 +43,9 @@ async function updateListingWithPhotos({ photos, ...input }: UpdateListingInput)
 	}
 	for (const photo of photos.filter((photo) => !photo.imageId)) {
 		try {
-			images.push(await uploadListingPhoto(listing.id, photo.uri));
+			const image = await uploadListingPhoto(listing.id, photo.uri);
+			images.push(image);
+			uploaded.set(photo.uri, image);
 		} catch {
 			failedPhotos++;
 		} finally {
@@ -48,8 +54,30 @@ async function updateListingWithPhotos({ photos, ...input }: UpdateListingInput)
 		}
 	}
 
+	// The form's order without failed uploads, then photos that couldn't be deleted: the backend
+	// only takes an order with all of them
+	const inForm = photos.flatMap((photo) => {
+		const image = photo.imageId
+			? images.find((other) => other.id === photo.imageId)
+			: uploaded.get(photo.uri);
+		return image ? [image] : [];
+	});
+	const ordered = [...inForm, ...images.filter((image) => !inForm.includes(image))];
+	let finalImages = images;
+	if (ordered.some((image, i) => image !== images[i])) {
+		try {
+			await reorderListingPhotos(
+				listing.id,
+				ordered.map((image) => image.id),
+			);
+			finalImages = ordered;
+		} catch {
+			failedPhotos++;
+		}
+	}
+
 	// The backend's answer still has the photos from before
-	return { listing: { ...listing, images }, failedPhotos };
+	return { listing: { ...listing, images: finalImages }, failedPhotos };
 }
 
 export function useUpdateListing() {

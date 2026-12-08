@@ -5,6 +5,15 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 /** A photo in the listing form: already saved on the server (`imageId`) or a new local file. */
 export type FormPhoto = { uri: string; imageId?: string };
 
+/** Where a new photo comes from. */
+export type PhotoSource = "library" | "camera";
+
+/** The sources in the add sheet's order, with their labels. */
+export const PHOTO_SOURCES: { source: PhotoSource; label: string }[] = [
+	{ source: "library", label: "Aus Galerie" },
+	{ source: "camera", label: "Foto aufnehmen" },
+];
+
 // About 150–250 KB for a phone photo at the longest side above
 const JPEG_QUALITY = 0.7;
 
