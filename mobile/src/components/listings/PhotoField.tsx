@@ -7,7 +7,16 @@ import {
 } from "expo-image-picker";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { ActivityIndicator, Alert, Linking, Pressable, View } from "react-native";
+import {
+	type AccessibilityActionInfo,
+	AccessibilityInfo,
+	ActivityIndicator,
+	Alert,
+	Linking,
+	Pressable,
+	View,
+} from "react-native";
+import Sortable from "react-native-sortables";
 
 import { FormField } from "@/components/FormField";
 import { PhotoSourceSheet } from "@/components/listings/PhotoSourceSheet";
@@ -20,12 +29,55 @@ import {
 	type FormPhoto,
 	type PhotoSource,
 } from "@/lib/photos";
+import { cn } from "@/lib/utils";
 
 type Props = {
 	/** The photos in order; the first is the cover. */
 	photos: FormPhoto[];
 	onChange: (photos: FormPhoto[]) => void;
 };
+
+// The slots' size-24 and gap-3, which the sortable grid needs as numbers
+const SLOT_SIZE = 96;
+const SLOT_GAP = 12;
+
+/** What a screen reader offers on a photo instead of dragging it. */
+const MOVES = {
+	forward: "Nach vorne verschieben",
+	backward: "Nach hinten verschieben",
+	cover: "Als Titelbild verwenden",
+};
+type Move = keyof typeof MOVES;
+
+/** The moves that make sense for the photo at `index`: not forward from the front etc. */
+function movesFor(index: number, count: number): AccessibilityActionInfo[] {
+	const moves: Move[] = [];
+	if (index > 0) moves.push("forward");
+	if (index < count - 1) moves.push("backward");
+	if (index > 0) moves.push("cover");
+	return moves.map((name) => ({ name, label: MOVES[name] }));
+}
+
+/** The X on a photo. */
+function RemovePhotoButton({ label, onPress }: { label: string; onPress: () => void }) {
+	const overlayForeground = useThemeColor("--overlay-foreground");
+
+	return (
+		<Pressable
+			onPress={onPress}
+			className="absolute top-1 right-1 rounded-full bg-overlay p-1"
+			accessibilityRole="button"
+			accessibilityLabel={label}
+			hitSlop={8}
+		>
+			<SymbolView
+				name={{ ios: "xmark", android: "close" }}
+				tintColor={overlayForeground}
+				size={14}
+			/>
+		</Pressable>
+	);
+}
 
 /** Opens the camera, or explains how to allow it when access is denied. */
 async function launchCamera() {
@@ -43,15 +95,26 @@ async function launchCamera() {
 }
 
 /**
- * A listing's photos in slots: the photos, then empty slots. The next free slot opens a sheet to
- * choose from the gallery or take a photo; new photos are compressed right away.
+ * A listing's photos in slots: the photos, then empty slots. Photos are reordered by dragging, or
+ * with screen reader actions. The next free slot opens a sheet to choose from the gallery or take
+ * a photo; new photos are compressed right away.
  */
 export function PhotoField({ photos, onChange }: Props) {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string>();
+	const [isDragging, setIsDragging] = useState(false);
 	const mutedForeground = useThemeColor("--muted-foreground");
-	const overlayForeground = useThemeColor("--overlay-foreground");
 	const spaceLeft = LISTING_IMAGES_MAX - photos.length;
+
+	/** Moves a photo for a screen reader and says where it went. */
+	function move(from: number, move: Move) {
+		const photo = photos[from];
+		if (!photo) return;
+		const to = move === "forward" ? from - 1 : move === "backward" ? from + 1 : 0;
+		const others = photos.filter((other) => other !== photo);
+		onChange([...others.slice(0, to), photo, ...others.slice(to)]);
+		AccessibilityInfo.announceForAccessibility(`Foto ${from + 1} ist jetzt Foto ${to + 1}`);
+	}
 
 	async function addPhotos(source: PhotoSource) {
 		setError(undefined);
@@ -92,69 +155,112 @@ export function PhotoField({ photos, onChange }: Props) {
 	return (
 		<FormField
 			label="Fotos"
-			description={`Bis zu ${LISTING_IMAGES_MAX} Fotos, das erste ist das Titelbild.`}
+			description={
+				`Bis zu ${LISTING_IMAGES_MAX} Fotos, das erste ist das Titelbild.` +
+				(photos.length > 1 ? "\nHalte ein Foto gedrückt, um es zu verschieben." : "")
+			}
 			error={error}
 		>
-			<View className="flex-row gap-3">
-				{photos.map((photo, i) => (
-					<View key={photo.uri} className="size-24 overflow-hidden rounded-md">
-						<Image source={{ uri: photo.uri }} style={{ flex: 1 }} contentFit="cover" />
-						{i === 0 && (
-							<View className="absolute inset-x-0 bottom-0 bg-overlay py-0.5">
-								<Text className="text-center text-xs text-overlay-foreground">
-									Titelbild
-								</Text>
-							</View>
-						)}
-						<Pressable
-							onPress={() => {
-								discardPhoto(photo);
-								onChange(photos.filter((other) => other !== photo));
-							}}
-							className="absolute top-1 right-1 rounded-full bg-overlay p-1"
-							accessibilityRole="button"
-							accessibilityLabel={`Foto ${i + 1} entfernen`}
-							hitSlop={8}
-						>
-							<SymbolView
-								name={{ ios: "xmark", android: "close" }}
-								tintColor={overlayForeground}
-								size={14}
+			{/* The 3 slots stay in place; the photos lie above them, so nothing jumps while they move */}
+			<View>
+				<View className="flex-row gap-3">
+					{Array.from({ length: LISTING_IMAGES_MAX }, (_, i) =>
+						i < photos.length ? (
+							// Under a photo; while dragging, it shows where the photos can go
+							<View
+								key={i}
+								className={cn(
+									"size-24 rounded-md",
+									isDragging && "border-2 border-dashed border-border",
+								)}
 							/>
-						</Pressable>
-					</View>
-				))}
-				{Array.from({ length: spaceLeft }, (_, i) =>
-					// Only the next free slot adds photos, so there are no gaps
-					i === 0 ? (
-						<PhotoSourceSheet key="add" onSelect={(source) => void addPhotos(source)}>
-							{(open) => (
-								<Pressable
-									onPress={open}
-									disabled={loading}
-									className="size-24 items-center justify-center rounded-md border-2 border-dashed border-border"
-									accessibilityRole="button"
-									accessibilityLabel="Foto hinzufügen"
-									accessibilityState={{ busy: loading }}
-								>
-									{loading ? (
-										<ActivityIndicator color={mutedForeground} />
-									) : (
-										<SymbolView
-											name={{ ios: "plus", android: "add" }}
-											tintColor={mutedForeground}
-											size={24}
+						) : // Only the next free slot adds photos, so there are no gaps
+						i === photos.length ? (
+							<PhotoSourceSheet
+								key="add"
+								onSelect={(source) => void addPhotos(source)}
+							>
+								{(open) => (
+									<Pressable
+										onPress={open}
+										disabled={loading}
+										className="size-24 items-center justify-center rounded-md border-2 border-dashed border-border"
+										accessibilityRole="button"
+										accessibilityLabel="Foto hinzufügen"
+										accessibilityState={{ busy: loading }}
+									>
+										{loading ? (
+											<ActivityIndicator color={mutedForeground} />
+										) : (
+											<SymbolView
+												name={{ ios: "plus", android: "add" }}
+												tintColor={mutedForeground}
+												size={24}
+											/>
+										)}
+									</Pressable>
+								)}
+							</PhotoSourceSheet>
+						) : (
+							<View
+								key={i}
+								className="size-24 rounded-md border-2 border-dashed border-border"
+							/>
+						),
+					)}
+				</View>
+				{photos.length > 0 && (
+					<View className="absolute top-0 left-0">
+						{/* Hold a photo, then drag it; the others move aside */}
+						<Sortable.Grid
+							data={photos}
+							keyExtractor={(photo) => photo.uri}
+							rows={1}
+							rowHeight={SLOT_SIZE}
+							columnGap={SLOT_GAP}
+							// Moving needs a second photo
+							sortEnabled={photos.length > 1}
+							onDragStart={() => setIsDragging(true)}
+							onDragEnd={({ data }) => {
+								setIsDragging(false);
+								onChange(data);
+							}}
+							renderItem={({ item: photo, index }) => (
+								<View className="size-24 overflow-hidden rounded-md">
+									<View
+										className="flex-1"
+										accessible
+										accessibilityRole="image"
+										accessibilityLabel={`Foto ${index + 1} von ${photos.length}${index === 0 ? ", Titelbild" : ""}`}
+										accessibilityActions={movesFor(index, photos.length)}
+										onAccessibilityAction={(event) =>
+											move(index, event.nativeEvent.actionName as Move)
+										}
+									>
+										<Image
+											source={{ uri: photo.uri }}
+											style={{ flex: 1 }}
+											contentFit="cover"
 										/>
-									)}
-								</Pressable>
+										{index === 0 && (
+											<View className="absolute inset-x-0 bottom-0 bg-overlay py-0.5">
+												<Text className="text-center text-xs text-overlay-foreground">
+													Titelbild
+												</Text>
+											</View>
+										)}
+									</View>
+									<RemovePhotoButton
+										label={`Foto ${index + 1} entfernen`}
+										onPress={() => {
+											discardPhoto(photo);
+											onChange(photos.filter((other) => other !== photo));
+										}}
+									/>
+								</View>
 							)}
-						</PhotoSourceSheet>
-					) : (
-						<View
-							key={i}
-							className="size-24 rounded-md border-2 border-dashed border-border"
 						/>
-					),
+					</View>
 				)}
 			</View>
 		</FormField>

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import {
 	launchCameraAsync,
 	launchImageLibraryAsync,
 	PermissionStatus,
 	requestCameraPermissionsAsync,
 } from "expo-image-picker";
-import { useState } from "react";
-import { ActionSheetIOS, Alert, type AlertButton, Linking } from "react-native";
+import { type ReactNode, useState } from "react";
+import { AccessibilityInfo, ActionSheetIOS, Alert, type AlertButton, Linking } from "react-native";
 
 import { PhotoField } from "@/components/listings/PhotoField";
 import {
@@ -23,6 +23,19 @@ jest.mock("expo-image-picker", () => ({
 	launchCameraAsync: jest.fn(),
 	launchImageLibraryAsync: jest.fn(),
 	requestCameraPermissionsAsync: jest.fn(),
+}));
+// Reanimated doesn't run in Jest; a plain list renders the photos the same way, without dragging
+jest.mock("react-native-sortables", () => ({
+	__esModule: true,
+	default: {
+		Grid: <I,>({
+			data,
+			renderItem,
+		}: {
+			data: I[];
+			renderItem: (info: { item: I; index: number }) => ReactNode;
+		}) => data.map((item, index) => renderItem({ item, index })),
+	},
 }));
 jest.mock("@/lib/photos", () => ({
 	...jest.requireActual<object>("@/lib/photos"),
@@ -152,6 +165,71 @@ describe("PhotoField", () => {
 		expect(launchImageLibraryAsync).not.toHaveBeenCalled();
 		expect(launchCameraAsync).not.toHaveBeenCalled();
 	});
+
+	it("explains how to move photos once there are two", async () => {
+		const hint = /Halte ein Foto gedrückt, um es zu verschieben\./;
+		const { rerender } = await render(
+			<PhotoField photos={[{ uri: "a" }]} onChange={jest.fn()} />,
+		);
+		expect(screen.queryByText(hint)).not.toBeOnTheScreen();
+
+		await rerender(<PhotoField photos={[{ uri: "a" }, { uri: "b" }]} onChange={jest.fn()} />);
+
+		expect(screen.getByText(hint)).toBeOnTheScreen();
+	});
+
+	it("labels each photo with its place, the first as the cover", async () => {
+		await render(<PhotoField photos={[{ uri: "a" }, { uri: "b" }]} onChange={jest.fn()} />);
+
+		expect(screen.getByLabelText("Foto 1 von 2, Titelbild")).toBeOnTheScreen();
+		expect(screen.getByLabelText("Foto 2 von 2")).toBeOnTheScreen();
+	});
+
+	it("offers screen reader moves only where the photo can go", async () => {
+		await render(
+			<PhotoField photos={[{ uri: "a" }, { uri: "b" }, { uri: "c" }]} onChange={jest.fn()} />,
+		);
+
+		const actionsOf = (label: string) =>
+			screen
+				.getByLabelText(label)
+				.props.accessibilityActions.map((action: { label: string }) => action.label);
+		expect(actionsOf("Foto 1 von 3, Titelbild")).toEqual(["Nach hinten verschieben"]);
+		expect(actionsOf("Foto 2 von 3")).toEqual([
+			"Nach vorne verschieben",
+			"Nach hinten verschieben",
+			"Als Titelbild verwenden",
+		]);
+		expect(actionsOf("Foto 3 von 3")).toEqual([
+			"Nach vorne verschieben",
+			"Als Titelbild verwenden",
+		]);
+	});
+
+	it.each([
+		["forward", "Foto 2 von 3", ["b", "a", "c"], "Foto 2 ist jetzt Foto 1"],
+		["backward", "Foto 2 von 3", ["a", "c", "b"], "Foto 2 ist jetzt Foto 3"],
+		["cover", "Foto 3 von 3", ["c", "a", "b"], "Foto 3 ist jetzt Foto 1"],
+	])(
+		"moves a photo %s for a screen reader and says where it went",
+		async (actionName, label, order, message) => {
+			const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+			const onChange = jest.fn();
+			await render(
+				<PhotoField
+					photos={[{ uri: "a" }, { uri: "b" }, { uri: "c" }]}
+					onChange={onChange}
+				/>,
+			);
+
+			fireEvent(screen.getByLabelText(label), "accessibilityAction", {
+				nativeEvent: { actionName },
+			});
+
+			expect(onChange).toHaveBeenCalledWith(order.map((uri) => ({ uri })));
+			expect(announce).toHaveBeenCalledWith(message);
+		},
+	);
 
 	it("adds nothing when the picker is closed", async () => {
 		jest.mocked(launchImageLibraryAsync).mockResolvedValue({ canceled: true, assets: null });

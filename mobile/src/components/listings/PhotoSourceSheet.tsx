@@ -29,7 +29,8 @@ export function PhotoSourceSheet({ onSelect, children }: Props) {
 		<>
 			{children(() => setIsOpen(true))}
 			{isOpen && (
-				<Host matchContents>
+				// Out of the layout, so the button's row doesn't grow while the sheet is open
+				<Host matchContents style={{ position: "absolute" }}>
 					<ModalBottomSheet onDismissRequest={() => setIsOpen(false)}>
 						<Text
 							style={{ typography: "titleMedium" }}
