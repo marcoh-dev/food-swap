@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { File } from "expo-file-system";
 
 import {
+	fetchAllListings,
 	fetchUserListings,
 	updateListing,
 	updateListingStatus,
@@ -101,6 +102,41 @@ describe("fetchUserListings", () => {
 		);
 
 		expect(get).toHaveBeenCalledWith("/users/user-1/listings?sort=newest&page=1", signal);
+	});
+});
+
+describe("fetchAllListings", () => {
+	it("loads every page, 100 listings at a time", async () => {
+		const meta = { limit: 100, total: 2, totalPages: 2 };
+		jest.mocked(get)
+			.mockResolvedValueOnce({
+				data: [createTestListing({ id: "a" })],
+				meta: { ...meta, page: 1 },
+			})
+			.mockResolvedValueOnce({
+				data: [createTestListing({ id: "b" })],
+				meta: { ...meta, page: 2 },
+			});
+		const signal = new AbortController().signal;
+
+		const listings = await fetchAllListings(signal);
+
+		expect(get).toHaveBeenCalledTimes(2);
+		expect(get).toHaveBeenNthCalledWith(1, "/listings?sort=newest&page=1&limit=100", signal);
+		expect(get).toHaveBeenNthCalledWith(2, "/listings?sort=newest&page=2&limit=100", signal);
+		expect(listings.map((listing) => listing.id)).toEqual(["a", "b"]);
+	});
+
+	it("loads one page when there are no listings", async () => {
+		jest.mocked(get).mockResolvedValueOnce({
+			data: [],
+			meta: { page: 1, limit: 100, total: 0, totalPages: 0 },
+		});
+
+		const listings = await fetchAllListings(new AbortController().signal);
+
+		expect(get).toHaveBeenCalledTimes(1);
+		expect(listings).toEqual([]);
 	});
 });
 
