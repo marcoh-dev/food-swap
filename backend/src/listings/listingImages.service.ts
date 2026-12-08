@@ -1,5 +1,6 @@
 import { LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import {
+	BadRequestException,
 	ConflictException,
 	Injectable,
 	NotFoundException,
@@ -57,6 +58,25 @@ export class ListingImagesService {
 				contentType,
 			}),
 		);
+	}
+
+	/** Saves a new order; `imageIds` must hold exactly the listing's images. */
+	async reorder(listingId: string, imageIds: string[], currentUser: User): Promise<void> {
+		await this.listingsService.findOwn(listingId, currentUser);
+
+		const current = await this.images.find({ where: { listingId }, select: { id: true } });
+		const isSameSet =
+			current.length === imageIds.length &&
+			current.every((image) => imageIds.includes(image.id));
+		if (!isSameSet) {
+			throw new BadRequestException("The order must contain exactly the listing's images.");
+		}
+
+		await this.images.manager.transaction(async (manager) => {
+			for (const [position, id] of imageIds.entries()) {
+				await manager.update(ListingImage, { id, listingId }, { position });
+			}
+		});
 	}
 
 	/** Removes an uploaded photo or an image hosted elsewhere. */
