@@ -1,6 +1,7 @@
 import { LISTING_IMAGE_MAX_BYTES } from "@food-swap/shared/schemas/listing";
 import {
 	BadRequestException,
+	Body,
 	Controller,
 	Delete,
 	Get,
@@ -10,6 +11,7 @@ import {
 	Param,
 	ParseUUIDPipe,
 	Post,
+	Put,
 	Request,
 	SerializeOptions,
 	StreamableFile,
@@ -19,6 +21,7 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 
 import { ListingImageResponseDto } from "./dtos/listingImageResponse.dto.ts";
+import { ReorderListingImagesDto } from "./dtos/reorderListingImages.dto.ts";
 import { ListingImagesService } from "./listingImages.service.ts";
 import type { AuthenticatedRequest } from "../auth/login.types.ts";
 import { Public } from "../common/decorators/public.decorator.ts";
@@ -51,6 +54,16 @@ export class ListingImagesController {
 		}
 
 		return this.listingImagesService.upload(id, file.buffer, req.user);
+	}
+
+	@Put("listings/:id/images/order")
+	@HttpCode(HttpStatus.NO_CONTENT)
+	reorder(
+		@Param("id", ParseUUIDPipe) id: string,
+		@Body() dto: ReorderListingImagesDto,
+		@Request() req: AuthenticatedRequest,
+	) {
+		return this.listingImagesService.reorder(id, dto.imageIds, req.user);
 	}
 
 	@Delete("listings/:id/images/:imageId")
