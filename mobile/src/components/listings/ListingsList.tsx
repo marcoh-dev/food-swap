@@ -387,7 +387,7 @@ export function ListingsList({
 							</Pressable>
 						</Link>
 						{showOwnerActions && (
-							<View className={cn("px-3 pb-3", isPlaceholderData && "opacity-50")}>
+							<View className={cn("px-4 pb-3", isPlaceholderData && "opacity-50")}>
 								<ListingOwnerActions listing={item} />
 							</View>
 						)}
