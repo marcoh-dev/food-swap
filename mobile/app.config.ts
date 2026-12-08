@@ -78,6 +78,8 @@ const config: ExpoConfig = {
 		// texts come with the iOS app (#277); no microphone, we don't record videos
 		"expo-location",
 		["expo-image-picker", { microphonePermission: false }],
+		// Map view (#179): MapLibre with OpenFreeMap tiles, no API key needed
+		"@maplibre/maplibre-react-native",
 	],
 	experiments: {
 		typedRoutes: true,
