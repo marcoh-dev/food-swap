@@ -4,6 +4,20 @@ import {
 	LISTING_PHOTO_MAX_SIDE,
 } from "@food-swap/shared/schemas/listing";
 
+/**
+ * A photo in the listing form: saved on the server (`imageId`) or a new compressed `file`. `key`
+ * tells photos apart, even when the same file is chosen twice.
+ */
+export type FormPhoto = { key: string; url: string; imageId?: string; file?: Blob };
+
+let newPhotoCount = 0;
+
+/** A key for a new photo; crypto.randomUUID would need HTTPS, which phones on the local network lack. */
+export function newPhotoKey() {
+	newPhotoCount += 1;
+	return `new-${newPhotoCount}`;
+}
+
 /** The image types the backend accepts. */
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -51,5 +65,15 @@ export async function compressPhoto(file: File) {
 			"image/jpeg",
 			LISTING_PHOTO_JPEG_QUALITY,
 		);
+	});
+}
+
+/** Reads a photo as a data URL for its preview; unlike an object URL, it needs no freeing. */
+export function toDataUrl(blob: Blob) {
+	return new Promise<string>((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(reader.result as string);
+		reader.onerror = () => reject(reader.error);
+		reader.readAsDataURL(blob);
 	});
 }

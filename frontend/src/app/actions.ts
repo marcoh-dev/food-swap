@@ -248,7 +248,10 @@ export async function findNearestPlaceAction(
 	}
 }
 
-export async function createListingAction(values: ListingFormValues): Promise<FormState> {
+/** Creates a listing and returns its ID, so the form can upload the photos before showing it. */
+export async function createListingAction(
+	values: ListingFormValues,
+): Promise<FormState & { listingId?: string }> {
 	const currentUser = await getCurrentUser();
 	if (!currentUser) unauthorized();
 
@@ -267,7 +270,7 @@ export async function createListingAction(values: ListingFormValues): Promise<Fo
 	}
 
 	revalidatePath("/listings");
-	redirect(withToast(`/listings/${listing.id}`, "listing-created"));
+	return { listingId: listing.id };
 }
 
 export async function updateListingAction(
