@@ -11,7 +11,11 @@ export default function nextConfig(phase: string): NextConfig {
 	return {
 		transpilePackages: ["@food-swap/shared"],
 		reactCompiler: true,
-		experimental: { authInterrupts: true },
+		experimental: {
+			authInterrupts: true,
+			// Photo uploads go through a server action; the backend allows 1 MB per photo plus the form's overhead
+			serverActions: { bodySizeLimit: "2mb" },
+		},
 		images: {
 			remotePatterns: [
 				{
