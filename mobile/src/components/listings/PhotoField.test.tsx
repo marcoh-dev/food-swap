@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent, within } from "@testing-library/react-native";
 import {
 	launchCameraAsync,
 	launchImageLibraryAsync,
@@ -25,16 +25,19 @@ jest.mock("expo-image-picker", () => ({
 	requestCameraPermissionsAsync: jest.fn(),
 }));
 // Reanimated doesn't run in Jest; a plain list renders the photos the same way, without dragging
+// The grid's props, so a test can report an order change like dragging does
+let gridProps: { onOrderChange: (params: { indexToKey: string[] }) => void } | undefined;
 jest.mock("react-native-sortables", () => ({
 	__esModule: true,
 	default: {
-		Grid: <I,>({
-			data,
-			renderItem,
-		}: {
+		Grid: <I,>(props: {
 			data: I[];
 			renderItem: (info: { item: I; index: number }) => ReactNode;
-		}) => data.map((item, index) => renderItem({ item, index })),
+			onOrderChange: (params: { indexToKey: string[] }) => void;
+		}) => {
+			gridProps = props;
+			return props.data.map((item, index) => props.renderItem({ item, index }));
+		},
 	},
 }));
 jest.mock("@/lib/photos", () => ({
@@ -176,6 +179,23 @@ describe("PhotoField", () => {
 		expect(screen.getAllByText("Titelbild")).toHaveLength(1);
 	});
 
+	it("moves the cover bar while dragging to the photo that would be first", async () => {
+		await render(
+			<PhotoField
+				submitCount={0}
+				photos={[{ uri: "a" }, { uri: "b" }]}
+				onChange={jest.fn()}
+			/>,
+		);
+
+		await act(() => gridProps?.onOrderChange({ indexToKey: ["b", "a"] }));
+
+		expect(
+			within(screen.getByLabelText("Foto 2 von 2")).getByText("Titelbild"),
+		).toBeOnTheScreen();
+		expect(screen.getAllByText("Titelbild")).toHaveLength(1);
+	});
+
 	it("offers the gallery and the camera in the sheet, and adds nothing when cancelled", async () => {
 		const showSheet = jest
 			.spyOn(ActionSheetIOS, "showActionSheetWithOptions")
@@ -240,18 +260,13 @@ describe("PhotoField", () => {
 		expect(actionsOf("Foto 2 von 3")).toEqual([
 			"Nach vorne verschieben",
 			"Nach hinten verschieben",
-			"Als Titelbild verwenden",
 		]);
-		expect(actionsOf("Foto 3 von 3")).toEqual([
-			"Nach vorne verschieben",
-			"Als Titelbild verwenden",
-		]);
+		expect(actionsOf("Foto 3 von 3")).toEqual(["Nach vorne verschieben"]);
 	});
 
 	it.each([
 		["forward", "Foto 2 von 3", ["b", "a", "c"], "Foto 2 ist jetzt Foto 1"],
 		["backward", "Foto 2 von 3", ["a", "c", "b"], "Foto 2 ist jetzt Foto 3"],
-		["cover", "Foto 3 von 3", ["c", "a", "b"], "Foto 3 ist jetzt Foto 1"],
 	])(
 		"moves a photo %s for a screen reader and says where it went",
 		async (actionName, label, order, message) => {

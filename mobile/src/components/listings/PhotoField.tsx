@@ -1,3 +1,10 @@
+import {
+	movePhoto,
+	PHOTO_MOVES,
+	type PhotoMove,
+	photoMovedText,
+	photoMovesFor,
+} from "@food-swap/shared/photo-moves";
 import { LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import { Image } from "expo-image";
 import {
@@ -44,20 +51,8 @@ const SLOT_SIZE = 96;
 const SLOT_GAP = 12;
 
 /** What a screen reader offers on a photo instead of dragging it. */
-const MOVES = {
-	forward: "Nach vorne verschieben",
-	backward: "Nach hinten verschieben",
-	cover: "Als Titelbild verwenden",
-};
-type Move = keyof typeof MOVES;
-
-/** The moves that make sense for the photo at `index`: not forward from the front etc. */
 function movesFor(index: number, count: number): AccessibilityActionInfo[] {
-	const moves: Move[] = [];
-	if (index > 0) moves.push("forward");
-	if (index < count - 1) moves.push("backward");
-	if (index > 0) moves.push("cover");
-	return moves.map((name) => ({ name, label: MOVES[name] }));
+	return photoMovesFor(index, count).map((name) => ({ name, label: PHOTO_MOVES[name] }));
 }
 
 /** The X on a photo. */
@@ -107,17 +102,17 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 	const [error, setError] = useState<{ message: string; submitCount: number }>();
 	const visibleError = error?.submitCount === submitCount ? error.message : undefined;
 	const [isDragging, setIsDragging] = useState(false);
+	// While dragging, the photo that would be first if dropped now, so the "Titelbild" bar follows it
+	const [draggedCoverUri, setDraggedCoverUri] = useState<string>();
+	const coverUri = draggedCoverUri ?? photos[0]?.uri;
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const spaceLeft = LISTING_IMAGES_MAX - photos.length;
 
 	/** Moves a photo for a screen reader and says where it went. */
-	function move(from: number, move: Move) {
-		const photo = photos[from];
-		if (!photo) return;
-		const to = move === "forward" ? from - 1 : move === "backward" ? from + 1 : 0;
-		const others = photos.filter((other) => other !== photo);
-		onChange([...others.slice(0, to), photo, ...others.slice(to)]);
-		AccessibilityInfo.announceForAccessibility(`Foto ${from + 1} ist jetzt Foto ${to + 1}`);
+	function move(from: number, move: PhotoMove) {
+		const moved = movePhoto(photos, from, move);
+		onChange(moved.photos);
+		AccessibilityInfo.announceForAccessibility(photoMovedText(from, moved.to));
 	}
 
 	function showError(message: string | undefined) {
@@ -229,8 +224,10 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 							// Moving needs a second photo
 							sortEnabled={photos.length > 1}
 							onDragStart={() => setIsDragging(true)}
+							onOrderChange={({ indexToKey }) => setDraggedCoverUri(indexToKey[0])}
 							onDragEnd={({ data }) => {
 								setIsDragging(false);
+								setDraggedCoverUri(undefined);
 								onChange(data);
 							}}
 							renderItem={({ item: photo, index }) => (
@@ -242,7 +239,7 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 										accessibilityLabel={`Foto ${index + 1} von ${photos.length}${index === 0 ? ", Titelbild" : ""}`}
 										accessibilityActions={movesFor(index, photos.length)}
 										onAccessibilityAction={(event) =>
-											move(index, event.nativeEvent.actionName as Move)
+											move(index, event.nativeEvent.actionName as PhotoMove)
 										}
 									>
 										<Image
@@ -250,7 +247,7 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 											style={{ flex: 1 }}
 											contentFit="cover"
 										/>
-										{index === 0 && (
+										{photo.uri === coverUri && (
 											<View className="absolute inset-x-0 bottom-0 bg-overlay py-0.5">
 												<Text className="text-center text-xs text-overlay-foreground">
 													Titelbild
