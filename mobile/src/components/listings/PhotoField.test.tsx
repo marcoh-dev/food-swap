@@ -27,19 +27,55 @@ jest.mock("expo-image-picker", () => ({
 // Reanimated doesn't run in Jest; a plain list renders the photos the same way, without dragging
 // The grid's props, so a test can report an order change like dragging does
 let gridProps: { onOrderChange: (params: { indexToKey: string[] }) => void } | undefined;
-jest.mock("react-native-sortables", () => ({
-	__esModule: true,
-	default: {
-		Grid: <I,>(props: {
-			data: I[];
-			renderItem: (info: { item: I; index: number }) => ReactNode;
-			onOrderChange: (params: { indexToKey: string[] }) => void;
-		}) => {
-			gridProps = props;
-			return props.data.map((item, index) => props.renderItem({ item, index }));
+jest.mock("react-native-sortables", () => {
+	const { Fragment } = jest.requireActual<typeof import("react")>("react");
+	return {
+		__esModule: true,
+		default: {
+			Grid: <I,>(props: {
+				data: I[];
+				keyExtractor: (item: I) => string;
+				renderItem: (info: { item: I; index: number }) => ReactNode;
+				onOrderChange: (params: { indexToKey: string[] }) => void;
+			}) => {
+				gridProps = props;
+				return props.data.map((item, index) => (
+					<Fragment key={props.keyExtractor(item)}>
+						{props.renderItem({ item, index })}
+					</Fragment>
+				));
+			},
 		},
-	},
-}));
+	};
+});
+// The native menu doesn't open in Jest; a button per move stands in for its items
+jest.mock("@/components/listings/PhotoMovesMenu", () => {
+	const { Pressable, Text } = jest.requireActual<typeof import("react-native")>("react-native");
+	const { PHOTO_MOVES, photoMovesFor } = jest.requireActual<
+		typeof import("@food-swap/shared/photo-moves")
+	>("@food-swap/shared/photo-moves");
+	return {
+		PhotoMovesMenu: ({
+			index,
+			count,
+			onMove,
+		}: {
+			index: number;
+			count: number;
+			onMove: (move: string) => void;
+		}) =>
+			photoMovesFor(index, count).map((move) => (
+				<Pressable
+					key={move}
+					accessibilityRole="button"
+					accessibilityLabel={`Foto ${index + 1}: ${PHOTO_MOVES[move]}`}
+					onPress={() => onMove(move)}
+				>
+					<Text>{PHOTO_MOVES[move]}</Text>
+				</Pressable>
+			)),
+	};
+});
 jest.mock("@/lib/photos", () => ({
 	...jest.requireActual<object>("@/lib/photos"),
 	compressPhoto: jest.fn(),
@@ -288,6 +324,49 @@ describe("PhotoField", () => {
 			expect(announce).toHaveBeenCalledWith(message);
 		},
 	);
+
+	it("offers the menu's moves only where the photo can go", async () => {
+		await render(
+			<PhotoField
+				submitCount={0}
+				photos={[{ uri: "a" }, { uri: "b" }, { uri: "c" }]}
+				onChange={jest.fn()}
+			/>,
+		);
+
+		expect(
+			screen.getByRole("button", { name: "Foto 1: Nach hinten verschieben" }),
+		).toBeOnTheScreen();
+		expect(screen.queryByRole("button", { name: "Foto 1: Nach vorne verschieben" })).toBeNull();
+		expect(
+			screen.queryByRole("button", { name: "Foto 3: Nach hinten verschieben" }),
+		).toBeNull();
+	});
+
+	it("moves a photo with the menu and says where it went", async () => {
+		const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+		const onChange = jest.fn();
+		await render(
+			<PhotoField
+				submitCount={0}
+				photos={[{ uri: "a" }, { uri: "b" }, { uri: "c" }]}
+				onChange={onChange}
+			/>,
+		);
+
+		await userEvent.press(
+			screen.getByRole("button", { name: "Foto 3: Nach vorne verschieben" }),
+		);
+
+		expect(onChange).toHaveBeenCalledWith([{ uri: "a" }, { uri: "c" }, { uri: "b" }]);
+		expect(announce).toHaveBeenCalledWith("Foto 3 ist jetzt Foto 2");
+	});
+
+	it("has no menu with a single photo", async () => {
+		await render(<PhotoField submitCount={0} photos={[{ uri: "a" }]} onChange={jest.fn()} />);
+
+		expect(screen.queryByRole("button", { name: /verschieben/ })).toBeNull();
+	});
 
 	it("adds nothing when the picker is closed", async () => {
 		jest.mocked(launchImageLibraryAsync).mockResolvedValue({ canceled: true, assets: null });
