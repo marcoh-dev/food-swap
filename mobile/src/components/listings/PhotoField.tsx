@@ -26,6 +26,7 @@ import {
 import Sortable from "react-native-sortables";
 
 import { FormField } from "@/components/FormField";
+import { PhotoMovesMenu } from "@/components/listings/PhotoMovesMenu";
 import { PhotoSourceSheet } from "@/components/listings/PhotoSourceSheet";
 import { Text } from "@/components/ui/text";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -92,9 +93,9 @@ async function launchCamera() {
 }
 
 /**
- * A listing's photos in slots: the photos, then empty slots. Photos are reordered by dragging, or
- * with screen reader actions. The next free slot opens a sheet to choose from the gallery or take
- * a photo; new photos are compressed right away.
+ * A listing's photos in slots: the photos, then empty slots. Photos are reordered by dragging, with
+ * the "⋯" menu on each photo, or with screen reader actions. The next free slot opens a sheet to
+ * choose from the gallery or take a photo; new photos are compressed right away.
  */
 export function PhotoField({ photos, onChange, submitCount }: Props) {
 	const [loading, setLoading] = useState(false);
@@ -108,7 +109,7 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const spaceLeft = LISTING_IMAGES_MAX - photos.length;
 
-	/** Moves a photo for a screen reader and says where it went. */
+	/** Moves a photo without dragging and says where it went. */
 	function move(from: number, move: PhotoMove) {
 		const moved = movePhoto(photos, from, move);
 		onChange(moved.photos);
@@ -263,6 +264,14 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 											showError(undefined);
 										}}
 									/>
+									{/* Moving without dragging, e.g. without a steady hand */}
+									{photos.length > 1 && (
+										<PhotoMovesMenu
+											index={index}
+											count={photos.length}
+											onMove={(chosen) => move(index, chosen)}
+										/>
+									)}
 								</View>
 							)}
 						/>
