@@ -296,7 +296,11 @@ export default function ListingForm({
 			</div>
 			<FieldError className="mt-4" errors={[form.formState.errors.root]} />
 			<div className="mt-6 flex flex-col items-start gap-2 lg:flex-row lg:items-center">
-				<Button type="submit" disabled={form.formState.isSubmitting}>
+				{/* Stays disabled after saving: the form closes or the page changes, and a second click would save again */}
+				<Button
+					type="submit"
+					disabled={form.formState.isSubmitting || form.formState.isSubmitSuccessful}
+				>
 					{submitLabel}
 				</Button>
 				{children}
