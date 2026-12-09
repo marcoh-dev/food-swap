@@ -31,6 +31,7 @@ import {
 	deleteListing,
 	deleteListingPhoto,
 	getListingById,
+	reorderListingPhotos,
 	updateListing,
 	updateListingStatus,
 	uploadListingPhoto,
@@ -352,6 +353,21 @@ export async function deleteListingPhotoAction(
 	} catch (error) {
 		console.error(error);
 		return { error: "Das Foto konnte nicht gelöscht werden." };
+	}
+}
+
+export async function reorderListingPhotosAction(
+	listingId: string,
+	imageIds: string[],
+): Promise<ActionResult<null>> {
+	try {
+		await reorderListingPhotos(listingId, imageIds);
+		revalidatePath("/listings");
+		revalidatePath(`/listings/${listingId}`);
+		return { data: null };
+	} catch (error) {
+		console.error(error);
+		return { error: "Die Reihenfolge der Fotos konnte nicht gespeichert werden." };
 	}
 }
 

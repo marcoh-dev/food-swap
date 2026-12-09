@@ -158,3 +158,19 @@ export async function deleteListingPhoto(listingId: string, imageId: string): Pr
 		throw new Error(`deleteListingPhoto failed: ${response.status}`);
 	}
 }
+
+/** Saves the photos' order: all of the listing's image IDs, the first is the cover. */
+export async function reorderListingPhotos(listingId: string, imageIds: string[]): Promise<void> {
+	const response = await fetchAPI(
+		env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${listingId}/images/order`,
+		{
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ imageIds }),
+		},
+	);
+	if (!response.ok) {
+		const body = await response.text();
+		throw new Error(`reorderListingPhotos failed: ${response.status} ${body}`);
+	}
+}
