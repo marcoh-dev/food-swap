@@ -27,19 +27,27 @@ jest.mock("expo-image-picker", () => ({
 // Reanimated doesn't run in Jest; a plain list renders the photos the same way, without dragging
 // The grid's props, so a test can report an order change like dragging does
 let gridProps: { onOrderChange: (params: { indexToKey: string[] }) => void } | undefined;
-jest.mock("react-native-sortables", () => ({
-	__esModule: true,
-	default: {
-		Grid: <I,>(props: {
-			data: I[];
-			renderItem: (info: { item: I; index: number }) => ReactNode;
-			onOrderChange: (params: { indexToKey: string[] }) => void;
-		}) => {
-			gridProps = props;
-			return props.data.map((item, index) => props.renderItem({ item, index }));
+jest.mock("react-native-sortables", () => {
+	const { Fragment } = jest.requireActual<typeof import("react")>("react");
+	return {
+		__esModule: true,
+		default: {
+			Grid: <I,>(props: {
+				data: I[];
+				keyExtractor: (item: I) => string;
+				renderItem: (info: { item: I; index: number }) => ReactNode;
+				onOrderChange: (params: { indexToKey: string[] }) => void;
+			}) => {
+				gridProps = props;
+				return props.data.map((item, index) => (
+					<Fragment key={props.keyExtractor(item)}>
+						{props.renderItem({ item, index })}
+					</Fragment>
+				));
+			},
 		},
-	},
-}));
+	};
+});
 // The native menu doesn't open in Jest; a button per move stands in for its items
 jest.mock("@/components/listings/PhotoMovesMenu", () => {
 	const { Pressable, Text } = jest.requireActual<typeof import("react-native")>("react-native");
