@@ -1,4 +1,5 @@
 import type {
+	ListingImage,
 	ListingResponse,
 	ListingStatus,
 	NewListing,
@@ -130,4 +131,30 @@ export async function updateListingStatus(
 	}
 
 	return { listing: data };
+}
+
+/** Uploads one photo (`formData` field "image") to a listing; the backend adds it last. */
+export async function uploadListingPhoto(
+	listingId: string,
+	formData: FormData,
+): Promise<ListingImage> {
+	const response = await fetchAPI(
+		env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${listingId}/images`,
+		{ method: "POST", body: formData },
+	);
+	if (!response.ok) {
+		const body = await response.text();
+		throw new Error(`uploadListingPhoto failed: ${response.status} ${body}`);
+	}
+	return response.json();
+}
+
+export async function deleteListingPhoto(listingId: string, imageId: string): Promise<void> {
+	const response = await fetchAPI(
+		env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${listingId}/images/${imageId}`,
+		{ method: "DELETE" },
+	);
+	if (!response.ok) {
+		throw new Error(`deleteListingPhoto failed: ${response.status}`);
+	}
 }

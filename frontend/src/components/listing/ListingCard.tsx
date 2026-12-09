@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import CategoryBadge from "@/components/listing/CategoryBadge";
 import EndDateBadge from "@/components/listing/EndDateBadge";
 import ExpiredBadge from "@/components/listing/ExpiredBadge";
+import ListingGallery from "@/components/listing/ListingGallery";
 import ListingImagePlaceholder from "@/components/listing/ListingImagePlaceholder";
 import ListingMeta from "@/components/listing/ListingMeta";
 import StatusBadge from "@/components/listing/StatusBadge";
@@ -59,61 +60,72 @@ export default function ListingCard({
 			? "col-span-2 col-start-1 row-span-2 row-start-1 grid grid-cols-subgrid grid-rows-subgrid"
 			: "flex flex-1 flex-col gap-(--card-spacing)",
 	);
+	const imageClassName = cn(
+		"@container relative overflow-hidden",
+		isList
+			? // padding spacer instead of aspect-square, so the image stretches with taller content
+				"row-span-2 before:block before:pt-[100%] md:before:pt-[80%]"
+			: "aspect-square w-full sm:aspect-[4/3] lg:aspect-video",
+	);
+	const overlays = (
+		<>
+			{unavailable && (
+				<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-gray-500/60">
+					<span
+						className={cn(
+							"text-center font-semibold text-white",
+							isDetail ? "p-4" : "p-2 text-xs sm:text-sm",
+						)}
+					>
+						Dieses Angebot ist nicht mehr verfügbar.
+					</span>
+				</div>
+			)}
+			<div className="absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-1">
+				<div className="flex min-w-0 flex-col items-start gap-1">
+					{showExpired && <ExpiredBadge listing={listing} />}
+					<StatusBadge listing={listing} />
+				</div>
+				<TypeBadge listing={listing} />
+			</div>
+			<div className="absolute bottom-2 left-2">
+				<EndDateBadge listing={listing} />
+			</div>
+		</>
+	);
 	const body = (
 		<>
-			<div
-				id={isDetail ? "listing-image" : undefined}
-				className={cn(
-					"@container relative overflow-hidden",
-					isList
-						? // padding spacer instead of aspect-square, so the image stretches with taller content
-							"row-span-2 before:block before:pt-[100%] md:before:pt-[80%]"
-						: "aspect-square w-full sm:aspect-[4/3] lg:aspect-video",
-				)}
-			>
-				{listing.images[0] ? (
-					<Image
-						src={resolveImageUrl(
-							listing.images[0].url,
-							env.NEXT_PUBLIC_FOODSWAP_API_URL,
-						)}
-						alt={isDetail ? listing.title : ""}
-						fill
-						sizes={
-							isList
-								? "(min-width: 1024px) 250px, 40vw"
-								: isDetail
-									? "(min-width: 768px) 672px, 100vw"
-									: "(min-width: 1280px) 300px, (min-width: 1024px) 33vw, 50vw"
-						}
-						className="object-cover"
-					/>
-				) : (
-					<ListingImagePlaceholder />
-				)}
-				{unavailable && (
-					<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-gray-500/60">
-						<span
-							className={cn(
-								"text-center font-semibold text-white",
-								isDetail ? "p-4" : "p-2 text-xs sm:text-sm",
+			{isDetail ? (
+				<ListingGallery
+					images={listing.images}
+					title={listing.title}
+					className={imageClassName}
+				>
+					{overlays}
+				</ListingGallery>
+			) : (
+				<div className={imageClassName}>
+					{listing.images[0] ? (
+						<Image
+							src={resolveImageUrl(
+								listing.images[0].url,
+								env.NEXT_PUBLIC_FOODSWAP_API_URL,
 							)}
-						>
-							Dieses Angebot ist nicht mehr verfügbar.
-						</span>
-					</div>
-				)}
-				<div className="absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-1">
-					<div className="flex min-w-0 flex-col items-start gap-1">
-						{showExpired && <ExpiredBadge listing={listing} />}
-						<StatusBadge listing={listing} />
-					</div>
-					<TypeBadge listing={listing} />
+							alt=""
+							fill
+							sizes={
+								isList
+									? "(min-width: 1024px) 250px, 40vw"
+									: "(min-width: 1280px) 300px, (min-width: 1024px) 33vw, 50vw"
+							}
+							className="object-cover"
+						/>
+					) : (
+						<ListingImagePlaceholder />
+					)}
+					{overlays}
 				</div>
-				<div className="absolute bottom-2 left-2">
-					<EndDateBadge listing={listing} />
-				</div>
-			</div>
+			)}
 			<div className={cn("flex flex-col gap-3", isList && "min-w-0 flex-1 py-3")}>
 				<CardHeader>
 					<CardTitle

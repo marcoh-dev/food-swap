@@ -1,6 +1,7 @@
 "use client";
 
 import { getBerlinDay } from "@food-swap/shared/dates";
+import { resolveImageUrl } from "@food-swap/shared/images";
 import type { ListingFormValues } from "@food-swap/shared/schemas/listing";
 import type { Category, ListingResponse, ListingStatus, Tag } from "@food-swap/shared/types";
 import { PencilIcon } from "lucide-react";
@@ -21,6 +22,9 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { env } from "@/env";
+import { saveListingPhotos } from "@/lib/listingPhotos";
+import type { FormPhoto } from "@/lib/photos";
 
 import ListingStatusMenu from "./ListingStatusMenu";
 
@@ -43,20 +47,27 @@ export default function ListingActions({
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
+	const savedPhotos: FormPhoto[] = listing.images.map((image) => ({
+		key: image.id,
+		url: resolveImageUrl(image.url, env.NEXT_PUBLIC_FOODSWAP_API_URL),
+		imageId: image.id,
+	}));
+
 	function scrollToImage() {
 		document
 			.getElementById("listing-image")
 			?.scrollIntoView({ block: "start", behavior: "smooth" });
 	}
 
-	async function handleUpdate(values: ListingFormValues) {
+	async function handleUpdate(values: ListingFormValues, photos: FormPhoto[]) {
 		const result = await updateListingAction(listing.id, values);
+		if (result.error || result.fieldErrors) return result;
 
-		if (!result.error && !result.fieldErrors) {
-			setIsEditing(false);
-			scrollToImage();
-			showToast("listing-saved");
-		}
+		const allPhotosSaved = await saveListingPhotos(listing.id, photos, savedPhotos);
+		setIsEditing(false);
+		scrollToImage();
+		showToast("listing-saved");
+		if (!allPhotosSaved) showToast("listing-photo-error");
 
 		return result;
 	}
@@ -102,6 +113,7 @@ export default function ListingActions({
 						tagIds: listing.tags.map((tag) => tag.id),
 						endDate: getBerlinDay(new Date(listing.endDate)),
 					}}
+					defaultPhotos={savedPhotos}
 					defaultPlace={listing.place}
 					submitLabel="Speichern"
 					heading="Angebot bearbeiten"
