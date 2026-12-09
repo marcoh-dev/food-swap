@@ -102,6 +102,9 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 	const [error, setError] = useState<{ message: string; submitCount: number }>();
 	const visibleError = error?.submitCount === submitCount ? error.message : undefined;
 	const [isDragging, setIsDragging] = useState(false);
+	// While dragging, the photo that would be first if dropped now, so the "Titelbild" bar follows it
+	const [draggedCoverUri, setDraggedCoverUri] = useState<string>();
+	const coverUri = draggedCoverUri ?? photos[0]?.uri;
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const spaceLeft = LISTING_IMAGES_MAX - photos.length;
 
@@ -221,8 +224,10 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 							// Moving needs a second photo
 							sortEnabled={photos.length > 1}
 							onDragStart={() => setIsDragging(true)}
+							onOrderChange={({ indexToKey }) => setDraggedCoverUri(indexToKey[0])}
 							onDragEnd={({ data }) => {
 								setIsDragging(false);
+								setDraggedCoverUri(undefined);
 								onChange(data);
 							}}
 							renderItem={({ item: photo, index }) => (
@@ -242,7 +247,7 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 											style={{ flex: 1 }}
 											contentFit="cover"
 										/>
-										{index === 0 && (
+										{photo.uri === coverUri && (
 											<View className="absolute inset-x-0 bottom-0 bg-overlay py-0.5">
 												<Text className="text-center text-xs text-overlay-foreground">
 													Titelbild
