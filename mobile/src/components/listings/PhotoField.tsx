@@ -1,3 +1,10 @@
+import {
+	movePhoto,
+	PHOTO_MOVES,
+	type PhotoMove,
+	photoMovedText,
+	photoMovesFor,
+} from "@food-swap/shared/photo-moves";
 import { LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import { Image } from "expo-image";
 import {
@@ -44,20 +51,8 @@ const SLOT_SIZE = 96;
 const SLOT_GAP = 12;
 
 /** What a screen reader offers on a photo instead of dragging it. */
-const MOVES = {
-	forward: "Nach vorne verschieben",
-	backward: "Nach hinten verschieben",
-	cover: "Als Titelbild verwenden",
-};
-type Move = keyof typeof MOVES;
-
-/** The moves that make sense for the photo at `index`: not forward from the front etc. */
 function movesFor(index: number, count: number): AccessibilityActionInfo[] {
-	const moves: Move[] = [];
-	if (index > 0) moves.push("forward");
-	if (index < count - 1) moves.push("backward");
-	if (index > 0) moves.push("cover");
-	return moves.map((name) => ({ name, label: MOVES[name] }));
+	return photoMovesFor(index, count).map((name) => ({ name, label: PHOTO_MOVES[name] }));
 }
 
 /** The X on a photo. */
@@ -111,13 +106,10 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 	const spaceLeft = LISTING_IMAGES_MAX - photos.length;
 
 	/** Moves a photo for a screen reader and says where it went. */
-	function move(from: number, move: Move) {
-		const photo = photos[from];
-		if (!photo) return;
-		const to = move === "forward" ? from - 1 : move === "backward" ? from + 1 : 0;
-		const others = photos.filter((other) => other !== photo);
-		onChange([...others.slice(0, to), photo, ...others.slice(to)]);
-		AccessibilityInfo.announceForAccessibility(`Foto ${from + 1} ist jetzt Foto ${to + 1}`);
+	function move(from: number, move: PhotoMove) {
+		const moved = movePhoto(photos, from, move);
+		onChange(moved.photos);
+		AccessibilityInfo.announceForAccessibility(photoMovedText(from, moved.to));
 	}
 
 	function showError(message: string | undefined) {
@@ -242,7 +234,7 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 										accessibilityLabel={`Foto ${index + 1} von ${photos.length}${index === 0 ? ", Titelbild" : ""}`}
 										accessibilityActions={movesFor(index, photos.length)}
 										onAccessibilityAction={(event) =>
-											move(index, event.nativeEvent.actionName as Move)
+											move(index, event.nativeEvent.actionName as PhotoMove)
 										}
 									>
 										<Image

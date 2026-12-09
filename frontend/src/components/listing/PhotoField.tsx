@@ -21,6 +21,7 @@ import {
 	useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { photoMovedText } from "@food-swap/shared/photo-moves";
 import { LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import { cn } from "cn";
 import { PlusIcon, XIcon } from "lucide-react";
@@ -61,7 +62,7 @@ function announcements(place: (id: UniqueIdentifier) => number): Announcements {
 			over ? `Foto ${place(active.id)} ist über Platz ${place(over.id)}.` : undefined,
 		onDragEnd: ({ active, over }) =>
 			over
-				? `Foto ${place(active.id)} ist jetzt Foto ${place(over.id)}.`
+				? `${photoMovedText(place(active.id) - 1, place(over.id) - 1)}.`
 				: `Foto ${place(active.id)} abgelegt.`,
 		onDragCancel: ({ active }) =>
 			`Verschieben abgebrochen, Foto ${place(active.id)} bleibt an seinem Platz.`,
