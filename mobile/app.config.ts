@@ -74,9 +74,13 @@ const config: ExpoConfig = {
 		],
 		// No grey contrast layer behind Android's 3-button navigation, so the tab bar shows through
 		["expo-navigation-bar", { enforceContrast: false }],
-		// Location, photos and camera for upcoming features (#178, #169, #170). The iOS permission
-		// texts come with the iOS app (#277); no microphone, we don't record videos
-		"expo-location",
+		// Location, photos and camera for upcoming features (#178, #169, #170). Location has its iOS
+		// text already; the ones for photos and camera come with the iOS app (#277). No microphone, we
+		// don't record videos
+		[
+			"expo-location",
+			{ locationWhenInUsePermission: "FoodSwap zeigt dir Angebote in deiner Nähe." },
+		],
 		["expo-image-picker", { microphonePermission: false }],
 		// Map view (#179): MapLibre with OpenFreeMap tiles, no API key needed
 		"@maplibre/maplibre-react-native",
