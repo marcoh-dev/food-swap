@@ -260,18 +260,13 @@ describe("PhotoField", () => {
 		expect(actionsOf("Foto 2 von 3")).toEqual([
 			"Nach vorne verschieben",
 			"Nach hinten verschieben",
-			"Als Titelbild verwenden",
 		]);
-		expect(actionsOf("Foto 3 von 3")).toEqual([
-			"Nach vorne verschieben",
-			"Als Titelbild verwenden",
-		]);
+		expect(actionsOf("Foto 3 von 3")).toEqual(["Nach vorne verschieben"]);
 	});
 
 	it.each([
 		["forward", "Foto 2 von 3", ["b", "a", "c"], "Foto 2 ist jetzt Foto 1"],
 		["backward", "Foto 2 von 3", ["a", "c", "b"], "Foto 2 ist jetzt Foto 3"],
-		["cover", "Foto 3 von 3", ["c", "a", "b"], "Foto 3 ist jetzt Foto 1"],
 	])(
 		"moves a photo %s for a screen reader and says where it went",
 		async (actionName, label, order, message) => {

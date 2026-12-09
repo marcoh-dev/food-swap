@@ -1,11 +1,10 @@
 /**
  * Moving a listing's photo without dragging: the app offers these as screen reader actions, the
- * website in a menu on each photo.
+ * website as arrows on each photo. With 3 places, moving forward reaches the cover.
  */
 export const PHOTO_MOVES = {
 	forward: "Nach vorne verschieben",
 	backward: "Nach hinten verschieben",
-	cover: "Als Titelbild verwenden",
 } as const;
 
 export type PhotoMove = keyof typeof PHOTO_MOVES;
@@ -15,13 +14,12 @@ export function photoMovesFor(index: number, count: number): PhotoMove[] {
 	const moves: PhotoMove[] = [];
 	if (index > 0) moves.push("forward");
 	if (index < count - 1) moves.push("backward");
-	if (index > 0) moves.push("cover");
 	return moves;
 }
 
-/** Moves the photo at `from` one place forward, backward or to the front; `to` is where it went. */
+/** Moves the photo at `from` one place forward or backward; `to` is where it went. */
 export function movePhoto<T>(photos: T[], from: number, move: PhotoMove) {
-	const to = move === "forward" ? from - 1 : move === "backward" ? from + 1 : 0;
+	const to = move === "forward" ? from - 1 : from + 1;
 	const photo = photos[from];
 	if (photo === undefined) return { photos, to: from };
 	const others = photos.filter((_, i) => i !== from);

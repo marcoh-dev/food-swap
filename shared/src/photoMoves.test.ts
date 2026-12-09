@@ -8,11 +8,11 @@ describe("photoMovesFor", () => {
 	});
 
 	it("offers all moves for a photo in the middle", () => {
-		expect(photoMovesFor(1, 3)).toEqual(["forward", "backward", "cover"]);
+		expect(photoMovesFor(1, 3)).toEqual(["forward", "backward"]);
 	});
 
 	it("offers no backward for the last photo", () => {
-		expect(photoMovesFor(2, 3)).toEqual(["forward", "cover"]);
+		expect(photoMovesFor(2, 3)).toEqual(["forward"]);
 	});
 
 	it("offers nothing for a single photo", () => {
@@ -33,10 +33,6 @@ describe("movePhoto", () => {
 			photos: ["b", "a", "c"],
 			to: 1,
 		});
-	});
-
-	it("makes a photo the cover and keeps the others in order", () => {
-		expect(movePhoto(["a", "b", "c"], 2, "cover")).toEqual({ photos: ["c", "a", "b"], to: 0 });
 	});
 });
 

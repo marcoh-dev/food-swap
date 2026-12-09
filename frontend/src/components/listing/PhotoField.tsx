@@ -29,7 +29,14 @@ import {
 } from "@food-swap/shared/photo-moves";
 import { LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import { cn } from "cn";
-import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, PlusIcon, XIcon } from "lucide-react";
+import {
+	ArrowLeftIcon,
+	ArrowRightIcon,
+	EllipsisIcon,
+	type LucideIcon,
+	PlusIcon,
+	XIcon,
+} from "lucide-react";
 import Image from "next/image";
 import { type ChangeEvent, Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 
@@ -57,14 +64,11 @@ type Props = {
 const slotClassName = "size-24 rounded-md border-2 border-dashed border-border";
 const focusClassName = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/**
- * The arrows in a photo's popover; with 3 slots, forward twice reaches the cover, so the web leaves
- * out the app's "Als Titelbild verwenden".
- */
-const ARROW_MOVES = [
-	{ move: "forward", label: "nach vorne verschieben", Icon: ArrowLeftIcon },
-	{ move: "backward", label: "nach hinten verschieben", Icon: ArrowRightIcon },
-] as const;
+/** The arrow and its label (after "Foto 2 …") for each move in a photo's popover. */
+const ARROWS: Record<PhotoMove, { label: string; Icon: LucideIcon }> = {
+	forward: { label: "nach vorne verschieben", Icon: ArrowLeftIcon },
+	backward: { label: "nach hinten verschieben", Icon: ArrowRightIcon },
+};
 
 const SCREEN_READER_INSTRUCTIONS = {
 	draggable:
@@ -193,8 +197,9 @@ function SortablePhoto({
 						<EllipsisIcon className="size-3.5" aria-hidden="true" />
 					</PopoverTrigger>
 					<PopoverContent align="start" className="w-auto flex-row gap-1 p-1">
-						{ARROW_MOVES.filter(({ move }) => moves.includes(move)).map(
-							({ move, label, Icon }, i) => (
+						{moves.map((move, i) => {
+							const { label, Icon } = ARROWS[move];
+							return (
 								<Fragment key={move}>
 									{i > 0 && <Separator orientation="vertical" className="my-1" />}
 									<Button
@@ -212,8 +217,8 @@ function SortablePhoto({
 										<Icon aria-hidden="true" />
 									</Button>
 								</Fragment>
-							),
-						)}
+							);
+						})}
 					</PopoverContent>
 				</Popover>
 			)}
