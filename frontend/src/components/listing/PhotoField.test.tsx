@@ -50,6 +50,40 @@ describe("PhotoField", () => {
 		expect(screen.getAllByRole("button", { name: "Foto hinzufügen" })).toHaveLength(1);
 	});
 
+	it("lets photos be dragged once there are two, with German instructions", () => {
+		const { rerender } = render(
+			<PhotoField photos={[saved[0]!]} onChange={vi.fn()} submitCount={0} />,
+		);
+		expect(screen.queryByText("Ziehe ein Foto, um es zu verschieben.")).not.toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: /^Foto 1 von 1/ })).not.toBeInTheDocument();
+
+		rerender(<PhotoField photos={saved} onChange={vi.fn()} submitCount={0} />);
+
+		expect(screen.getByText("Ziehe ein Foto, um es zu verschieben.")).toBeInTheDocument();
+		const photo = screen.getByRole("button", { name: "Foto 1 von 2, Titelbild" });
+		expect(photo).toHaveAttribute("aria-roledescription", "verschiebbares Foto");
+		expect(photo).toHaveAccessibleDescription(
+			"Drücke die Leertaste, um das Foto aufzunehmen. Verschiebe es mit den Pfeiltasten und lege es mit der Leertaste ab. Escape bricht das Verschieben ab.",
+		);
+	});
+
+	it("shows the keyboard keys while a photo is moved with the keyboard", async () => {
+		render(<PhotoField photos={saved} onChange={vi.fn()} submitCount={0} />);
+		screen.getByRole("button", { name: "Foto 1 von 2, Titelbild" }).focus();
+
+		await userEvent.keyboard(" ");
+
+		expect(
+			screen.getByText(
+				"Mit den Pfeiltasten verschieben, Leertaste legt ab, Escape bricht ab.",
+			),
+		).toBeInTheDocument();
+
+		await userEvent.keyboard("{Escape}");
+
+		expect(screen.getByText("Ziehe ein Foto, um es zu verschieben.")).toBeInTheDocument();
+	});
+
 	it("adds the chosen photos compressed", async () => {
 		render(<Field />);
 
