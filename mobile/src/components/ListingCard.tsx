@@ -57,7 +57,9 @@ export default function ListingCard({
 	return (
 		<View
 			className={cn(
-				"flex-row gap-3 rounded-2xl bg-card p-2 shadow-card",
+				// Without overflow-hidden the tags stop scrolling sideways (iOS and Android);
+				// the shadow is drawn outside the card, so it isn't clipped
+				"flex-row gap-3 overflow-hidden rounded-2xl bg-card p-2 shadow-card",
 				tagsPressed && "opacity-70",
 			)}
 		>
