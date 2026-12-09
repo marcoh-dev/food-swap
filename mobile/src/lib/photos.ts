@@ -1,4 +1,7 @@
-import { LISTING_PHOTO_MAX_SIDE } from "@food-swap/shared/schemas/listing";
+import {
+	LISTING_PHOTO_JPEG_QUALITY,
+	LISTING_PHOTO_MAX_SIDE,
+} from "@food-swap/shared/schemas/listing";
 import { File } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
@@ -14,9 +17,6 @@ export const PHOTO_SOURCES: { source: PhotoSource; label: string }[] = [
 	{ source: "camera", label: "Foto aufnehmen" },
 ];
 
-// About 150–250 KB for a phone photo at the longest side above
-const JPEG_QUALITY = 0.7;
-
 /**
  * Makes a photo small for the upload: at most `LISTING_PHOTO_MAX_SIDE` on its longest side (small
  * photos keep their size), saved again as JPEG. Saving again drops the metadata, including the GPS
@@ -31,7 +31,10 @@ export async function compressPhoto(uri: string) {
 
 	try {
 		// Awaited here, so the photo is only freed once it's saved
-		return await image.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
+		return await image.saveAsync({
+			format: SaveFormat.JPEG,
+			compress: LISTING_PHOTO_JPEG_QUALITY,
+		});
 	} finally {
 		// Frees the decoded photo in native memory right away instead of when JS collects it
 		image.release();
