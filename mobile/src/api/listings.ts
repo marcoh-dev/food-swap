@@ -9,7 +9,15 @@ import type {
 } from "@food-swap/shared/types";
 import { File } from "expo-file-system";
 
-import { del, get, patch, patchWithoutResponse, post, postFormData } from "@/api/request";
+import {
+	del,
+	get,
+	patch,
+	patchWithoutResponse,
+	post,
+	postFormData,
+	putWithoutResponse,
+} from "@/api/request";
 
 export const LISTINGS_QUERY_KEY = ["listings"];
 export const LISTINGS_LIST_QUERY_KEY = [...LISTINGS_QUERY_KEY, "list"];
@@ -111,6 +119,15 @@ export function updateListingStatus({ id, status }: { id: string; status: Listin
 
 export function deleteListing(id: string) {
 	return del(`/listings/${id}`);
+}
+
+export function deleteListingPhoto(listingId: string, imageId: string) {
+	return del(`/listings/${listingId}/images/${imageId}`);
+}
+
+/** Saves the photo order; `imageIds` must hold all of the listing's photos, the cover first. */
+export function reorderListingPhotos(listingId: string, imageIds: string[]) {
+	return putWithoutResponse(`/listings/${listingId}/images/order`, { imageIds });
 }
 
 /** Uploads one photo (a local JPEG, see `compressPhoto`) to a listing; the backend adds it last. */

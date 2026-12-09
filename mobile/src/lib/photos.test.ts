@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { ImageManipulator } from "expo-image-manipulator";
 
-import { compressPhoto, deletePhoto } from "@/lib/photos";
+import { compressPhoto, deletePhoto, discardPhoto } from "@/lib/photos";
 
 const mockImage = {
 	saveAsync: jest.fn(async (_options: object) => ({
@@ -46,5 +46,18 @@ describe("deletePhoto", () => {
 			throw new Error("File doesn't exist");
 		});
 		expect(() => deletePhoto("file:///small.jpg")).not.toThrow();
+	});
+});
+
+describe("discardPhoto", () => {
+	it("deletes a new photo's file", () => {
+		discardPhoto({ uri: "file:///small.jpg" });
+		expect(mockDelete).toHaveBeenCalled();
+	});
+
+	it("keeps a saved photo, which only goes when the form is saved", () => {
+		mockDelete.mockClear();
+		discardPhoto({ uri: "https://api.example.com/images/1", imageId: "1" });
+		expect(mockDelete).not.toHaveBeenCalled();
 	});
 });

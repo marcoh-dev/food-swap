@@ -54,6 +54,17 @@ describe("Listing images (integration)", () => {
 			.delete(`/listings/${listing.id}/images/${image.id}`)
 			.set("Authorization", `Bearer ${token}`);
 
+	const reorder = (listing: Listing, imageIds: string[], token = ownerToken) =>
+		api()
+			.put(`/listings/${listing.id}/images/order`)
+			.set("Authorization", `Bearer ${token}`)
+			.send({ imageIds });
+
+	const imageUrls = async (listing: Listing) =>
+		((await api().get(`/listings/${listing.id}`)).body as ListingResponse).images.map(
+			(image) => image.url,
+		);
+
 	const countImages = (listing: Listing) => images.count({ where: { listingId: listing.id } });
 
 	const createListing = (endDay = shiftDay(getBerlinDay(), { days: 7 })) =>
@@ -298,5 +309,59 @@ describe("Listing images (integration)", () => {
 		await deleteImage(otherListing, photo).expect(404);
 
 		expect(await countImages(listing)).toBe(1);
+	});
+
+	it("saves a new order, so another image becomes the cover", async () => {
+		const listing = await createListing();
+		const cover = await addImage(listing, 0, COVER_URL);
+		const second = await addImage(listing, 1, SECOND_URL);
+
+		await reorder(listing, [second.id, cover.id]).expect(204);
+
+		expect(await imageUrls(listing)).toEqual([SECOND_URL, COVER_URL]);
+	});
+
+	it("rejects an order that doesn't hold exactly the listing's images", async () => {
+		// Missing, foreign and duplicate IDs, and a body without a list
+		const listing = await createListing();
+		const otherListing = await createListing();
+		const cover = await addImage(listing, 0, COVER_URL);
+		const second = await addImage(listing, 1, SECOND_URL);
+		const foreign = await addImage(otherListing, 0, COVER_URL);
+
+		await reorder(listing, [second.id]).expect(400);
+		await reorder(listing, [second.id, cover.id, foreign.id]).expect(400);
+		await reorder(listing, [second.id, foreign.id]).expect(400);
+		await reorder(listing, [second.id, second.id]).expect(400);
+		await api()
+			.put(`/listings/${listing.id}/images/order`)
+			.set("Authorization", `Bearer ${ownerToken}`)
+			.send({})
+			.expect(400);
+
+		expect(await imageUrls(listing)).toEqual([COVER_URL, SECOND_URL]);
+	});
+
+	it("only lets the owner change the order", async () => {
+		const listing = await createListing();
+		const cover = await addImage(listing, 0, COVER_URL);
+		const second = await addImage(listing, 1, SECOND_URL);
+		const order = [second.id, cover.id];
+
+		await reorder(listing, order, otherToken).expect(403);
+		await api()
+			.put(`/listings/${listing.id}/images/order`)
+			.send({ imageIds: order })
+			.expect(401);
+
+		expect(await imageUrls(listing)).toEqual([COVER_URL, SECOND_URL]);
+	});
+
+	it("answers 404 for the order of an unknown listing", async () => {
+		await api()
+			.put("/listings/00000000-0000-4000-8000-000000000000/images/order")
+			.set("Authorization", `Bearer ${ownerToken}`)
+			.send({ imageIds: [] })
+			.expect(404);
 	});
 });
