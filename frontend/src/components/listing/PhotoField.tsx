@@ -21,14 +21,22 @@ import {
 	useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { photoMovedText } from "@food-swap/shared/photo-moves";
+import {
+	movePhoto,
+	type PhotoMove,
+	photoMovedText,
+	photoMovesFor,
+} from "@food-swap/shared/photo-moves";
 import { LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import { cn } from "cn";
-import { PlusIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, PlusIcon, XIcon } from "lucide-react";
 import Image from "next/image";
-import { type ChangeEvent, useId, useRef, useState } from "react";
+import { type ChangeEvent, Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { FieldDescription, FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import {
 	checkChosenFiles,
@@ -48,6 +56,15 @@ type Props = {
 
 const slotClassName = "size-24 rounded-md border-2 border-dashed border-border";
 const focusClassName = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/**
+ * The arrows in a photo's popover; with 3 slots, forward twice reaches the cover, so the web leaves
+ * out the app's "Als Titelbild verwenden".
+ */
+const ARROW_MOVES = [
+	{ move: "forward", label: "nach vorne verschieben", Icon: ArrowLeftIcon },
+	{ move: "backward", label: "nach hinten verschieben", Icon: ArrowRightIcon },
+] as const;
 
 const SCREEN_READER_INSTRUCTIONS = {
 	draggable:
@@ -76,10 +93,21 @@ type SortablePhotoProps = {
 	/** Whether photos are moved with the keyboard; the picked-up photo is then marked red. */
 	keyboard: boolean;
 	onRemove: () => void;
+	onMove: (move: PhotoMove) => void;
+	/** Gets the photo's element, so the field can slide it after a move without dragging. */
+	register: (node: HTMLElement | null) => void;
 };
 
 /** A photo that can be dragged to another slot once there are two; its X removes it. */
-function SortablePhoto({ photo, index, count, keyboard, onRemove }: SortablePhotoProps) {
+function SortablePhoto({
+	photo,
+	index,
+	count,
+	keyboard,
+	onRemove,
+	onMove,
+	register,
+}: SortablePhotoProps) {
 	const {
 		attributes,
 		listeners,
@@ -95,10 +123,15 @@ function SortablePhoto({ photo, index, count, keyboard, onRemove }: SortablePhot
 		disabled: count < 2,
 		attributes: { roleDescription: "verschiebbares Foto" },
 	});
+	const [movesOpen, setMovesOpen] = useState(false);
+	const moves = photoMovesFor(index, count);
 
 	return (
 		<div
-			ref={setNodeRef}
+			ref={(node) => {
+				setNodeRef(node);
+				register(node);
+			}}
 			style={{ transform: CSS.Translate.toString(transform), transition }}
 			className={cn(
 				"relative size-24 rounded-md",
@@ -147,6 +180,43 @@ function SortablePhoto({ photo, index, count, keyboard, onRemove }: SortablePhot
 					</span>
 				)}
 			</div>
+			{/* Moving without dragging, e.g. with a screen reader on a phone or without a steady hand */}
+			{count > 1 && (
+				<Popover open={movesOpen} onOpenChange={setMovesOpen}>
+					<PopoverTrigger
+						aria-label={`Foto ${index + 1} verschieben`}
+						className={cn(
+							"absolute top-1 left-1 rounded-full bg-overlay p-1 text-overlay-foreground",
+							focusClassName,
+						)}
+					>
+						<EllipsisIcon className="size-3.5" aria-hidden="true" />
+					</PopoverTrigger>
+					<PopoverContent align="start" className="w-auto flex-row gap-1 p-1">
+						{ARROW_MOVES.filter(({ move }) => moves.includes(move)).map(
+							({ move, label, Icon }, i) => (
+								<Fragment key={move}>
+									{i > 0 && <Separator orientation="vertical" className="my-1" />}
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon-sm"
+										aria-label={`Foto ${index + 1} ${label}`}
+										title={`Foto ${index + 1} ${label}`}
+										onClick={() => {
+											onMove(move);
+											// Closing gives the focus back to the photo's "⋯"
+											setMovesOpen(false);
+										}}
+									>
+										<Icon aria-hidden="true" />
+									</Button>
+								</Fragment>
+							),
+						)}
+					</PopoverContent>
+				</Popover>
+			)}
 			<button
 				type="button"
 				onClick={onRemove}
@@ -171,12 +241,59 @@ export default function PhotoField({ photos, onChange, submitCount }: Props) {
 	// A fixed ID, so the server and the browser render the same dnd-kit IDs
 	const dndId = useId();
 	const [loading, setLoading] = useState(false);
+	// Said by screen readers after a photo was moved with its arrows
+	const [announcement, setAnnouncement] = useState("");
+	// The photos' elements, and where they were before a move with the arrows or a removal
+	const nodes = useRef(new Map<string, HTMLElement>());
+	const positionsBefore = useRef<{ lefts: Map<string, number>; movedKey?: string }>(undefined);
+
+	/**
+	 * Notes where each photo is, so they can slide from there once the new order is drawn; the moved
+	 * photo slides above the others.
+	 */
+	function notePositions(movedKey?: string) {
+		const lefts = new Map(
+			[...nodes.current].map(([key, node]) => [key, node.getBoundingClientRect().left]),
+		);
+		positionsBefore.current = { lefts, movedKey };
+	}
+
+	// Slides the photos from their old places to the new ones, like dragging does; dnd-kit only
+	// animates its own drags
+	useLayoutEffect(() => {
+		const before = positionsBefore.current;
+		positionsBefore.current = undefined;
+		if (!before) return;
+		for (const [key, node] of nodes.current) {
+			const left = before.lefts.get(key);
+			if (left === undefined) continue;
+			const offset = left - node.getBoundingClientRect().left;
+			if (offset === 0) continue;
+			// Not in jsdom, which has no animations
+			const zIndex = key === before.movedKey ? 10 : 1;
+			node.animate?.(
+				[
+					{ transform: `translateX(${offset}px)`, zIndex },
+					{ transform: "translateX(0)", zIndex },
+				],
+				{ duration: 200, easing: "ease" },
+			);
+		}
+	}, [photos]);
 	// How the photo being moved was picked up; the keyboard gets its own visible instructions
 	const [dragMode, setDragMode] = useState<"pointer" | "keyboard">();
 	const isDragging = dragMode !== undefined;
 	// Kept with the submit count it appeared at, so saving the form clears it
 	const [error, setError] = useState<{ message: string; submitCount: number }>();
 	const visibleError = error?.submitCount === submitCount ? error.message : undefined;
+
+	/** Moves a photo from its menu and says where it went. */
+	function movePhotoTo(from: number, move: PhotoMove) {
+		notePositions(photos[from]?.key);
+		const moved = movePhoto(photos, from, move);
+		onChange(moved.photos);
+		setAnnouncement(photoMovedText(from, moved.to));
+	}
 
 	function showError(message: string | undefined) {
 		setError(message ? { message, submitCount } : undefined);
@@ -271,8 +388,14 @@ export default function PhotoField({ photos, onChange, submitCount }: Props) {
 											count={photos.length}
 											keyboard={dragMode === "keyboard"}
 											onRemove={() => {
+												notePositions();
 												onChange(photos.filter((other) => other !== photo));
 												showError(undefined);
+											}}
+											onMove={(move) => movePhotoTo(i, move)}
+											register={(node) => {
+												if (node) nodes.current.set(photo.key, node);
+												else nodes.current.delete(photo.key);
 											}}
 										/>
 									</div>
@@ -330,6 +453,9 @@ export default function PhotoField({ photos, onChange, submitCount }: Props) {
 				)}
 			</FieldDescription>
 			<FieldError errors={[visibleError ? { message: visibleError } : undefined]} />
+			<p aria-live="polite" className="sr-only">
+				{announcement}
+			</p>
 		</FieldSet>
 	);
 }

@@ -22,9 +22,18 @@ const saved: FormPhoto[] = [
 	{ key: "image-b", url: "https://example.com/b.jpg", imageId: "image-b" },
 ];
 
+const third: FormPhoto = { key: "image-c", url: "https://example.com/c.jpg", imageId: "image-c" };
+
+/** The labels of the open popover's arrows. */
+function arrows() {
+	return screen
+		.getAllByRole("button", { name: /nach (vorne|hinten) verschieben$/ })
+		.map((button) => button.getAttribute("aria-label"));
+}
+
 /** The field with its photos kept in state, like in the form. */
-function Field({ submitCount = 0 }: { submitCount?: number }) {
-	const [photos, setPhotos] = useState<FormPhoto[]>([]);
+function Field({ submitCount = 0, initial = [] }: { submitCount?: number; initial?: FormPhoto[] }) {
+	const [photos, setPhotos] = useState<FormPhoto[]>(initial);
 	return <PhotoField photos={photos} onChange={setPhotos} submitCount={submitCount} />;
 }
 
@@ -82,6 +91,72 @@ describe("PhotoField", () => {
 		await userEvent.keyboard("{Escape}");
 
 		expect(screen.getByText("Ziehe ein Foto, um es zu verschieben.")).toBeInTheDocument();
+	});
+
+	it("offers only the arrows that make sense in each photo's popover", async () => {
+		render(<PhotoField photos={[...saved, third]} onChange={vi.fn()} submitCount={0} />);
+
+		await userEvent.click(screen.getByRole("button", { name: "Foto 1 verschieben" }));
+		expect(arrows()).toEqual(["Foto 1 nach hinten verschieben"]);
+		await userEvent.keyboard("{Escape}");
+
+		await userEvent.click(screen.getByRole("button", { name: "Foto 2 verschieben" }));
+		expect(arrows()).toEqual([
+			"Foto 2 nach vorne verschieben",
+			"Foto 2 nach hinten verschieben",
+		]);
+		await userEvent.keyboard("{Escape}");
+
+		await userEvent.click(screen.getByRole("button", { name: "Foto 3 verschieben" }));
+		expect(arrows()).toEqual(["Foto 3 nach vorne verschieben"]);
+	});
+
+	it.each([
+		["nach vorne", ["image-b", "image-a", "image-c"], "Foto 2 ist jetzt Foto 1"],
+		["nach hinten", ["image-a", "image-c", "image-b"], "Foto 2 ist jetzt Foto 3"],
+	])("moves photo 2 %s and says where it went", async (direction, order, announcement) => {
+		const onChange = vi.fn();
+		render(<PhotoField photos={[...saved, third]} onChange={onChange} submitCount={0} />);
+
+		await userEvent.click(screen.getByRole("button", { name: "Foto 2 verschieben" }));
+		await userEvent.click(
+			screen.getByRole("button", { name: `Foto 2 ${direction} verschieben` }),
+		);
+
+		expect(onChange.mock.calls[0]?.[0].map((photo: FormPhoto) => photo.key)).toEqual(order);
+		expect(screen.getByText(announcement)).toBeInTheDocument();
+	});
+
+	it("closes the popover after a move, so the next one opens it again", async () => {
+		render(<Field initial={[...saved, third]} />);
+
+		await userEvent.click(screen.getByRole("button", { name: "Foto 3 verschieben" }));
+		await userEvent.click(
+			screen.getByRole("button", { name: "Foto 3 nach vorne verschieben" }),
+		);
+
+		expect(
+			screen.queryByRole("button", { name: /nach vorne verschieben/ }),
+		).not.toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole("button", { name: "Foto 2 verschieben" }));
+		await userEvent.click(
+			screen.getByRole("button", { name: "Foto 2 nach vorne verschieben" }),
+		);
+
+		expect(screen.getByRole("img", { name: "Foto 1 von 3, Titelbild" })).toHaveAttribute(
+			"src",
+			// next/image serves it through /_next/image?url=…
+			expect.stringContaining("c.jpg"),
+		);
+	});
+
+	it("has no move popover for a single photo", () => {
+		render(<PhotoField photos={[saved[0]!]} onChange={vi.fn()} submitCount={0} />);
+
+		expect(
+			screen.queryByRole("button", { name: "Foto 1 verschieben" }),
+		).not.toBeInTheDocument();
 	});
 
 	it("adds the chosen photos compressed", async () => {
