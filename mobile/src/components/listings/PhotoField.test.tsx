@@ -75,9 +75,9 @@ async function addFrom(source: PhotoSource) {
 }
 
 /** The field with its photos kept in state, like in the form. */
-function Field() {
+function Field({ submitCount = 0 }: { submitCount?: number }) {
 	const [photos, setPhotos] = useState<FormPhoto[]>([]);
-	return <PhotoField photos={photos} onChange={setPhotos} />;
+	return <PhotoField photos={photos} onChange={setPhotos} submitCount={submitCount} />;
 }
 
 beforeEach(() => {
@@ -120,6 +120,26 @@ describe("PhotoField", () => {
 		expect(screen.queryByRole("button", { name: "Foto hinzufügen" })).not.toBeOnTheScreen();
 	});
 
+	it("clears the error when a photo is removed", async () => {
+		pickerReturns("a", "b", "c", "d");
+		await render(<Field />);
+		await addFrom("library");
+
+		await userEvent.press(screen.getByRole("button", { name: "Foto 1 entfernen" }));
+
+		expect(screen.queryByText("Du kannst maximal 3 Fotos hinzufügen.")).not.toBeOnTheScreen();
+	});
+
+	it("clears the error when the form is submitted", async () => {
+		pickerReturns("a", "b", "c", "d");
+		const { rerender } = await render(<Field />);
+		await addFrom("library");
+
+		await rerender(<Field submitCount={1} />);
+
+		expect(screen.queryByText("Du kannst maximal 3 Fotos hinzufügen.")).not.toBeOnTheScreen();
+	});
+
 	it("only lets the picker choose the photos still allowed", async () => {
 		pickerReturns("a");
 		await render(<Field />);
@@ -135,7 +155,13 @@ describe("PhotoField", () => {
 
 	it("removes the photo whose button was pressed", async () => {
 		const onChange = jest.fn();
-		await render(<PhotoField photos={[{ uri: "a" }, { uri: "b" }]} onChange={onChange} />);
+		await render(
+			<PhotoField
+				submitCount={0}
+				photos={[{ uri: "a" }, { uri: "b" }]}
+				onChange={onChange}
+			/>,
+		);
 
 		await userEvent.press(screen.getByRole("button", { name: "Foto 1 entfernen" }));
 
@@ -144,7 +170,7 @@ describe("PhotoField", () => {
 	});
 
 	it("shows the photos, then one add slot, and marks the first photo as the cover", async () => {
-		await render(<PhotoField photos={[{ uri: "a" }]} onChange={jest.fn()} />);
+		await render(<PhotoField submitCount={0} photos={[{ uri: "a" }]} onChange={jest.fn()} />);
 
 		expect(screen.getAllByRole("button", { name: "Foto hinzufügen" })).toHaveLength(1);
 		expect(screen.getAllByText("Titelbild")).toHaveLength(1);
@@ -169,17 +195,29 @@ describe("PhotoField", () => {
 	it("explains how to move photos once there are two", async () => {
 		const hint = /Halte ein Foto gedrückt, um es zu verschieben\./;
 		const { rerender } = await render(
-			<PhotoField photos={[{ uri: "a" }]} onChange={jest.fn()} />,
+			<PhotoField submitCount={0} photos={[{ uri: "a" }]} onChange={jest.fn()} />,
 		);
 		expect(screen.queryByText(hint)).not.toBeOnTheScreen();
 
-		await rerender(<PhotoField photos={[{ uri: "a" }, { uri: "b" }]} onChange={jest.fn()} />);
+		await rerender(
+			<PhotoField
+				submitCount={0}
+				photos={[{ uri: "a" }, { uri: "b" }]}
+				onChange={jest.fn()}
+			/>,
+		);
 
 		expect(screen.getByText(hint)).toBeOnTheScreen();
 	});
 
 	it("labels each photo with its place, the first as the cover", async () => {
-		await render(<PhotoField photos={[{ uri: "a" }, { uri: "b" }]} onChange={jest.fn()} />);
+		await render(
+			<PhotoField
+				submitCount={0}
+				photos={[{ uri: "a" }, { uri: "b" }]}
+				onChange={jest.fn()}
+			/>,
+		);
 
 		expect(screen.getByLabelText("Foto 1 von 2, Titelbild")).toBeOnTheScreen();
 		expect(screen.getByLabelText("Foto 2 von 2")).toBeOnTheScreen();
@@ -187,7 +225,11 @@ describe("PhotoField", () => {
 
 	it("offers screen reader moves only where the photo can go", async () => {
 		await render(
-			<PhotoField photos={[{ uri: "a" }, { uri: "b" }, { uri: "c" }]} onChange={jest.fn()} />,
+			<PhotoField
+				submitCount={0}
+				photos={[{ uri: "a" }, { uri: "b" }, { uri: "c" }]}
+				onChange={jest.fn()}
+			/>,
 		);
 
 		const actionsOf = (label: string) =>
@@ -217,6 +259,7 @@ describe("PhotoField", () => {
 			const onChange = jest.fn();
 			await render(
 				<PhotoField
+					submitCount={0}
 					photos={[{ uri: "a" }, { uri: "b" }, { uri: "c" }]}
 					onChange={onChange}
 				/>,

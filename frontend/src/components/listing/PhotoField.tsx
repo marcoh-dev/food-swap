@@ -20,6 +20,8 @@ import {
 type Props = {
 	photos: FormPhoto[];
 	onChange: (photos: FormPhoto[]) => void;
+	/** The form's submit count; an error from before the last submit no longer shows. */
+	submitCount: number;
 };
 
 const slotClassName = "size-24 rounded-md border-2 border-dashed border-border";
@@ -29,10 +31,16 @@ const focusClassName = "outline-none focus-visible:ring-2 focus-visible:ring-rin
  * Up to `LISTING_IMAGES_MAX` photos in fixed slots, like in the app: the first is the cover, the next
  * free slot adds photos. New photos are compressed right away and uploaded when the form is saved.
  */
-export default function PhotoField({ photos, onChange }: Props) {
+export default function PhotoField({ photos, onChange, submitCount }: Props) {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState<string>();
+	// Kept with the submit count it appeared at, so saving the form clears it
+	const [error, setError] = useState<{ message: string; submitCount: number }>();
+	const visibleError = error?.submitCount === submitCount ? error.message : undefined;
+
+	function showError(message: string | undefined) {
+		setError(message ? { message, submitCount } : undefined);
+	}
 
 	async function addPhotos(event: ChangeEvent<HTMLInputElement>) {
 		const chosen = checkChosenFiles(
@@ -41,7 +49,7 @@ export default function PhotoField({ photos, onChange }: Props) {
 		);
 		// Lets the same file be chosen again
 		event.target.value = "";
-		setError(chosen.error);
+		showError(chosen.error);
 		if (!chosen.files.length) return;
 
 		setLoading(true);
@@ -58,7 +66,7 @@ export default function PhotoField({ photos, onChange }: Props) {
 			);
 			onChange([...photos, ...added]);
 		} catch {
-			setError("Die Fotos konnten nicht geladen werden.");
+			showError("Die Fotos konnten nicht geladen werden.");
 		} finally {
 			setLoading(false);
 		}
@@ -95,9 +103,10 @@ export default function PhotoField({ photos, onChange }: Props) {
 								)}
 								<button
 									type="button"
-									onClick={() =>
-										onChange(photos.filter((other) => other !== photo))
-									}
+									onClick={() => {
+										onChange(photos.filter((other) => other !== photo));
+										showError(undefined);
+									}}
 									aria-label={`Foto ${i + 1} entfernen`}
 									className={cn(
 										"absolute top-1 right-1 rounded-full bg-overlay p-1 text-overlay-foreground",
@@ -151,7 +160,7 @@ export default function PhotoField({ photos, onChange }: Props) {
 			<FieldDescription id="photos-description">
 				Bis zu {LISTING_IMAGES_MAX} Fotos, das erste ist das Titelbild.
 			</FieldDescription>
-			<FieldError errors={[error ? { message: error } : undefined]} />
+			<FieldError errors={[visibleError ? { message: visibleError } : undefined]} />
 		</FieldSet>
 	);
 }

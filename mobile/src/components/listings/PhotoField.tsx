@@ -35,6 +35,8 @@ type Props = {
 	/** The photos in order; the first is the cover. */
 	photos: FormPhoto[];
 	onChange: (photos: FormPhoto[]) => void;
+	/** The form's submit count; an error from before the last submit no longer shows. */
+	submitCount: number;
 };
 
 // The slots' size-24 and gap-3, which the sortable grid needs as numbers
@@ -99,9 +101,11 @@ async function launchCamera() {
  * with screen reader actions. The next free slot opens a sheet to choose from the gallery or take
  * a photo; new photos are compressed right away.
  */
-export function PhotoField({ photos, onChange }: Props) {
+export function PhotoField({ photos, onChange, submitCount }: Props) {
 	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState<string>();
+	// Kept with the submit count it appeared at, so saving the form clears it
+	const [error, setError] = useState<{ message: string; submitCount: number }>();
+	const visibleError = error?.submitCount === submitCount ? error.message : undefined;
 	const [isDragging, setIsDragging] = useState(false);
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const spaceLeft = LISTING_IMAGES_MAX - photos.length;
@@ -116,8 +120,12 @@ export function PhotoField({ photos, onChange }: Props) {
 		AccessibilityInfo.announceForAccessibility(`Foto ${from + 1} ist jetzt Foto ${to + 1}`);
 	}
 
+	function showError(message: string | undefined) {
+		setError(message ? { message, submitCount } : undefined);
+	}
+
 	async function addPhotos(source: PhotoSource) {
-		setError(undefined);
+		showError(undefined);
 		setLoading(true);
 		try {
 			const result =
@@ -134,7 +142,7 @@ export function PhotoField({ photos, onChange }: Props) {
 
 			// Older Android versions ignore the limit
 			if (result.assets.length > spaceLeft) {
-				setError(`Du kannst maximal ${LISTING_IMAGES_MAX} Fotos hinzufügen.`);
+				showError(`Du kannst maximal ${LISTING_IMAGES_MAX} Fotos hinzufügen.`);
 			}
 			const picked = result.assets.slice(0, spaceLeft);
 			const compressed = await Promise.all(picked.map((asset) => compressPhoto(asset.uri)));
@@ -142,7 +150,7 @@ export function PhotoField({ photos, onChange }: Props) {
 			result.assets.forEach((asset) => deletePhoto(asset.uri));
 			onChange([...photos, ...compressed.map((photo) => ({ uri: photo.uri }))]);
 		} catch {
-			setError(
+			showError(
 				source === "camera"
 					? "Das Foto konnte nicht geladen werden."
 					: "Die Fotos konnten nicht geladen werden.",
@@ -159,7 +167,7 @@ export function PhotoField({ photos, onChange }: Props) {
 				`Bis zu ${LISTING_IMAGES_MAX} Fotos, das erste ist das Titelbild.` +
 				(photos.length > 1 ? "\nHalte ein Foto gedrückt, um es zu verschieben." : "")
 			}
-			error={error}
+			error={visibleError}
 		>
 			{/* The 3 slots stay in place; the photos lie above them, so nothing jumps while they move */}
 			<View>
@@ -255,6 +263,7 @@ export function PhotoField({ photos, onChange }: Props) {
 										onPress={() => {
 											discardPhoto(photo);
 											onChange(photos.filter((other) => other !== photo));
+											showError(undefined);
 										}}
 									/>
 								</View>

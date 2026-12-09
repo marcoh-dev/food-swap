@@ -160,7 +160,11 @@ export default function ListingForm({
 							</Field>
 						)}
 					/>
-					<PhotoField photos={photos} onChange={setPhotos} />
+					<PhotoField
+						photos={photos}
+						onChange={setPhotos}
+						submitCount={form.formState.submitCount}
+					/>
 					<Controller
 						name="placeId"
 						control={form.control}
