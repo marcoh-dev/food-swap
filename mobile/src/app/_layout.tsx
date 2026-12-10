@@ -9,6 +9,7 @@ import { useFonts } from "expo-font";
 import { NavigationBar } from "expo-navigation-bar";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useTranslation } from "react-i18next";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -49,6 +50,7 @@ syncOnlineStatus();
 setUpNotifications();
 
 export default function RootLayout() {
+	const { t } = useTranslation();
 	const isDark = useColorScheme() === "dark";
 	const baseTheme = isDark ? DarkTheme : DefaultTheme;
 	const background = useThemeColor("--background");
@@ -136,7 +138,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Anmelden",
+												title: t("auth.login.title"),
 												headerLeft: () => <CloseButton />,
 											}}
 										/>
@@ -145,7 +147,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Registrieren",
+												title: t("auth.registration.title"),
 												headerLeft: () => <CloseButton />,
 											}}
 										/>

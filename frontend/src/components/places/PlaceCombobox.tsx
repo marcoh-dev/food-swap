@@ -1,10 +1,10 @@
 "use client";
 
-import { LOCATION_FAILED_MESSAGE, MISSING_PLACE_MESSAGE } from "@food-swap/shared/messages";
 import { formatPlace, roundCoordinate } from "@food-swap/shared/places";
 import type { Place } from "@food-swap/shared/types";
 import { cn } from "cn";
 import { LocateFixedIcon, MapPinIcon, XIcon } from "lucide-react";
+import { useT } from "next-i18next/client";
 import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 
 import { findNearestPlaceAction, searchPlacesAction } from "@/app/actions";
@@ -67,6 +67,7 @@ export default function PlaceCombobox({
 	onPlaceChange,
 	onQueryChange,
 }: Props) {
+	const { t } = useT();
 	const inputId = useId();
 	const listId = useId();
 	const hintId = useId();
@@ -101,8 +102,8 @@ export default function PlaceCombobox({
 		!selectedPlace && (required || (requireSelection && trimmedQuery !== ""));
 
 	useEffect(() => {
-		inputRef.current?.setCustomValidity(isMissingSelection ? MISSING_PLACE_MESSAGE : "");
-	}, [isMissingSelection]);
+		inputRef.current?.setCustomValidity(isMissingSelection ? t("places.missing") : "");
+	}, [isMissingSelection, t]);
 
 	useEffect(() => {
 		if (!isOpen || !canSearch) return;
@@ -192,13 +193,13 @@ export default function PlaceCombobox({
 
 	function failLocating() {
 		cancelLocating();
-		setLocationError(LOCATION_FAILED_MESSAGE);
+		setLocationError(t("places.locationFailed"));
 	}
 
 	function locateUser() {
 		if (isLocating) return;
 		if (!navigator.geolocation) {
-			setLocationError(LOCATION_FAILED_MESSAGE);
+			setLocationError(t("places.locationFailed"));
 			return;
 		}
 
@@ -218,7 +219,7 @@ export default function PlaceCombobox({
 				if (locationAttemptRef.current !== attempt) return;
 				setIsLocating(false);
 				if (response.data) selectPlace(response.data);
-				else setLocationError(LOCATION_FAILED_MESSAGE);
+				else setLocationError(t("places.locationFailed"));
 			},
 			() => {
 				if (locationAttemptRef.current === attempt) failLocating();
