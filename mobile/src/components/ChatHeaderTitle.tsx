@@ -20,7 +20,7 @@ export function ChatHeaderTitle({ chat }: { chat: ChatDetail | undefined }) {
 	const { width } = useWindowDimensions();
 
 	if (!chat) {
-		return <Text className="font-semibold">Chat</Text>;
+		return <Text className="font-semibold">{t("chats.chat")}</Text>;
 	}
 
 	const { listingId } = chat;
@@ -45,7 +45,7 @@ export function ChatHeaderTitle({ chat }: { chat: ChatDetail | undefined }) {
 			{listingId ? (
 				<Pressable
 					accessibilityRole="link"
-					accessibilityHint="Öffnet das Angebot"
+					accessibilityHint={t("listings.openHint")}
 					hitSlop={8}
 					onPress={() => router.push(`/listings/${listingId}`)}
 				>

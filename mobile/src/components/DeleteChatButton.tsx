@@ -1,4 +1,5 @@
 import { SymbolView } from "expo-symbols";
+import { useTranslation } from "react-i18next";
 import { Alert, Platform, Pressable } from "react-native";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -10,18 +11,15 @@ type DeleteChatButtonProps = {
 
 /** Header button that asks before deleting a chat, with the same texts as the web. */
 export function DeleteChatButton({ onDelete, disabled }: DeleteChatButtonProps) {
+	const { t } = useTranslation();
 	const foreground = useThemeColor("--foreground");
 	const mutedForeground = useThemeColor("--muted-foreground");
 
 	function confirm() {
-		Alert.alert(
-			"Diesen Chat löschen?",
-			"Der Chat verschwindet aus deiner Liste. Die andere Person behält ihn, bis sie ihn auch löscht.",
-			[
-				{ text: "Abbrechen", style: "cancel" },
-				{ text: "Löschen", style: "destructive", onPress: onDelete },
-			],
-		);
+		Alert.alert(t("chats.delete.question"), t("chats.delete.text"), [
+			{ text: t("common.cancel"), style: "cancel" },
+			{ text: t("chats.delete.confirm"), style: "destructive", onPress: onDelete },
+		]);
 	}
 
 	return (
@@ -29,7 +27,7 @@ export function DeleteChatButton({ onDelete, disabled }: DeleteChatButtonProps) 
 			onPress={confirm}
 			disabled={disabled}
 			accessibilityRole="button"
-			accessibilityLabel="Chat löschen"
+			accessibilityLabel={t("chats.delete.label")}
 			accessibilityState={{ disabled }}
 			hitSlop={8}
 		>

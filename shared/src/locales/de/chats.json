@@ -71,5 +71,6 @@
 		"later": "Später",
 		"channel": "Chat-Nachrichten"
 	},
-	"conversation": "Unterhaltung"
+	"conversation": "Unterhaltung",
+	"chat": "Chat"
 }

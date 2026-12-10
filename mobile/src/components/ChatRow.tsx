@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /** What a screen reader reads for a chat row, e.g. "Ungelesen, Jana, Äpfel, Hallo, 14:05". */
 export function chatRowLabel(chat: ChatListItem) {
 	return [
-		chat.unread ? "Ungelesen" : null,
+		chat.unread ? t("chats.unread") : null,
 		chat.otherName ?? t("common.deletedAccount"),
 		chat.listingTitle ?? t("common.deletedListing"),
 		chat.lastMessage,

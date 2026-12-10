@@ -87,8 +87,7 @@ function Conversation() {
 	function removeChat(chatId: string) {
 		deleteChat.mutate(chatId, {
 			onSuccess: () => router.dismissTo("/chats"),
-			onError: () =>
-				Alert.alert("Der Chat konnte nicht gelöscht werden.", "Versuche es nochmal."),
+			onError: () => Alert.alert(t("chats.errors.delete")),
 		});
 	}
 
@@ -118,20 +117,14 @@ function Conversation() {
 	}
 
 	const errorNotice = isOnline && isError && (
-		<ServerErrorNotice
-			message={
-				chat
-					? "Der Chat konnte nicht aktualisiert werden."
-					: "Der Chat konnte nicht geladen werden."
-			}
-		>
+		<ServerErrorNotice message={chat ? t("chats.errors.refresh") : t("chats.errors.load")}>
 			<Button
 				variant="outline"
 				className="self-start"
 				disabled={isFetching}
 				onPress={() => void refetch()}
 			>
-				<Text>Erneut versuchen</Text>
+				<Text>{t("common.retry")}</Text>
 			</Button>
 		</ServerErrorNotice>
 	);
@@ -169,8 +162,8 @@ function Conversation() {
 				<View className="border-t border-border px-4 pt-4 pb-safe-offset-4">
 					<Notice
 						icon={{ ios: "info.circle", android: "info" }}
-						title="Antworten nicht möglich"
-						message="Die andere Person hat ihr Konto gelöscht. Du kannst nicht mehr antworten."
+						title={t("chats.cannotReply.title")}
+						message={t("chats.cannotReply.text")}
 					/>
 				</View>
 			)}
@@ -180,14 +173,15 @@ function Conversation() {
 }
 
 function ChatNotFound() {
+	const { t } = useTranslation();
 	const router = useRouter();
 
 	return (
 		<StateScreen>
-			<Text variant="h2">Chat nicht gefunden</Text>
-			<Text variant="muted">Diesen Chat gibt es nicht oder nicht mehr.</Text>
+			<Text variant="h2">{t("chats.notFound.title")}</Text>
+			<Text variant="muted">{t("chats.notFound.text")}</Text>
 			<Button className="self-start" onPress={() => router.dismissTo("/chats")}>
-				<Text>Zu den Chats</Text>
+				<Text>{t("chats.notFound.back")}</Text>
 			</Button>
 		</StateScreen>
 	);

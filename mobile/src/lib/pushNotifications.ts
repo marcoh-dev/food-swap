@@ -1,3 +1,4 @@
+import { i18n } from "@food-swap/shared/i18n";
 import { isRunningInExpoGo } from "expo";
 import Constants from "expo-constants";
 import {
@@ -46,7 +47,7 @@ export function setUpNotifications() {
 	// Only needed for push; Expo Go on Android rejects creating it
 	if (PUSH_SUPPORTED) {
 		setNotificationChannelAsync(CHAT_CHANNEL_ID, {
-			name: "Chat-Nachrichten",
+			name: i18n.t("chats.push.channel"),
 			importance: AndroidImportance.HIGH,
 		}).catch((error: unknown) => {
 			console.warn("The notification channel could not be created.", error);
@@ -107,22 +108,24 @@ export async function unregisterFromPush() {
 
 // Pushes are only sent for chat messages, so both texts are about messages
 const EXPLANATIONS = {
-	message:
-		"Erfahre sofort, wenn dir jemand schreibt. Du kannst das jederzeit in deinem Profil ändern.",
-	listing:
-		"Erfahre sofort, wenn dir jemand zu deinem Angebot schreibt. Du kannst das jederzeit in deinem Profil ändern.",
-};
+	message: "chats.push.text",
+	listing: "chats.push.textListing",
+} as const;
 
 type AskReason = keyof typeof EXPLANATIONS;
 
 function confirmAsking(reason: AskReason) {
 	return new Promise<boolean>((resolve) => {
 		Alert.alert(
-			"Benachrichtigungen aktivieren?",
-			EXPLANATIONS[reason],
+			i18n.t("chats.push.question"),
+			i18n.t(EXPLANATIONS[reason]),
 			[
-				{ text: "Später", style: "cancel", onPress: () => resolve(false) },
-				{ text: "Aktivieren", onPress: () => resolve(true) },
+				{
+					text: i18n.t("chats.push.later"),
+					style: "cancel",
+					onPress: () => resolve(false),
+				},
+				{ text: i18n.t("chats.push.enable"), onPress: () => resolve(true) },
 			],
 			// Closing the alert with the back button counts as "Später"
 			{ cancelable: true, onDismiss: () => resolve(false) },
