@@ -23,7 +23,8 @@
 		"./toasts": "./src/toasts.ts",
 		"./listing-status": "./src/listingStatus.ts",
 		"./photo-moves": "./src/photoMoves.ts",
-		"./i18n": "./src/i18n.ts"
+		"./i18n": "./src/i18n.ts",
+		"./listing-count": "./src/listingCount.ts"
 	},
 	"scripts": {
 		"lint": "eslint .",

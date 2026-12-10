@@ -37,5 +37,100 @@
 		"forward": "Nach vorne verschieben",
 		"backward": "Nach hinten verschieben",
 		"moved": "Foto {{from}} ist jetzt Foto {{to}}"
+	},
+	"heading": "Angebote",
+	"count_one": "{{count}} Angebot",
+	"count_other": "{{count}} Angebote",
+	"results": {
+		"term": "für „{{term}}“",
+		"category": "in der Kategorie „{{category}}“",
+		"place": "in „{{place}}“"
+	},
+	"empty": "Gerade gibt es keine Angebote.",
+	"noResults": "Keine Angebote gefunden. Versuche, deine Suche anzupassen.",
+	"noFilterResults": "Keine Angebote passen zu deinen Filtern.",
+	"loadError": "Die Angebote konnten nicht geladen werden.",
+	"refreshError": "Die Angebote konnten nicht aktualisiert werden. Du siehst den Stand von {{time}}.",
+	"loadMoreError": "Weitere Angebote konnten nicht geladen werden.",
+	"loadMoreOffline": "Weitere Angebote werden geladen, sobald du wieder online bist.",
+	"openHint": "Öffnet das Angebot",
+	"sections": {
+		"nearby": "In deiner Nähe",
+		"fresh": "Frisch geteilt"
+	},
+	"unavailable": "Dieses Angebot ist nicht mehr verfügbar.",
+	"detail": {
+		"loadError": "Das Angebot konnte nicht geladen werden.",
+		"refreshError": "Das Angebot konnte nicht aktualisiert werden.",
+		"createdOn": "Eingestellt am {{date}}",
+		"backToProfile": "Zurück zum Profil",
+		"backToListings": "Zurück zu allen Angeboten",
+		"loginToWrite": "Melde dich an, um {{name}} zu schreiben."
+	},
+	"notFound": {
+		"title": "Angebot nicht gefunden",
+		"text": "Dieses Angebot gibt es nicht oder nicht mehr.",
+		"back": "Zu den Angeboten"
+	},
+	"photos": {
+		"photoOf": "Foto {{index}} von {{count}}: {{title}}",
+		"show": "Foto {{index}} von {{count}} anzeigen"
+	},
+	"owner": {
+		"edit": "Bearbeiten",
+		"delete": "Löschen",
+		"statusLabel": "Status: {{status}}",
+		"deleteQuestion": "Angebot wirklich löschen?",
+		"deleteText": "Dieser Schritt kann nicht rückgängig gemacht werden.",
+		"deleteConfirm": "Endgültig löschen",
+		"statusError": "Der Status konnte nicht geändert werden. Bitte versuche es später noch mal."
+	},
+	"filter": {
+		"label": "Filter",
+		"labelActive": "Filter, {{count}} aktiv",
+		"matches": "{{count}} Treffer",
+		"close": "Filter schließen",
+		"category": "Kategorie",
+		"chooseCategory": "Kategorie wählen",
+		"allCategories": "Alle Kategorien",
+		"tags": "Tags",
+		"reset": "Filter zurücksetzen"
+	},
+	"sortLabel": "Sortierung: {{sort}}",
+	"view": {
+		"list": "Liste",
+		"grid": "Raster",
+		"choose": "Ansicht wählen, aktuell: {{view}}"
+	},
+	"search": {
+		"place": "Ort",
+		"radius": "Umkreis",
+		"submit": "Suchen",
+		"term": "Suchbegriff",
+		"termPlaceholder": "Wonach suchst du?",
+		"clearTerm": "Suchbegriff löschen",
+		"openHint": "Öffnet die Suche",
+		"adjust": "Suche anpassen"
+	},
+	"map": {
+		"loading": "Karte wird geladen",
+		"unavailable": "Karte aktuell nicht verfügbar",
+		"showMyLocation": "Meinen Standort zeigen",
+		"showGermany": "Ganz Deutschland zeigen",
+		"openSettings": "Einstellungen öffnen",
+		"locationFailed": "Standort konnte nicht ermittelt werden. Prüfe deine Standorteinstellungen und versuche es erneut.",
+		"markerLabel": "{{listings}} in {{postalCode}}",
+		"previewOf": "Angebot {{index}} von {{count}}",
+		"previewPlace": "{{listing}} in {{place}}",
+		"closePreview": "Vorschau schließen",
+		"previous": "Vorheriges Angebot",
+		"next": "Nächstes Angebot",
+		"consentTitle": "Karte von OpenFreeMap",
+		"consentText": "Die Karte wird von einem externen Server (OpenFreeMap) geladen. Dabei werden deine IP-Adresse und der angezeigte Kartenausschnitt übertragen. Deinen Standort selbst speichert FoodSwap nicht.",
+		"consentLoad": "Karte laden",
+		"expoGo": "Die Karte ist nur in der installierten App verfügbar,\nnicht in Expo Go.",
+		"sources": "Kartendaten",
+		"attribution": "Kartendaten: OpenFreeMap, OpenMapTiles, OpenStreetMap",
+		"attributionHint": "Zeigt die Quellen der Karte"
 	}
 }
