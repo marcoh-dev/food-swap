@@ -1,11 +1,16 @@
-"use client";
-
 import { ArrowLeftIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useT } from "next-i18next/client";
 
-export default function NotFound() {
-	const { t } = useT();
+import { getT } from "@/lib/i18n.server";
+
+export async function generateMetadata(): Promise<Metadata> {
+	const { t } = await getT();
+	return { title: t("listings.notFound.title") };
+}
+
+export default async function NotFound() {
+	const { t } = await getT();
 
 	return (
 		<div>
