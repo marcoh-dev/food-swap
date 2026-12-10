@@ -1,4 +1,5 @@
 import { isRunningInExpoGo } from "expo";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { Text } from "@/components/ui/text";
@@ -8,11 +9,12 @@ import { Text } from "@/components/ui/text";
  * as it's imported there. So ListingsMap is only loaded outside Expo Go.
  */
 export function MapSection() {
+	const { t } = useTranslation();
 	if (isRunningInExpoGo()) {
 		return (
 			<View className="items-center rounded-xl border border-border bg-muted p-6">
 				<Text variant="muted" className="text-center">
-					{"Die Karte ist nur in der installierten App verfügbar,\nnicht in Expo Go."}
+					{t("listings.map.expoGo")}
 				</Text>
 			</View>
 		);

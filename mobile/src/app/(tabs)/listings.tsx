@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import Carousel from "@/components/Carousel";
@@ -9,9 +10,10 @@ import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { Text } from "@/components/ui/text";
 
 export default function Listings() {
+	const { t } = useTranslation();
 	return (
 		<ListingsList
-			emptyText="Gerade gibt es keine Angebote."
+			emptyText={t("listings.empty")}
 			header={
 				<>
 					<View className="flex-row items-center gap-5">
@@ -28,11 +30,11 @@ export default function Listings() {
 					<CategoryRow />
 					<Carousel />
 					<Text variant="h2" className="mt-2 -mb-2 font-heading text-section">
-						In deiner Nähe
+						{t("listings.sections.nearby")}
 					</Text>
 					<MapSection />
 					<Text variant="h2" className="mt-2 -mb-2 font-heading text-section">
-						Frisch geteilt
+						{t("listings.sections.fresh")}
 					</Text>
 				</>
 			}

@@ -40,7 +40,9 @@ export default function ListingStatusMenu({ status, onStatusChange, onDeleteClic
 				<Button
 					variant="outline"
 					disabled={status === "pending"}
-					aria-label={`Status: ${t(`listings.status.${status}`)}`}
+					aria-label={t("listings.owner.statusLabel", {
+						status: t(`listings.status.${status}`),
+					})}
 				>
 					{t(`listings.status.${status}`)}
 					<ChevronDownIcon aria-hidden="true" />
@@ -64,7 +66,7 @@ export default function ListingStatusMenu({ status, onStatusChange, onDeleteClic
 				<DropdownMenuSeparator />
 				<DropdownMenuItem variant="destructive" onClick={onDeleteClick}>
 					<Trash2Icon aria-hidden="true" />
-					Löschen
+					{t("listings.owner.delete")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

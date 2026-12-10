@@ -1,3 +1,4 @@
+import { formatListingCount } from "@food-swap/shared/listing-count";
 import { badgeStatuses } from "@food-swap/shared/listing-status";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
 import { Link, router, useNavigation } from "expo-router";
@@ -30,7 +31,7 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
-import { formatListingCount, listingImageUrl } from "@/lib/listing";
+import { listingImageUrl } from "@/lib/listing";
 import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
 import { cn } from "@/lib/utils";
 
@@ -164,8 +165,8 @@ export function ListingsList({
 		<ServerErrorNotice
 			message={
 				data
-					? `Die Angebote konnten nicht aktualisiert werden. Du siehst den Stand von ${formatLoadedAt(dataUpdatedAt)}.`
-					: "Die Angebote konnten nicht geladen werden."
+					? t("listings.refreshError", { time: formatLoadedAt(dataUpdatedAt) })
+					: t("listings.loadError")
 			}
 		>
 			<Button
@@ -174,7 +175,7 @@ export function ListingsList({
 				disabled={isFetching}
 				onPress={() => void reload()}
 			>
-				<Text>Erneut versuchen</Text>
+				<Text>{t("common.retry")}</Text>
 			</Button>
 		</ServerErrorNotice>
 	);
@@ -224,10 +225,10 @@ export function ListingsList({
 		footer = (
 			<>
 				<Text variant="muted" className="text-center">
-					Weitere Angebote konnten nicht geladen werden.
+					{t("listings.loadMoreError")}
 				</Text>
 				<Button variant="outline" onPress={() => void fetchNextPage()}>
-					<Text>Erneut versuchen</Text>
+					<Text>{t("common.retry")}</Text>
 				</Button>
 			</>
 		);
@@ -235,7 +236,7 @@ export function ListingsList({
 		// Offline, loading the next page waits (TanStack pauses it) and continues once back online
 		footer = (
 			<Text variant="muted" className="text-center">
-				Weitere Angebote werden geladen, sobald du wieder online bist.
+				{t("listings.loadMoreOffline")}
 			</Text>
 		);
 	} else if (hasNextPage) {
@@ -357,7 +358,7 @@ export function ListingsList({
 							<Pressable
 								accessibilityRole="button"
 								accessibilityLabel={item.title}
-								accessibilityHint="Öffnet das Angebot"
+								accessibilityHint={t("listings.openHint")}
 							>
 								{({ pressed }) => (
 									// Dimmed while the previous sort order is shown and the new one loads (or waits

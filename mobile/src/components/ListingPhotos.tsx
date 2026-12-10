@@ -1,6 +1,7 @@
 import type { ListingImage } from "@food-swap/shared/types";
 import { Image } from "expo-image";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
@@ -15,6 +16,7 @@ type Props = {
 
 /** A listing's photos to swipe through, with dots when there's more than one; fills its parent. */
 export function ListingPhotos({ images, title }: Props) {
+	const { t } = useTranslation();
 	const [size, setSize] = useState({ width: 0, height: 0 });
 	const [index, setIndex] = useState(0);
 
@@ -49,7 +51,11 @@ export function ListingPhotos({ images, title }: Props) {
 						accessible
 						accessibilityLabel={
 							images.length > 1
-								? `Foto ${i + 1} von ${images.length}: ${title}`
+								? t("listings.photos.photoOf", {
+										index: i + 1,
+										count: images.length,
+										title,
+									})
 								: title
 						}
 					/>

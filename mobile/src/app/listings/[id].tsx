@@ -94,11 +94,7 @@ export default function ListingDetail() {
 
 	const errorNotice = isOnline && isError && (
 		<ServerErrorNotice
-			message={
-				listing
-					? "Das Angebot konnte nicht aktualisiert werden."
-					: "Das Angebot konnte nicht geladen werden."
-			}
+			message={listing ? t("listings.detail.refreshError") : t("listings.detail.loadError")}
 		>
 			<Button
 				variant="outline"
@@ -106,7 +102,7 @@ export default function ListingDetail() {
 				disabled={isFetching}
 				onPress={() => void refetch()}
 			>
-				<Text>Erneut versuchen</Text>
+				<Text>{t("common.retry")}</Text>
 			</Button>
 		</ServerErrorNotice>
 	);
@@ -185,7 +181,7 @@ export default function ListingDetail() {
 					{isUnavailable && (
 						<View className="pointer-events-none absolute inset-0 items-center justify-center bg-gray-500/60 p-4">
 							<Text className="text-center font-semibold text-white">
-								Dieses Angebot ist nicht mehr verfügbar.
+								{t("listings.unavailable")}
 							</Text>
 						</View>
 					)}
@@ -195,7 +191,7 @@ export default function ListingDetail() {
 							{isExpired && (
 								<View className="rounded-full border border-border bg-muted px-2 py-0.5">
 									<Text className="font-medium text-xs text-muted-foreground">
-										Abgelaufen
+										{t("listings.endDate.expired")}
 									</Text>
 								</View>
 							)}
@@ -241,14 +237,16 @@ export default function ListingDetail() {
 							icon={{ ios: "calendar", android: "calendar_today" }}
 							color={mutedForeground}
 						>
-							{`Eingestellt am ${formatDate(listing.createdAt)}`}
+							{t("listings.detail.createdOn", {
+								date: formatDate(listing.createdAt),
+							})}
 						</MetaRow>
 						{isOwner && (
 							<MetaRow
 								icon={{ ios: "timer", android: "timer" }}
 								color={mutedForeground}
 							>
-								{`Bis ${formatDate(listing.endDate)}`}
+								{t("listings.endDate.until", { date: formatDate(listing.endDate) })}
 							</MetaRow>
 						)}
 						{deletionLabel && (
@@ -299,14 +297,14 @@ export default function ListingDetail() {
 
 					{!isLoggedIn && (
 						<View className="gap-3 rounded-lg bg-muted p-4">
-							<Text>Melde dich an, um {ownerName} zu schreiben.</Text>
+							<Text>{t("listings.detail.loginToWrite", { name: ownerName })}</Text>
 							{/* The login modal closes with router.back(), so you're back here afterwards */}
 							<Button
 								variant="outline"
 								className="self-start"
 								onPress={() => router.push("/login")}
 							>
-								<Text>Anmelden</Text>
+								<Text>{t("auth.login.submit")}</Text>
 							</Button>
 						</View>
 					)}
@@ -337,14 +335,15 @@ function MetaRow({
 }
 
 function ListingNotFound() {
+	const { t } = useTranslation();
 	const router = useRouter();
 
 	return (
 		<StateScreen>
-			<Text variant="h2">Angebot nicht gefunden</Text>
-			<Text variant="muted">Dieses Angebot gibt es nicht oder nicht mehr.</Text>
+			<Text variant="h2">{t("listings.notFound.title")}</Text>
+			<Text variant="muted">{t("listings.notFound.text")}</Text>
 			<Button className="self-start" onPress={() => router.dismissTo(HOME_ROUTE)}>
-				<Text>Zu den Angeboten</Text>
+				<Text>{t("listings.notFound.back")}</Text>
 			</Button>
 		</StateScreen>
 	);

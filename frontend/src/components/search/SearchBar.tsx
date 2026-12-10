@@ -4,11 +4,12 @@ import { searchListingAction } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { SEARCH_FORM_ID } from "@/lib/constants/listing.constants";
+import { getT } from "@/lib/i18n.server";
 
 import LocationRadiusSearch from "./LocationRadiusSearch";
 import TermSearch from "./TermSearch";
 
-export default function SearchBar({
+export default async function SearchBar({
 	defaultTerm = "",
 	defaultPlace = null,
 	defaultRadius,
@@ -25,6 +26,7 @@ export default function SearchBar({
 	sort?: SortOption;
 	view?: "grid" | "list";
 }) {
+	const { t } = await getT();
 	return (
 		<form
 			id={SEARCH_FORM_ID}
@@ -45,7 +47,7 @@ export default function SearchBar({
 					defaultRadius={defaultRadius}
 				/>
 				<Button type="submit" className="sm:w-auto">
-					Suchen
+					{t("listings.search.submit")}
 				</Button>
 			</FieldGroup>
 		</form>

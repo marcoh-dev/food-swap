@@ -63,7 +63,12 @@ export function ListingStatusMenu({ status, onStatusChange, onDelete, disabled }
 						/>
 					))}
 				<Divider />
-				<Button label="Löschen" role="destructive" systemImage="trash" onPress={onDelete} />
+				<Button
+					label={t("listings.owner.delete")}
+					role="destructive"
+					systemImage="trash"
+					onPress={onDelete}
+				/>
 			</Menu>
 		</Host>
 	);

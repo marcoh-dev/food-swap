@@ -1,5 +1,6 @@
 import { Link } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useTranslation } from "react-i18next";
 import { Pressable } from "react-native";
 
 import { Text } from "@/components/ui/text";
@@ -17,7 +18,9 @@ type Props = {
 };
 
 /** Looks like the search input, but opens the search form; no keyboard on the page itself. */
-export function SearchTrigger({ term, place, category, placeholder = "Wonach suchst du?" }: Props) {
+export function SearchTrigger({ term, place, category, placeholder }: Props) {
+	const { t } = useTranslation();
+	const label = placeholder ?? t("listings.search.termPlaceholder");
 	const mutedForeground = useThemeColor("--muted-foreground");
 
 	return (
@@ -34,8 +37,8 @@ export function SearchTrigger({ term, place, category, placeholder = "Wonach suc
 		>
 			<Pressable
 				accessibilityRole="button"
-				accessibilityLabel={placeholder}
-				accessibilityHint="Öffnet die Suche"
+				accessibilityLabel={label}
+				accessibilityHint={t("listings.search.openHint")}
 				// The input's look (components/ui/input.tsx)
 				className="h-10 flex-row items-center gap-2 rounded-md border border-input bg-background px-3 shadow-sm shadow-black/5 active:opacity-70 dark:bg-input/30"
 			>
@@ -49,7 +52,7 @@ export function SearchTrigger({ term, place, category, placeholder = "Wonach suc
 					numberOfLines={1}
 					className="flex-1 text-base leading-5 text-muted-foreground"
 				>
-					{placeholder}
+					{label}
 				</Text>
 			</Pressable>
 		</Link>

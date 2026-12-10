@@ -6,5 +6,8 @@
 		"yesterday": "Gestern",
 		"todayAt": "heute, {{time}}",
 		"yesterdayAt": "gestern, {{time}}"
-	}
+	},
+	"cancel": "Abbrechen",
+	"retry": "Erneut versuchen",
+	"offline": "Du bist offline. Versuche es noch mal, wenn du wieder online bist."
 }

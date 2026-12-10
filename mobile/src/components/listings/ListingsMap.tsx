@@ -1,3 +1,4 @@
+import { formatListingCount } from "@food-swap/shared/listing-count";
 import {
 	Camera,
 	type CameraRef,
@@ -9,6 +10,7 @@ import {
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ActivityIndicator, Linking, StyleSheet, View } from "react-native";
 
 import { MapAttribution } from "@/components/listings/MapAttribution";
@@ -21,7 +23,6 @@ import { useMapListings } from "@/hooks/useMapListings";
 import { useMapStyle } from "@/hooks/useMapStyle";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { getCurrentCoords, type LocationError } from "@/lib/currentPlace";
-import { formatListingCount } from "@/lib/listing";
 import { zoomToFit } from "@/lib/mapZoom";
 
 // Germany: west, south, east, north
@@ -37,18 +38,12 @@ const SELECTED_TOMATO_SIZE = { width: 44, height: 39 };
 // How long after a tomato tap the map ignores its own tap
 const MARKER_TAP_MS = 500;
 
-const LOCATION_BLOCKED_MESSAGE =
-	"Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.";
-
-// Not the shared message of the place field: the map has no field to type a place into
-const LOCATION_FAILED_MESSAGE =
-	"Standort konnte nicht ermittelt werden. Prüfe deine Standorteinstellungen und versuche es erneut.";
-
 /**
  * The offers on a map of Germany; "Meinen Standort zeigen" flies to the user's area. A tap on a
  * marker shows its offers at the bottom of the map.
  */
 export function ListingsMap() {
+	const { t } = useTranslation();
 	const foreground = useThemeColor("--foreground");
 	const cameraRef = useRef<CameraRef>(null);
 	// When a tomato was last tapped: the map gets the same tap, and mustn't close the preview then
@@ -85,9 +80,10 @@ export function ListingsMap() {
 	const [locationError, setLocationError] = useState<LocationError | null>(null);
 	const locationErrorText =
 		locationError === "blocked"
-			? LOCATION_BLOCKED_MESSAGE
+			? t("places.locationBlocked")
 			: locationError === "failed"
-				? LOCATION_FAILED_MESSAGE
+				? // Not the place field's message: the map has no field to type a place into
+					t("listings.map.locationFailed")
 				: null;
 
 	useEffect(() => {
@@ -176,7 +172,10 @@ export function ListingsMap() {
 									<View
 										accessible
 										accessibilityRole="button"
-										accessibilityLabel={`${formatListingCount(marker.listings.length)} in ${marker.postalCode}`}
+										accessibilityLabel={t("listings.map.markerLabel", {
+											listings: formatListingCount(marker.listings.length),
+											postalCode: marker.postalCode,
+										})}
 										accessibilityState={{ selected: isSelected }}
 										// The number on the tomato's red body, below the stem
 										className="items-center justify-center pt-[20%]"
@@ -208,7 +207,7 @@ export function ListingsMap() {
 						<ActivityIndicator
 							size="large"
 							color={foreground}
-							accessibilityLabel="Karte wird geladen"
+							accessibilityLabel={t("listings.map.loading")}
 						/>
 					</View>
 				)}
@@ -216,7 +215,7 @@ export function ListingsMap() {
 					<View pointerEvents="none" className="absolute inset-x-0 bottom-3 items-center">
 						<View className="rounded-full bg-background/90 px-3 py-1 shadow-sm">
 							<Text className="text-body-small text-foreground">
-								Gerade gibt es keine Angebote.
+								{t("listings.empty")}
 							</Text>
 						</View>
 					</View>
@@ -224,7 +223,7 @@ export function ListingsMap() {
 				{(isStyleUnavailable || hasMapFailed) && (
 					<View className="absolute inset-0 items-center justify-center bg-muted p-6">
 						<Text variant="muted" className="text-center">
-							Karte aktuell nicht verfügbar
+							{t("listings.map.unavailable")}
 						</Text>
 					</View>
 				)}
@@ -253,7 +252,7 @@ export function ListingsMap() {
 								variant="outline"
 								size="icon"
 								className="dark:bg-card-button"
-								accessibilityLabel="Meinen Standort zeigen"
+								accessibilityLabel={t("listings.map.showMyLocation")}
 								accessibilityState={{ busy: isLocating }}
 								disabled={isLocating}
 								onPress={() => void showMyArea()}
@@ -273,7 +272,7 @@ export function ListingsMap() {
 								variant="outline"
 								size="icon"
 								className="dark:bg-card-button"
-								accessibilityLabel="Ganz Deutschland zeigen"
+								accessibilityLabel={t("listings.map.showGermany")}
 								onPress={showGermany}
 							>
 								<SymbolView
@@ -296,7 +295,7 @@ export function ListingsMap() {
 							size="sm"
 							onPress={() => void Linking.openSettings()}
 						>
-							<Text>Einstellungen öffnen</Text>
+							<Text>{t("listings.map.openSettings")}</Text>
 						</Button>
 					) : null}
 				</View>

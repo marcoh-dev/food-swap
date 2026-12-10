@@ -34,7 +34,7 @@ export function ListingMapPreview({ listing, className }: Props) {
 			<Pressable
 				accessibilityRole="button"
 				accessibilityLabel={listing.title}
-				accessibilityHint="Öffnet das Angebot"
+				accessibilityHint={t("listings.openHint")}
 				className={cn("flex-row gap-3 rounded-xl bg-card p-2 active:opacity-70", className)}
 			>
 				{/* Rounded on all corners, like the image on the listing card */}

@@ -69,7 +69,7 @@ export default async function ListingMeta({
 				<span className="inline-flex items-center gap-1">
 					<TimerIcon className="size-4" aria-hidden="true" />
 					{dateVariant === "full"
-						? `Bis ${formatDate(listing.endDate)}`
+						? t("listings.endDate.until", { date: formatDate(listing.endDate) })
 						: getEndDateLabel(daysLeft, listing.endDate, dateVariant)}
 				</span>
 			)}
