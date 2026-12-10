@@ -60,7 +60,7 @@ export function ListingStatusMenu({ status, onStatusChange, onDelete, disabled }
 				</DropdownMenuRadioGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem variant="destructive" onPress={onDelete}>
-					<Text>Löschen</Text>
+					<Text>{t("listings.owner.delete")}</Text>
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

@@ -1,14 +1,15 @@
+import { formatListingCount } from "@food-swap/shared/listing-count";
 import { formatPlace } from "@food-swap/shared/places";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import { ListingMapPreview } from "@/components/listings/ListingMapPreview";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { formatListingCount } from "@/lib/listing";
 
 type Props = {
 	listings: ListingResponse[];
@@ -20,6 +21,7 @@ type Props = {
  * new key, so it starts at its first offer.
  */
 export function MapMarkerPreview({ listings, onClose }: Props) {
+	const { t } = useTranslation();
 	const foreground = useThemeColor("--foreground");
 	const [index, setIndex] = useState(0);
 	// After reloading, the marker can have fewer offers; then its last one shows
@@ -34,12 +36,20 @@ export function MapMarkerPreview({ listings, onClose }: Props) {
 			<View className="flex-row items-center justify-between px-1">
 				<Text className="text-xs text-muted-foreground">
 					{/* The shown offer's place: villages sharing a postal code have different names */}
-					{`${hasSeveral ? `Angebot ${shownIndex + 1} von ${listings.length}` : formatListingCount(1)} in ${formatPlace(listing.place)}`}
+					{t("listings.map.previewPlace", {
+						listing: hasSeveral
+							? t("listings.map.previewOf", {
+									index: shownIndex + 1,
+									count: listings.length,
+								})
+							: formatListingCount(1),
+						place: formatPlace(listing.place),
+					})}
 				</Text>
 				<Pressable
 					onPress={onClose}
 					accessibilityRole="button"
-					accessibilityLabel="Vorschau schließen"
+					accessibilityLabel={t("listings.map.closePreview")}
 					hitSlop={8}
 				>
 					<SymbolView
@@ -54,7 +64,7 @@ export function MapMarkerPreview({ listings, onClose }: Props) {
 					<Button
 						variant="ghost"
 						size="icon"
-						accessibilityLabel="Vorheriges Angebot"
+						accessibilityLabel={t("listings.map.previous")}
 						disabled={shownIndex === 0}
 						className="w-8"
 						onPress={() => setIndex(shownIndex - 1)}
@@ -71,7 +81,7 @@ export function MapMarkerPreview({ listings, onClose }: Props) {
 					<Button
 						variant="ghost"
 						size="icon"
-						accessibilityLabel="Nächstes Angebot"
+						accessibilityLabel={t("listings.map.next")}
 						disabled={shownIndex === listings.length - 1}
 						className="w-8"
 						onPress={() => setIndex(shownIndex + 1)}

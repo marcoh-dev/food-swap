@@ -1,6 +1,7 @@
 import { formatPlace } from "@food-swap/shared/places";
 import type { Place } from "@food-swap/shared/types";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Keyboard, View } from "react-native";
 
 import { PlacePicker } from "@/components/PlacePicker";
@@ -38,6 +39,7 @@ export function SearchBar({
 	defaultCategory = "",
 	autoFocus,
 }: Props) {
+	const { t } = useTranslation();
 	const [termInput, setTermInput] = useState(defaultTerm);
 	// The text in the place field and the place picked from its results; typing again unselects it
 	const [placeQuery, setPlaceQuery] = useState(defaultPlace ? formatPlace(defaultPlace) : "");
@@ -91,9 +93,9 @@ export function SearchBar({
 			/>
 			{categories && (
 				<Select
-					label="Kategorie"
+					label={t("listings.filter.category")}
 					options={[
-						{ value: ALL_CATEGORIES, label: "Alle Kategorien" },
+						{ value: ALL_CATEGORIES, label: t("listings.filter.allCategories") },
 						...categories?.map((item) => ({ value: item.slug, label: item.name })),
 					]}
 					value={category || ALL_CATEGORIES}
@@ -101,7 +103,7 @@ export function SearchBar({
 				/>
 			)}
 			<Button onPress={submitSearch}>
-				<Text>Suchen</Text>
+				<Text>{t("listings.search.submit")}</Text>
 			</Button>
 		</View>
 	);

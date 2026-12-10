@@ -1,3 +1,4 @@
+import { t } from "@food-swap/shared/i18n";
 import type { ReactNode } from "react";
 import { ActionSheetIOS, Linking } from "react-native";
 
@@ -13,8 +14,8 @@ export function MapSourcesSheet({ children }: Props) {
 	function open() {
 		ActionSheetIOS.showActionSheetWithOptions(
 			{
-				title: "Kartendaten",
-				options: [...MAP_SOURCES.map(({ label }) => label), "Abbrechen"],
+				title: t("listings.map.sources"),
+				options: [...MAP_SOURCES.map(({ label }) => label), t("common.cancel")],
 				cancelButtonIndex: MAP_SOURCES.length,
 			},
 			(index) => {

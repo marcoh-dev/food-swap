@@ -83,7 +83,8 @@
 		"deleteQuestion": "Angebot wirklich löschen?",
 		"deleteText": "Dieser Schritt kann nicht rückgängig gemacht werden.",
 		"deleteConfirm": "Endgültig löschen",
-		"statusError": "Der Status konnte nicht geändert werden. Bitte versuche es später noch mal."
+		"statusError": "Der Status konnte nicht geändert werden. Bitte versuche es später noch mal.",
+		"deleteError": "Das Angebot konnte nicht gelöscht werden."
 	},
 	"filter": {
 		"label": "Filter",
