@@ -1,8 +1,8 @@
-import { LOCATION_FAILED_MESSAGE } from "@food-swap/shared/messages";
 import { formatPlace } from "@food-swap/shared/places";
 import type { Place } from "@food-swap/shared/types";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	AccessibilityInfo,
 	ActivityIndicator,
@@ -32,9 +32,6 @@ type Props = {
 	ref?: (input: TextInputInstance | null) => void;
 };
 
-const LOCATION_BLOCKED_MESSAGE =
-	"Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.";
-
 function placeRegion(place: Place) {
 	return place.county.startsWith(place.state) ? place.county : `${place.county}, ${place.state}`;
 }
@@ -48,15 +45,16 @@ export function PlacePicker({
 	onSelect,
 	ref,
 }: Props) {
+	const { t } = useTranslation();
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const inputRef = useRef<TextInputInstance | null>(null);
 	const isOnline = useIsOnline();
 	const location = useCurrentPlace(onSelect);
 	const locationError =
 		location.error === "blocked"
-			? LOCATION_BLOCKED_MESSAGE
+			? t("places.locationBlocked")
 			: location.error === "failed"
-				? LOCATION_FAILED_MESSAGE
+				? t("places.locationFailed")
 				: null;
 	const { search, isOutdated, dimResults } = usePlaceSearch(query, { enabled: !selectedPlace });
 	const canSearch = !selectedPlace && query.trim().length >= MIN_PLACE_QUERY_LENGTH;

@@ -1,5 +1,6 @@
 import { SymbolView } from "expo-symbols";
 import { type ComponentProps, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable } from "react-native";
 
 import { TextField } from "@/components/TextField";
@@ -9,6 +10,7 @@ type Props = Omit<ComponentProps<typeof TextField>, "secureTextEntry" | "accesso
 
 /** A password field with a button that shows or hides the password, like the web's PasswordInput. */
 export function PasswordField(props: Props) {
+	const { t } = useTranslation();
 	const [isVisible, setIsVisible] = useState(false);
 	const mutedForeground = useThemeColor("--muted-foreground");
 
@@ -20,7 +22,9 @@ export function PasswordField(props: Props) {
 				<Pressable
 					onPress={() => setIsVisible((visible) => !visible)}
 					accessibilityRole="button"
-					accessibilityLabel={isVisible ? "Passwort verbergen" : "Passwort anzeigen"}
+					accessibilityLabel={
+						isVisible ? t("auth.password.hide") : t("auth.password.show")
+					}
 					hitSlop={8}
 					className="h-10 w-11 items-center justify-center"
 				>
