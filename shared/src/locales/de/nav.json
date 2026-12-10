@@ -1,6 +1,6 @@
 {
 	"openMenu": "Menü öffnen",
-	"home": "FoodSwap – Startseite",
+	"home": "$t(common.appName) – Startseite",
 	"description": "Tausche oder verschenke Lebensmittel in deiner Nähe.",
 	"allListings": "Alle Angebote",
 	"myChats": "Meine Chats",

@@ -1,4 +1,5 @@
 {
+	"appName": "FoodSwap",
 	"deletedAccount": "Gelöschtes Konto",
 	"deletedListing": "Gelöschtes Angebot",
 	"dates": {
@@ -24,7 +25,7 @@
 	"keepEditing": "Weiter bearbeiten",
 	"discard": "Verwerfen",
 	"serverUnreachable": "Der Server ist nicht erreichbar. Versuche es später nochmal.",
-	"appUnreachable": "FoodSwap ist gerade nicht erreichbar",
+	"appUnreachable": "$t(common.appName) ist gerade nicht erreichbar",
 	"errorPage": {
 		"title": "Da ist etwas schiefgelaufen.",
 		"text": "Es gibt gerade vorübergehende Probleme. Die Seite sollte in Kürze wieder verfügbar sein.",

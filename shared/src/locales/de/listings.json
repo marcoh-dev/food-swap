@@ -189,7 +189,7 @@
 		"previous": "Vorheriges Angebot",
 		"next": "Nächstes Angebot",
 		"consentTitle": "Karte von OpenFreeMap",
-		"consentText": "Die Karte wird von einem externen Server (OpenFreeMap) geladen. Dabei werden deine IP-Adresse und der angezeigte Kartenausschnitt übertragen. Deinen Standort selbst speichert FoodSwap nicht.",
+		"consentText": "Die Karte wird von einem externen Server (OpenFreeMap) geladen. Dabei werden deine IP-Adresse und der angezeigte Kartenausschnitt übertragen. Deinen Standort selbst speichert $t(common.appName) nicht.",
 		"consentLoad": "Karte laden",
 		"expoGo": "Die Karte ist nur in der installierten App verfügbar,\nnicht in Expo Go.",
 		"sources": "Kartendaten",

@@ -30,7 +30,7 @@
 		"hint": "Auf allen Geräten abmelden."
 	},
 	"delete": {
-		"leave": "FoodSwap verlassen?",
+		"leave": "$t(common.appName) verlassen?",
 		"button": "Konto löschen",
 		"title": "Konto wirklich löschen?",
 		"message": "Dieser Schritt kann nicht rückgängig gemacht werden.",
