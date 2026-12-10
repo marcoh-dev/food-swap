@@ -132,5 +132,10 @@
 		"sources": "Kartendaten",
 		"attribution": "Kartendaten: OpenFreeMap, OpenMapTiles, OpenStreetMap",
 		"attributionHint": "Zeigt die Quellen der Karte"
+	},
+	"tags": {
+		"label": "Tags",
+		"more_one": "{{count}} weiterer Tag",
+		"more_other": "{{count}} weitere Tags"
 	}
 }

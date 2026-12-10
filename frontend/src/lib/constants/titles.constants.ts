@@ -4,5 +4,4 @@ export const pageTitles = {
 	myProfile: "Mein Profil",
 	myChats: "Chats",
 	about: "Über uns",
-	listingNotFound: "Angebot nicht gefunden",
 } as const;

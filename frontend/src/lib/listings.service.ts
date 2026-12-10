@@ -1,3 +1,4 @@
+import { t } from "@food-swap/shared/i18n";
 import type {
 	ListingImage,
 	ListingResponse,
@@ -34,7 +35,7 @@ export async function getListings({
 	const response = await fetchAPI(
 		env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings?${query.toString()}`,
 	);
-	if (!response.ok) throw new Error("Die Angebote konnten nicht geladen werden.");
+	if (!response.ok) throw new Error(t("listings.loadError"));
 
 	const listingsData = await response.json();
 	return listingsData;
@@ -85,7 +86,7 @@ export async function getListingById(id: string): Promise<ListingResponse | unde
 
 	// 404: no such listing, 400: malformed ID; both show the not-found page
 	if (response.status === 404 || response.status === 400) return undefined;
-	if (!response.ok) throw new Error("Das Angebot konnte nicht geladen werden.");
+	if (!response.ok) throw new Error(t("listings.detail.loadError"));
 
 	return response.json();
 }
