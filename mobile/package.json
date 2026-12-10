@@ -10,6 +10,7 @@
 		"@hookform/resolvers": "^7.0.10",
 		"@hugeicons/core-free-icons": "^4.4.0",
 		"@hugeicons/react-native": "^1.0.17",
+		"@maplibre/maplibre-react-native": "^11.5.2",
 		"@react-native-async-storage/async-storage": "2.2.0",
 		"@react-native-community/datetimepicker": "9.2.1",
 		"@rn-primitives/dropdown-menu": "^1.5.2",
@@ -91,7 +92,8 @@
 		"typecheck": "expo customize tsconfig.json && tsc --noEmit",
 		"check": "pnpm lint && pnpm format:check && pnpm typecheck",
 		"expo-doctor": "npm_config_force=true pnpm dlx expo-doctor",
-		"test": "jest"
+		"test": "jest",
+		"build:plz-coords": "node scripts/build-plz-coords.mjs"
 	},
 	"private": true,
 	"engines": {
@@ -99,6 +101,10 @@
 	},
 	"jest": {
 		"preset": "jest-expo",
+		"moduleNameMapper": {
+			"^@/assets/(.*)$": "<rootDir>/assets/$1",
+			"^@/(.*)$": "<rootDir>/src/$1"
+		},
 		"transformIgnorePatterns": [
 			"/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|@rn-primitives))",
 			"/node_modules/react-native-reanimated/plugin/",

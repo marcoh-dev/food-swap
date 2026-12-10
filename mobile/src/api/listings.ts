@@ -22,6 +22,9 @@ import {
 export const LISTINGS_QUERY_KEY = ["listings"];
 export const LISTINGS_LIST_QUERY_KEY = [...LISTINGS_QUERY_KEY, "list"];
 
+// Under the list key, so creating, editing or deleting a listing also refreshes the map
+export const LISTINGS_MAP_QUERY_KEY = [...LISTINGS_LIST_QUERY_KEY, "map"];
+
 export function listingQueryKey(listingId: string) {
 	return [...LISTINGS_QUERY_KEY, listingId];
 }
@@ -50,6 +53,31 @@ export function fetchListings(
 	// The category's slug (e.g. "gemuese"); the backend filters by it
 	if (category) params.set("category", category);
 	return get<PaginatedListingsResponse>(`/listings?${params.toString()}`, signal);
+}
+
+/** The most listings the backend returns per page. */
+const MAX_PAGE_SIZE = 100;
+
+/** Every listing of the offers list, for the map: loads all pages, 100 at a time. */
+export async function fetchAllListings(signal: AbortSignal) {
+	const listings: ListingResponse[] = [];
+	let page = 1;
+	let totalPages = 1;
+	do {
+		const params = new URLSearchParams({
+			sort: "newest",
+			page: String(page),
+			limit: String(MAX_PAGE_SIZE),
+		});
+		const response = await get<PaginatedListingsResponse>(
+			`/listings?${params.toString()}`,
+			signal,
+		);
+		listings.push(...response.data);
+		totalPages = response.meta.totalPages;
+		page++;
+	} while (page <= totalPages);
+	return listings;
 }
 
 export function fetchUserListings(

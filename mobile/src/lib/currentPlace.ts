@@ -13,23 +13,41 @@ const POSITION_TIMEOUT_MS = 15000;
 /** `blocked`: location access was denied and the app can't ask again, only the system settings can. */
 export type LocationError = "blocked" | "failed";
 
+type Coords = { latitude: number; longitude: number };
+
+type CurrentCoordsResult = { coords: Coords } | { error: LocationError };
+
 type CurrentPlaceResult = { place: Place } | { error: LocationError };
 
 /**
- * The place nearest to the device. Asks for location access while the app is in use, gets the
- * position once and sends it rounded to ~100 m; the position isn't stored.
+ * The device's position, once. Asks for location access while the app is in use; the position
+ * stays on the device.
  */
-export async function findCurrentPlace(): Promise<CurrentPlaceResult> {
+export async function getCurrentCoords(): Promise<CurrentCoordsResult> {
 	try {
 		const { granted, canAskAgain } = await requestForegroundPermissionsAsync();
 		if (!granted) return { error: canAskAgain ? "failed" : "blocked" };
 
-		// Balanced took ~26 s on Android without a recent position, High a few seconds; the
-		// position is rounded to ~100 m anyway
+		// Balanced took ~26 s on Android without a recent position, High a few seconds
 		const { coords } = await withTimeout(getCurrentPositionAsync({ accuracy: Accuracy.High }));
+		return { coords };
+	} catch {
+		return { error: "failed" };
+	}
+}
+
+/**
+ * The place nearest to the device. Sends the position rounded to ~100 m; the position isn't
+ * stored.
+ */
+export async function findCurrentPlace(): Promise<CurrentPlaceResult> {
+	const result = await getCurrentCoords();
+	if ("error" in result) return result;
+
+	try {
 		const place = await findNearestPlace(
-			roundCoordinate(coords.latitude),
-			roundCoordinate(coords.longitude),
+			roundCoordinate(result.coords.latitude),
+			roundCoordinate(result.coords.longitude),
 		);
 		return { place };
 	} catch {

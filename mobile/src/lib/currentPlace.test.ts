@@ -8,7 +8,7 @@ import {
 } from "expo-location";
 
 import { findNearestPlace } from "@/api/places";
-import { findCurrentPlace } from "@/lib/currentPlace";
+import { findCurrentPlace, getCurrentCoords } from "@/lib/currentPlace";
 
 jest.mock("expo-location", () => ({
 	Accuracy: { High: 4 },
@@ -38,6 +38,51 @@ beforeEach(() => {
 
 afterEach(() => {
 	jest.useRealTimers();
+});
+
+describe("getCurrentCoords", () => {
+	// For the map: the exact position, only on the device
+	it("gives the position without rounding it or sending it", async () => {
+		setPermission(true);
+		setPosition(53.551086, 9.993682);
+
+		await expect(getCurrentCoords()).resolves.toEqual({
+			coords: { latitude: 53.551086, longitude: 9.993682 },
+		});
+		expect(findNearestPlace).not.toHaveBeenCalled();
+	});
+
+	it("fails when access was denied", async () => {
+		setPermission(false);
+
+		await expect(getCurrentCoords()).resolves.toEqual({ error: "failed" });
+		expect(getCurrentPositionAsync).not.toHaveBeenCalled();
+	});
+
+	it("is blocked when access was denied for good", async () => {
+		setPermission(false, false);
+
+		await expect(getCurrentCoords()).resolves.toEqual({ error: "blocked" });
+	});
+
+	it("fails when the position takes too long", async () => {
+		jest.useFakeTimers();
+		setPermission(true);
+		jest.mocked(getCurrentPositionAsync).mockReturnValue(new Promise(() => {}));
+
+		const result = getCurrentCoords();
+		await jest.advanceTimersByTimeAsync(15000);
+
+		await expect(result).resolves.toEqual({ error: "failed" });
+	});
+
+	// E.g. location services switched off on the device
+	it("fails when the position can't be found", async () => {
+		setPermission(true);
+		jest.mocked(getCurrentPositionAsync).mockRejectedValue(new Error("Location unavailable"));
+
+		await expect(getCurrentCoords()).resolves.toEqual({ error: "failed" });
+	});
 });
 
 describe("findCurrentPlace", () => {
