@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
+import i18next from "eslint-plugin-i18next";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
 export default defineConfig([
@@ -40,6 +41,23 @@ export default defineConfig([
 		rules: {
 			"jsx-a11y/click-events-have-key-events": "off",
 			"jsx-a11y/no-noninteractive-element-interactions": "off",
+		},
+	},
+	// UI texts come from the shared locales (README "UI texts"): text in JSX and in label props
+	{
+		files: ["src/**/*.tsx"],
+		ignores: ["**/*.test.tsx", "src/test/**"],
+		plugins: { i18next },
+		rules: {
+			"i18next/no-literal-string": "error",
+			"no-restricted-syntax": [
+				"error",
+				{
+					selector:
+						"JSXAttribute[name.name=/^(aria-label|aria-description|alt|title|placeholder|label|description|message|emptyText|submitLabel|accessibilityLabel|accessibilityHint)$/] > Literal[value=/[A-Za-zÄÖÜäöüß]/]",
+					message: "Use a text from the shared locales (t) instead of a literal.",
+				},
+			],
 		},
 	},
 	globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
