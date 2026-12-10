@@ -120,7 +120,6 @@ New files need an entry in `exports` in `shared/package.json`.
 The texts both apps show live in `shared/src/locales/de/`, one JSON file per area (`common.json`, `listings.json`, `chats.json`, …), joined in `index.ts`. Both apps use i18next with these files; texts are moving there area by area (#191), so many are still written in the components.
 
 - Keys are camelCase and start with the file: `t("listings.status.reserved")`. A new file also goes into `index.ts`.
-- Exception: the keys in `toasts.json` are the `ToastKey`s (`"listing-created"`), the same as in `?toast=…` on the web.
 - Variables are written `{{name}}` and passed as `t("chats.notification.title", { senderName })`.
 - Where `t` comes from:
     - web server components: `const { t } = await getT()` from `@/lib/i18n.server`

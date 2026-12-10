@@ -1,14 +1,14 @@
 {
 	"registered": "Registrierung erfolgreich! Willkommen bei FoodSwap.",
-	"logged-out": "Du wurdest abgemeldet.",
-	"logged-out-everywhere": "Du wurdest auf allen Geräten abgemeldet.",
-	"logout-everywhere-error": "Abmelden auf allen Geräten hat nicht geklappt. Bitte versuche es nochmal.",
-	"profile-saved": "Profil gespeichert.",
-	"user-deleted": "Dein Konto wurde gelöscht.",
-	"user-delete-error": "Dein Konto konnte nicht gelöscht werden.",
-	"listing-created": "Angebot erstellt.",
-	"listing-photo-error": "Nicht alle Fotos konnten gespeichert werden.",
-	"listing-saved": "Angebot gespeichert.",
-	"listing-deleted": "Angebot gelöscht.",
-	"listing-delete-error": "Das Angebot konnte nicht gelöscht werden."
+	"loggedOut": "Du wurdest abgemeldet.",
+	"loggedOutEverywhere": "Du wurdest auf allen Geräten abgemeldet.",
+	"logoutEverywhereError": "Abmelden auf allen Geräten hat nicht geklappt. Bitte versuche es nochmal.",
+	"profileSaved": "Profil gespeichert.",
+	"userDeleted": "Dein Konto wurde gelöscht.",
+	"userDeleteError": "Dein Konto konnte nicht gelöscht werden.",
+	"listingCreated": "Angebot erstellt.",
+	"listingPhotoError": "Nicht alle Fotos konnten gespeichert werden.",
+	"listingSaved": "Angebot gespeichert.",
+	"listingDeleted": "Angebot gelöscht.",
+	"listingDeleteError": "Das Angebot konnte nicht gelöscht werden."
 }
