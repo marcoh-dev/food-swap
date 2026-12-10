@@ -1,0 +1,12 @@
+{
+	"type": {
+		"swap": "Tauschen",
+		"giveaway": "Verschenken"
+	},
+	"status": {
+		"pending": "Ausstehend",
+		"active": "Aktiviert",
+		"reserved": "Reserviert",
+		"deactivated": "Deaktiviert"
+	}
+}

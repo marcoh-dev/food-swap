@@ -4,6 +4,7 @@ import { formatChatListTime } from "@food-swap/shared/dates";
 import type { ChatListItem } from "@food-swap/shared/types";
 import { cn } from "cn";
 import { CircleAlertIcon, MessagesSquareIcon } from "lucide-react";
+import { useT } from "next-i18next/client";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,8 @@ type ChatListProps = {
 };
 
 export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: ChatListProps) {
+	const { t } = useT();
+
 	if (!chats && error) {
 		return (
 			<div className="grid gap-3 p-4">
@@ -96,7 +99,7 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 										!chat.otherName && "text-muted-foreground",
 									)}
 								>
-									{chat.otherName ?? "Gelöschtes Konto"}
+									{chat.otherName ?? t("common.deletedAccount")}
 								</span>
 							</span>
 							<span className="shrink-0 text-xs text-muted-foreground">
@@ -104,7 +107,7 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 							</span>
 						</span>
 						<span className="truncate text-muted-foreground">
-							{chat.listingTitle ?? "Gelöschtes Angebot"}
+							{chat.listingTitle ?? t("common.deletedListing")}
 						</span>
 						{chat.lastMessage && (
 							<span className={cn("truncate", chat.unread && "font-bold")}>

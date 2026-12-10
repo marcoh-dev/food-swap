@@ -3,12 +3,13 @@ import type { ListingResponse } from "@food-swap/shared/types";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
 import { Text } from "@/components/ui/text";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { LISTING_TYPE_ICONS, LISTING_TYPE_LABELS, listingImageUrl } from "@/lib/listing";
+import { LISTING_TYPE_ICONS, listingImageUrl } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
  * opens the offer.
  */
 export function ListingMapPreview({ listing, className }: Props) {
+	const { t } = useTranslation();
 	const image = listing.images[0] && listingImageUrl(listing.images[0]);
 	const foreground = useThemeColor("--foreground");
 	const daysLeft = getDaysUntil(listing.endDate);
@@ -49,7 +51,7 @@ export function ListingMapPreview({ listing, className }: Props) {
 					)}
 					<View
 						accessible
-						accessibilityLabel={LISTING_TYPE_LABELS[listing.type]}
+						accessibilityLabel={t(`listings.type.${listing.type}`)}
 						className="absolute top-1 right-1 size-5 items-center justify-center rounded-full bg-background shadow-sm"
 					>
 						<SymbolView

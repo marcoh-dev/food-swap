@@ -7,11 +7,4 @@ export const statusTransitions: Partial<Record<ListingStatus, ListingStatus[]>> 
 	deactivated: ["active"],
 };
 
-export const statusLabels: Record<ListingStatus, string> = {
-	pending: "Ausstehend",
-	active: "Aktiviert",
-	reserved: "Reserviert",
-	deactivated: "Deaktiviert",
-};
-
 export const statusOrder: ListingStatus[] = ["pending", "active", "reserved", "deactivated"];

@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { ArrowDownIcon, ArrowLeftIcon, CircleAlertIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
+import { useT } from "next-i18next/client";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -55,6 +56,7 @@ export function ChatConversation({
 	onBack,
 	onDeleted,
 }: ChatConversationProps) {
+	const { t } = useT();
 	const queryClient = useQueryClient();
 	const setOpenChatId = useChatStore((state) => state.setOpenChatId);
 	// Deleted in this or another tab while it's open: not loaded again
@@ -117,7 +119,7 @@ export function ChatConversation({
 							chat && !chat.otherName && "text-muted-foreground",
 						)}
 					>
-						{chat ? (chat.otherName ?? "Gelöschtes Konto") : " "}
+						{chat ? (chat.otherName ?? t("common.deletedAccount")) : " "}
 					</h2>
 					{chat && (
 						<p className="truncate text-xs text-muted-foreground">
@@ -126,7 +128,7 @@ export function ChatConversation({
 									{chat.listingTitle}
 								</Link>
 							) : (
-								"Gelöschtes Angebot"
+								t("common.deletedListing")
 							)}
 						</p>
 					)}
@@ -172,6 +174,7 @@ export function ChatConversation({
 }
 
 function ChatMessages({ chat, currentUserId }: { chat: ChatDetail; currentUserId: string }) {
+	const { t } = useT();
 	const lastMessage = chat.messages.at(-1);
 	const [initialLastMessageId] = useState(lastMessage?.id);
 	const isNewIncoming =
@@ -182,7 +185,8 @@ function ChatMessages({ chat, currentUserId }: { chat: ChatDetail; currentUserId
 	return (
 		<MessageScrollerProvider autoScroll>
 			<p aria-live="polite" className="sr-only">
-				{isNewIncoming && `${chat.otherName ?? "Gelöschtes Konto"}: ${lastMessage.content}`}
+				{isNewIncoming &&
+					`${chat.otherName ?? t("common.deletedAccount")}: ${lastMessage.content}`}
 			</p>
 			<MessageScroller className="flex-1">
 				<MessagesViewport>

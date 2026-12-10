@@ -74,7 +74,7 @@ The phone and the computer need to be on the same Wi-Fi; otherwise use `pnpm mob
 - The script stops before publishing when you're not on `main`, have uncommitted changes, or the app's runtime version differs from the latest preview build's (then the update would reach no build: native changes need a new preview build).
 - Publishing needs `mobile/google-services.json` (the same file as in EAS, ask the team). It's part of the app's runtime version; without it, the update reaches no build.
 
-**Build setup** (`mobile/eas.json`, `mobile/app.config.ts`): the EAS project `@food-swap/food-swap` belongs to the Expo organization `food-swap`. Android pushes go through Firebase Cloud Messaging (Firebase project `foodswap-eddc6`, Android apps `dev.marcoh.foodswap` and `dev.marcoh.foodswap.dev` for the development build). Its config file `google-services.json` is not in the repo: EAS builds get it from the EAS environment variable `GOOGLE_SERVICES_JSON` (a file variable), and local native builds read `mobile/google-services.json` (git-ignored; ask the team). The Firebase service account key that Expo sends pushes with is uploaded to EAS only (`eas credentials`).
+**Build setup** (`mobile/eas.json`, `mobile/app.config.ts`): the EAS project `@food-swap/food-swap` belongs to the Expo organization `food-swap`. Android pushes go through Firebase Cloud Messaging (Firebase project `foodswap-eddc6`, Android apps `dev.marcoh.foodswap` and `dev.marcoh.foodswap.dev` for the development build). Its config file `google-services.json` is not in the repo: EAS builds get it from the EAS environment variable `GOOGLE_SERVICES_JSON` (a file variable), and local native builds read `mobile/google-services.json` (git-ignored; ask the team). Whoever starts an EAS build or publishes a preview update also needs that local file, identical to the EAS variable: it is part of the runtime version, and EAS stops a build whose locally calculated runtime differs from its own ("Runtime version calculated on local machine not equal to runtime version calculated during build"). The Firebase service account key that Expo sends pushes with is uploaded to EAS only (`eas credentials`).
 
 Styling uses NativeWind 5, which is still a release candidate. `nativewind` and `react-native-css` are pinned to exact versions, and `lightningcss` is pinned to 1.30.1 for the whole workspace (`pnpm-workspace.yaml`). Don't update these three without testing the app.
 
@@ -105,6 +105,7 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 | `@food-swap/shared/auth`              | `ACCESS_TOKEN_MINUTES` and `REFRESH_TOKEN_DAYS`: how long an access token is valid and how long a login lasts without being used                                                                                                              |
 | `@food-swap/shared/messages`          | texts used by both apps (e.g. the login error)                                                                                                                                                                                                |
 | `@food-swap/shared/toasts`            | toast texts by key (`toastMessages`, `ToastKey`), the same on the web and in the app (e.g. "Profil gespeichert.")                                                                                                                             |
+| `@food-swap/shared/i18n`              | the UI texts (`resources`) and `t` for code outside React components, see [UI texts](#ui-texts)                                                                                                                                               |
 | `@food-swap/shared/assets/*`          | images both apps use (e.g. `listing-placeholder.svg`, the logo shown for listings without an image)                                                                                                                                           |
 
 Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, `frontend/src/lib/schemas`, fonts and text sizes in `frontend/src/app/globals.css`); more can move to `shared` once both apps need it. The package has no build step: it exports its TypeScript files directly. Metro handles them, Next.js compiles them through `transpilePackages` in `next.config.ts`, and the backend loads them with Node, which runs TypeScript by removing the types. That's why code in `shared` follows Node's rules:
@@ -114,6 +115,20 @@ Things that only one app needs stay in that app (e.g. `frontend/src/lib/types`, 
 - Packages that `shared` imports go into `shared/package.json`. On Render, `--filter backend...` installs them together with the backend.
 
 New files need an entry in `exports` in `shared/package.json`.
+
+### UI texts
+
+The texts both apps show live in `shared/src/locales/de/`, one JSON file per area (`common.json`, `listings.json`, `chats.json`, …), joined in `index.ts`. Both apps use i18next with these files; texts are moving there area by area (#191), so many are still written in the components.
+
+- Keys are camelCase and start with the file: `t("listings.status.reserved")`. A new file also goes into `index.ts`.
+- Variables are written `{{name}}` and passed as `t("chats.notification.title", { senderName })`.
+- Where `t` comes from:
+    - web server components: `const { t } = await getT()` from `@/lib/i18n.server`
+    - web client components: `const { t } = useT()` from `next-i18next/client`
+    - app components: `const { t } = useTranslation()` from `react-i18next`
+    - other code (backend, helper functions): `t` from `@food-swap/shared/i18n`
+- A key that doesn't exist is a type error (`pnpm typecheck`); a missing variable isn't, so check the text once in the app.
+- Plurals use keys ending in `_one` and `_other` and a `count` variable. The app adds `Intl.PluralRules` on iOS, where Hermes lacks it (`mobile/src/lib/i18n.ts`).
 
 ### Login and tokens
 

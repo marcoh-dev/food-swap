@@ -25,6 +25,7 @@ import { NotificationTapHandler } from "@/components/NotificationTapHandler";
 import { Toaster } from "@/components/Toaster";
 import { envError } from "@/env";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import "@/lib/i18n";
 import { setUpNotifications } from "@/lib/pushNotifications";
 import "@/global.css";
 

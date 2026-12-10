@@ -2,6 +2,7 @@ import { CHAT_LIST_QUERY_KEY } from "@food-swap/shared/chat-cache";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { z } from "zod";
 
@@ -35,6 +36,7 @@ export default function ChatScreen() {
 }
 
 function Conversation() {
+	const { t } = useTranslation();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const queryClient = useQueryClient();
 	const router = useRouter();
@@ -158,7 +160,7 @@ function Conversation() {
 			<ChatMessages
 				messages={chat.messages}
 				currentUserId={currentUser?.id}
-				otherName={chat.otherName ?? "Gelöschtes Konto"}
+				otherName={chat.otherName ?? t("common.deletedAccount")}
 				onAtNewestChange={setAtNewest}
 			/>
 			{chat.canReply ? (
