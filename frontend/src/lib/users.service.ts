@@ -9,7 +9,7 @@ export async function getUserById(id: string): Promise<User | null> {
 
 	// 404: no such user, 400: malformed ID; both show the not-found page
 	if (response.status === 404 || response.status === 400) return null;
-	if (!response.ok) throw new Error("Das Profil konnte nicht geladen werden.");
+	if (!response.ok) throw new Error(`getUserById failed: ${response.status}`);
 
 	const userData = await response.json();
 	return userData;
@@ -21,7 +21,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 	});
 
 	if (response.status === 401) return null;
-	if (!response.ok) throw new Error("Der Login konnte nicht geprüft werden.");
+	if (!response.ok) throw new Error(`getCurrentUser failed: ${response.status}`);
 
 	return response.json();
 }
