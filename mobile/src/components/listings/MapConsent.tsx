@@ -19,7 +19,8 @@ export function MapConsent({ onAgree }: Props) {
 				IP-Adresse und der angezeigte Kartenausschnitt übertragen. Deinen Standort selbst
 				speichert FoodSwap nicht.
 			</Text>
-			<Button onPress={onAgree}>
+			{/* Outline like the map's buttons: an offer, not a call to action */}
+			<Button variant="outline" className="dark:bg-card-button" onPress={onAgree}>
 				<Text>Karte laden</Text>
 			</Button>
 		</View>
