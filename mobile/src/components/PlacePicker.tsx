@@ -72,7 +72,7 @@ export function PlacePicker({
 
 	let results;
 	if (search.isError) {
-		results = <Text variant="muted">Orte konnten nicht geladen werden.</Text>;
+		results = <Text variant="muted">{t("places.loadError")}</Text>;
 	} else if (places.length > 0) {
 		// Results for an earlier text stay visible, so the list doesn't jump while typing; dimmed
 		// when the new ones take a while
@@ -104,20 +104,20 @@ export function PlacePicker({
 		);
 	} else if (search.fetchStatus === "paused") {
 		// Offline, TanStack pauses the search and continues it once back online
-		results = <Text variant="muted">Orte werden gesucht, sobald du wieder online bist.</Text>;
+		results = <Text variant="muted">{t("places.searchOffline")}</Text>;
 	} else if (search.isPending || isOutdated) {
 		// "Nothing found" only for the current text, not for an earlier one
 		results = <ActivityIndicator color={mutedForeground} />;
 	} else {
-		results = <Text variant="muted">Keinen Ort gefunden</Text>;
+		results = <Text variant="muted">{t("places.noneFound")}</Text>;
 	}
 
 	// The results come right below the field, before its description
 	return (
 		<TextField
-			label="Ort"
+			label={t("places.label")}
 			description={canSearch ? undefined : description}
-			placeholder="PLZ oder Ort"
+			placeholder={t("places.placeholder")}
 			ref={(input) => {
 				inputRef.current = input;
 				ref?.(input);
@@ -146,7 +146,7 @@ export function PlacePicker({
 								inputRef.current?.focus();
 							}}
 							accessibilityRole="button"
-							accessibilityLabel="Ort löschen"
+							accessibilityLabel={t("places.clear")}
 							hitSlop={{ top: 8, bottom: 8 }}
 							className="h-10 w-10 items-center justify-center"
 						>
@@ -161,7 +161,7 @@ export function PlacePicker({
 						onPress={() => void location.locate()}
 						disabled={!isOnline || location.isLocating}
 						accessibilityRole="button"
-						accessibilityLabel="Aktuellen Standort verwenden"
+						accessibilityLabel={t("places.useLocation")}
 						accessibilityState={{ disabled: !isOnline, busy: location.isLocating }}
 						hitSlop={{ top: 8, bottom: 8, right: 8 }}
 						className={cn(
@@ -192,7 +192,7 @@ export function PlacePicker({
 							size="sm"
 							onPress={() => void Linking.openSettings()}
 						>
-							<Text>Einstellungen öffnen</Text>
+							<Text>{t("common.openSettings")}</Text>
 						</Button>
 					) : null}
 				</View>

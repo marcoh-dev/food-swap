@@ -295,7 +295,7 @@ export function ListingsMap() {
 							size="sm"
 							onPress={() => void Linking.openSettings()}
 						>
-							<Text>{t("listings.map.openSettings")}</Text>
+							<Text>{t("common.openSettings")}</Text>
 						</Button>
 					) : null}
 				</View>

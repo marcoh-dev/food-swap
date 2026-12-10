@@ -1,3 +1,4 @@
+import { i18n } from "@food-swap/shared/i18n";
 import {
 	movePhoto,
 	PHOTO_MOVES,
@@ -14,6 +15,7 @@ import {
 } from "expo-image-picker";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	type AccessibilityActionInfo,
 	AccessibilityInfo,
@@ -83,11 +85,11 @@ async function launchCamera() {
 	if (granted) return launchCameraAsync({ mediaTypes: ["images"] });
 
 	Alert.alert(
-		"Kein Zugriff auf die Kamera",
-		"Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen.",
+		i18n.t("listings.photos.cameraDenied.title"),
+		i18n.t("listings.photos.cameraDenied.message"),
 		[
-			{ text: "Abbrechen", style: "cancel" },
-			{ text: "Einstellungen öffnen", onPress: () => void Linking.openSettings() },
+			{ text: i18n.t("common.cancel"), style: "cancel" },
+			{ text: i18n.t("common.openSettings"), onPress: () => void Linking.openSettings() },
 		],
 	);
 }
@@ -98,6 +100,7 @@ async function launchCamera() {
  * choose from the gallery or take a photo; new photos are compressed right away.
  */
 export function PhotoField({ photos, onChange, submitCount }: Props) {
+	const { t } = useTranslation();
 	const [loading, setLoading] = useState(false);
 	// Kept with the submit count it appeared at, so saving the form clears it
 	const [error, setError] = useState<{ message: string; submitCount: number }>();
@@ -138,7 +141,7 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 
 			// Older Android versions ignore the limit
 			if (result.assets.length > spaceLeft) {
-				showError(`Du kannst maximal ${LISTING_IMAGES_MAX} Fotos hinzufügen.`);
+				showError(t("listings.photos.tooMany", { max: LISTING_IMAGES_MAX }));
 			}
 			const picked = result.assets.slice(0, spaceLeft);
 			const compressed = await Promise.all(picked.map((asset) => compressPhoto(asset.uri)));
@@ -146,10 +149,9 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 			result.assets.forEach((asset) => deletePhoto(asset.uri));
 			onChange([...photos, ...compressed.map((photo) => ({ uri: photo.uri }))]);
 		} catch {
+			// The camera gives one photo, the gallery at most the free slots
 			showError(
-				source === "camera"
-					? "Das Foto konnte nicht geladen werden."
-					: "Die Fotos konnten nicht geladen werden.",
+				t("listings.photos.loadError", { count: source === "camera" ? 1 : spaceLeft }),
 			);
 		} finally {
 			setLoading(false);
@@ -158,10 +160,10 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 
 	return (
 		<FormField
-			label="Fotos"
+			label={t("listings.photos.label")}
 			description={
-				`Bis zu ${LISTING_IMAGES_MAX} Fotos, das erste ist das Titelbild.` +
-				(photos.length > 1 ? "\nHalte ein Foto gedrückt, um es zu verschieben." : "")
+				t("listings.photos.hint", { max: LISTING_IMAGES_MAX }) +
+				(photos.length > 1 ? `\n${t("listings.photos.holdHint")}` : "")
 			}
 			error={visibleError}
 		>
@@ -190,7 +192,7 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 										disabled={loading}
 										className="size-24 items-center justify-center rounded-md border-2 border-dashed border-border"
 										accessibilityRole="button"
-										accessibilityLabel="Foto hinzufügen"
+										accessibilityLabel={t("listings.photos.add")}
 										accessibilityState={{ busy: loading }}
 									>
 										{loading ? (
@@ -237,7 +239,12 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 										className="flex-1"
 										accessible
 										accessibilityRole="image"
-										accessibilityLabel={`Foto ${index + 1} von ${photos.length}${index === 0 ? ", Titelbild" : ""}`}
+										accessibilityLabel={t(
+											index === 0
+												? "listings.photos.slotCover"
+												: "listings.photos.slot",
+											{ index: index + 1, count: photos.length },
+										)}
 										accessibilityActions={movesFor(index, photos.length)}
 										onAccessibilityAction={(event) =>
 											move(index, event.nativeEvent.actionName as PhotoMove)
@@ -251,13 +258,13 @@ export function PhotoField({ photos, onChange, submitCount }: Props) {
 										{photo.uri === coverUri && (
 											<View className="absolute inset-x-0 bottom-0 bg-overlay py-0.5">
 												<Text className="text-center text-xs text-overlay-foreground">
-													Titelbild
+													{t("listings.photos.cover")}
 												</Text>
 											</View>
 										)}
 									</View>
 									<RemovePhotoButton
-										label={`Foto ${index + 1} entfernen`}
+										label={t("listings.photos.remove", { index: index + 1 })}
 										onPress={() => {
 											discardPhoto(photo);
 											onChange(photos.filter((other) => other !== photo));

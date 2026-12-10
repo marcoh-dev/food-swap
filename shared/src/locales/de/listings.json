@@ -97,7 +97,8 @@
 		"createdOn": "Eingestellt am {{date}}",
 		"backToProfile": "Zurück zum Profil",
 		"backToListings": "Zurück zu allen Angeboten",
-		"loginToWrite": "Melde dich an, um {{name}} zu schreiben."
+		"loginToWrite": "Melde dich an, um {{name}} zu schreiben.",
+		"title": "Angebot"
 	},
 	"notFound": {
 		"title": "Angebot nicht gefunden",
@@ -177,14 +178,15 @@
 		"termPlaceholder": "Wonach suchst du?",
 		"clearTerm": "Suchbegriff löschen",
 		"openHint": "Öffnet die Suche",
-		"adjust": "Suche anpassen"
+		"adjust": "Suche anpassen",
+		"resultsTitle": "Suchergebnisse",
+		"title": "Angebote finden"
 	},
 	"map": {
 		"loading": "Karte wird geladen",
 		"unavailable": "Karte aktuell nicht verfügbar",
 		"showMyLocation": "Meinen Standort zeigen",
 		"showGermany": "Ganz Deutschland zeigen",
-		"openSettings": "Einstellungen öffnen",
 		"locationFailed": "Standort konnte nicht ermittelt werden. Prüfe deine Standorteinstellungen und versuche es erneut.",
 		"markerLabel": "{{listings}} in {{postalCode}}",
 		"previewOf": "Angebot {{index}} von {{count}}",

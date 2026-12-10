@@ -1,6 +1,7 @@
 import { Host, Icon, ListItem, ModalBottomSheet, Text } from "@expo/ui/jetpack-compose";
 import { clickable, padding } from "@expo/ui/jetpack-compose/modifiers";
 import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { PHOTO_SOURCES, type PhotoSource } from "@/lib/photos";
 
@@ -18,6 +19,7 @@ type Props = {
 
 /** Asks where a new photo comes from, in a native bottom sheet in the system colours. */
 export function PhotoSourceSheet({ onSelect, children }: Props) {
+	const { t } = useTranslation();
 	const [isOpen, setIsOpen] = useState(false);
 
 	function select(source: PhotoSource) {
@@ -36,7 +38,7 @@ export function PhotoSourceSheet({ onSelect, children }: Props) {
 							style={{ typography: "titleMedium" }}
 							modifiers={[padding(16, 0, 16, 8)]}
 						>
-							Foto hinzufügen
+							{t("listings.photos.add")}
 						</Text>
 						{PHOTO_SOURCES.map(({ source, label }) => (
 							<ListItem
