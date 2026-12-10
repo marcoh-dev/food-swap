@@ -9,5 +9,6 @@
 	},
 	"cancel": "Abbrechen",
 	"retry": "Erneut versuchen",
-	"offline": "Du bist offline. Versuche es noch mal, wenn du wieder online bist."
+	"offline": "Du bist offline. Versuche es noch mal, wenn du wieder online bist.",
+	"somethingWrong": "Etwas ist schiefgelaufen"
 }
