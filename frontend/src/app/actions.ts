@@ -386,9 +386,12 @@ export async function updateListingStatusAction(id: string, status: ListingStatu
 			error: t("listings.owner.loginRequired"),
 		};
 
-	const result = await updateListingStatus(id, status);
-
-	if (result.error) return { error: result.error };
+	try {
+		await updateListingStatus(id, status);
+	} catch (error) {
+		console.error(error);
+		return { error: t("listings.owner.statusError") };
+	}
 
 	revalidatePath(`/listings/${id}`);
 	revalidatePath("/listings");
