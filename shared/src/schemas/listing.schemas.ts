@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { validateEndDate } from "../endDate.ts";
-import { MISSING_PLACE_MESSAGE } from "../messages.ts";
+import { t } from "../i18n.ts";
 
 // Limits of a listing; the backend checks the same
 export const TITLE_MAX_LENGTH = 100;
@@ -35,7 +35,7 @@ export function createListingSchema(originalEndDate?: string) {
 				DESCRIPTION_MAX_LENGTH,
 				`Die Beschreibung darf höchstens ${DESCRIPTION_MAX_LENGTH} Zeichen lang sein.`,
 			),
-		placeId: z.string().min(1, MISSING_PLACE_MESSAGE),
+		placeId: z.string().min(1, t("places.missing")),
 		categoryId: z.string().min(1, "Bitte wähle eine Kategorie."),
 		type: z.enum(
 			["swap", "giveaway"],

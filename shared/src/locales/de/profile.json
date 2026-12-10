@@ -1,0 +1,7 @@
+{
+	"name": {
+		"hint": "Für andere User sichtbar. Ohne Profilnamen wird dein Benutzername angezeigt.",
+		"tooLong": "Der Profilname darf höchstens {{max}} Zeichen lang sein.",
+		"unavailable": "Dieser Name ist nicht verfügbar."
+	}
+}
