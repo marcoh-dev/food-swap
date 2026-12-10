@@ -1,13 +1,8 @@
 "use server";
 
 import { getBerlinDay } from "@food-swap/shared/dates";
+import { t } from "@food-swap/shared/i18n";
 import { toNewListing } from "@food-swap/shared/listing-payload";
-import {
-	LOGIN_FAILED_MESSAGE,
-	LOGIN_RATE_LIMITED_MESSAGE,
-	REGISTRATION_RATE_LIMITED_MESSAGE,
-	USERNAME_UNAVAILABLE_MESSAGE,
-} from "@food-swap/shared/messages";
 import { createListingSchema, type ListingFormValues } from "@food-swap/shared/schemas/listing";
 import {
 	loginSchema,
@@ -58,20 +53,24 @@ export async function registerAction(
 	const result = registrationSchema.safeParse(values);
 	if (!result.success) return { fieldErrors: z.flattenError(result.error).fieldErrors };
 
-	const authData = await registerUser(result.data);
+	let authData;
+	try {
+		authData = await registerUser(result.data);
+	} catch (error) {
+		console.error(error);
+		return { error: t("auth.registration.serverError") };
+	}
 
 	if (authData.statusCode === 429) {
-		return {
-			error: REGISTRATION_RATE_LIMITED_MESSAGE,
-		};
+		return { error: t("auth.registration.rateLimited") };
 	}
 
 	if (authData.statusCode === 409) {
-		return { fieldErrors: { username: [USERNAME_UNAVAILABLE_MESSAGE] } };
+		return { fieldErrors: { username: [t("auth.username.unavailable")] } };
 	}
 
 	if (!authData.access_token || !authData.refresh_token) {
-		return { error: "Registrierung fehlgeschlagen. Bitte prüfe deine Eingaben." };
+		return { error: t("auth.registration.serverError") };
 	}
 
 	setAuthCookies(await cookies(), {
@@ -86,14 +85,25 @@ export async function loginAction(values: LoginValues, redirectTo?: string): Pro
 	const result = loginSchema.safeParse(values);
 	if (!result.success) return { fieldErrors: z.flattenError(result.error).fieldErrors };
 
-	const authData = await loginUser(result.data);
-
-	if (authData.statusCode === 429) {
-		return { error: LOGIN_RATE_LIMITED_MESSAGE };
+	let authData;
+	try {
+		authData = await loginUser(result.data);
+	} catch (error) {
+		console.error(error);
+		return { error: t("auth.login.serverError") };
 	}
 
+	if (authData.statusCode === 429) {
+		return { error: t("auth.login.rateLimited") };
+	}
+
+	if (authData.statusCode === 401) {
+		return { error: t("auth.login.failed") };
+	}
+
+	// Anything else, e.g. a server error, isn't the user's fault
 	if (!authData.access_token) {
-		return { error: LOGIN_FAILED_MESSAGE };
+		return { error: t("auth.login.serverError") };
 	}
 
 	setAuthCookies(await cookies(), authData);

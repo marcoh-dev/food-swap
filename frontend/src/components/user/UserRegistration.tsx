@@ -8,6 +8,7 @@ import {
 } from "@food-swap/shared/schemas/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useT } from "next-i18next/client";
 import { Controller, useForm } from "react-hook-form";
 
 import { registerAction } from "@/app/actions";
@@ -19,6 +20,7 @@ import { applyServerErrors } from "@/utils/form";
 import PasswordInput from "./PasswordInput";
 
 export function UserRegistration({ redirectTo }: { redirectTo?: string }) {
+	const { t } = useT();
 	const form = useForm<RegistrationValues>({
 		resolver: zodResolver(registrationSchema),
 		defaultValues: { username: "", password: "" },
@@ -42,12 +44,14 @@ export function UserRegistration({ redirectTo }: { redirectTo?: string }) {
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel htmlFor="username">Benutzername</FieldLabel>
+								<FieldLabel htmlFor="username">
+									{t("auth.username.label")}
+								</FieldLabel>
 								<Input
 									{...field}
 									id="username"
 									type="text"
-									placeholder="Pomodoro"
+									placeholder={t("auth.username.placeholder")}
 									required
 									autoComplete="username"
 									autoCapitalize="off"
@@ -71,7 +75,9 @@ export function UserRegistration({ redirectTo }: { redirectTo?: string }) {
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel htmlFor="password">Passwort</FieldLabel>
+								<FieldLabel htmlFor="password">
+									{t("auth.password.label")}
+								</FieldLabel>
 								<PasswordInput
 									{...field}
 									id="password"
@@ -97,13 +103,13 @@ export function UserRegistration({ redirectTo }: { redirectTo?: string }) {
 				<FieldError className="mt-3" errors={[form.formState.errors.root]} />
 
 				<Button type="submit" className="mt-3" disabled={form.formState.isSubmitting}>
-					Registrieren
+					{t("auth.registration.submit")}
 				</Button>
 			</form>
 			<div className="text-[10px] font-light">
-				Du hast schon ein Konto? Hier geht&apos;s zum{" "}
+				{t("auth.registration.toLogin")}{" "}
 				<Link href={loginHref} className="underline">
-					Login
+					{t("auth.registration.toLoginLink")}
 				</Link>
 				.
 			</div>
