@@ -41,7 +41,10 @@ export function useUnreadChatsCount() {
 	});
 }
 
-/** One chat with its messages, oldest first; pass `enabled: false` for a chat that was deleted. */
+/**
+ * One chat with its messages, oldest first, or `null` if it doesn't exist; pass `enabled: false`
+ * for a chat that was deleted.
+ */
 export function useChat(chatId: string, { enabled = true } = {}) {
 	return useQuery({
 		queryKey: chatQueryKey(chatId),

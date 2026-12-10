@@ -51,13 +51,15 @@ export async function getUnreadChatsCountAction(): Promise<ActionResult<number>>
 	}
 }
 
-export async function getChatAction(chatId: string): Promise<ActionResult<ChatDetail>> {
+/** Loads one chat; `null` means it doesn't exist (an invalid ID or the backend's 404). */
+export async function getChatAction(chatId: string): Promise<ActionResult<ChatDetail | null>> {
 	// The chat id comes from the URL; the backend would answer an invalid one with an English 400
-	if (!z.uuid().safeParse(chatId).success) return { error: t("chats.notFound.title") };
+	if (!z.uuid().safeParse(chatId).success) return { data: null };
 
 	try {
 		return { data: await getChat(chatId) };
 	} catch (error) {
+		if (error instanceof ApiError && error.status === 404) return { data: null };
 		return {
 			error: chatErrorMessage(error, t("chats.errors.load")),
 		};

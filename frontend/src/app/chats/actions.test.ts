@@ -1,10 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getChatAction } from "@/app/chats/actions";
-import { getChat } from "@/lib/chats.service";
+import { ApiError, getChat } from "@/lib/chats.service";
 
 vi.mock("@/lib/chats.service", () => ({
-	ApiError: class extends Error {},
+	ApiError: class extends Error {
+		status: number;
+		constructor(status: number, message: string) {
+			super(message);
+			this.status = status;
+		}
+	},
 	deleteChat: vi.fn(),
 	getChat: vi.fn(),
 	getChats: vi.fn(),
@@ -21,8 +27,8 @@ beforeEach(() => {
 });
 
 describe("getChatAction", () => {
-	it("returns 'Chat nicht gefunden' for an invalid id without asking the backend", async () => {
-		expect(await getChatAction("abc")).toEqual({ error: "Chat nicht gefunden" });
+	it("returns null for an invalid id without asking the backend", async () => {
+		expect(await getChatAction("abc")).toEqual({ data: null });
 		expect(getChat).not.toHaveBeenCalled();
 	});
 
@@ -39,5 +45,17 @@ describe("getChatAction", () => {
 
 		expect(await getChatAction(CHAT_ID)).toEqual({ data: chat });
 		expect(getChat).toHaveBeenCalledWith(CHAT_ID);
+	});
+
+	it("returns null when the backend doesn't know the chat", async () => {
+		vi.mocked(getChat).mockRejectedValueOnce(new ApiError(404, "Chat nicht gefunden"));
+
+		expect(await getChatAction(CHAT_ID)).toEqual({ data: null });
+	});
+
+	it("returns the backend's text for a forbidden chat", async () => {
+		vi.mocked(getChat).mockRejectedValueOnce(new ApiError(403, "Kein Zugriff"));
+
+		expect(await getChatAction(CHAT_ID)).toEqual({ error: "Kein Zugriff" });
 	});
 });
