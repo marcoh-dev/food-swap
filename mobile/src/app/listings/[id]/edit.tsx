@@ -112,8 +112,8 @@ function EditListingForm({ listing }: { listing: ListingResponse }) {
 			// The end date may already be in the past; it can stay as long as it isn't changed
 			originalEndDate={originalEndDate}
 			submitLabel={t("common.save")}
-			discardTitle={t("listings.form.discardChanges.title")}
-			discardMessage={t("listings.form.discardChanges.message")}
+			discardTitle={t("common.discardChanges.title")}
+			discardMessage={t("common.discardChanges.message")}
 			errorMessage={t("listings.form.saveError")}
 			// Resolves once the photos are saved too, so the detail page shows them
 			onSubmit={async (values, photos) => {

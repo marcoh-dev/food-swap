@@ -2,6 +2,56 @@
 	"name": {
 		"hint": "Für andere User sichtbar. Ohne Profilnamen wird dein Benutzername angezeigt.",
 		"tooLong": "Der Profilname darf höchstens {{max}} Zeichen lang sein.",
-		"unavailable": "Dieser Name ist nicht verfügbar."
+		"unavailable": "Dieser Name ist nicht verfügbar.",
+		"label": "Profilname",
+		"placeholder": "z. B. Tomato"
+	},
+	"title": "Profil",
+	"ofUser": "Profil von {{name}}",
+	"edit": "Profil bearbeiten",
+	"noName": "Kein Profilname vergeben.",
+	"username": "Benutzername",
+	"place": "Standort",
+	"noPlace": "Kein Ort gewählt.",
+	"placeHint": "Wird beim Erstellen eines Angebots vorausgefüllt. Nur für dich sichtbar.",
+	"registeredSince": "Registriert seit",
+	"loadError": "Dein Profil konnte nicht geladen werden.",
+	"refreshError": "Dein Profil konnte nicht aktualisiert werden.",
+	"saveError": "Dein Profil konnte nicht gespeichert werden. Bitte versuche es später noch mal.",
+	"listings": {
+		"mine": "Meine Angebote",
+		"ofUser": "Angebote von {{name}}",
+		"emptyMine": "Du hast gerade keine Angebote.",
+		"emptyOther": "Diese Person hat gerade keine Angebote."
+	},
+	"logout": "Abmelden",
+	"logoutEverywhere": {
+		"button": "Überall abmelden",
+		"hint": "Auf allen Geräten abmelden."
+	},
+	"delete": {
+		"leave": "FoodSwap verlassen?",
+		"button": "Konto löschen",
+		"title": "Konto wirklich löschen?",
+		"message": "Dieser Schritt kann nicht rückgängig gemacht werden.",
+		"confirm": "Endgültig löschen",
+		"error": "Dein Konto konnte nicht gelöscht werden. Bitte versuche es später noch mal."
+	},
+	"notFound": {
+		"title": "Profil nicht gefunden",
+		"text": "Dieses Profil gibt es nicht oder nicht mehr."
+	},
+	"notifications": {
+		"browser": "Browser-Benachrichtigungen",
+		"browserBlocked": "Benachrichtigungen sind in deinem Browser blockiert. Du kannst sie in den Browser-Einstellungen wieder erlauben.",
+		"browserHint": "Keine Benachrichtigungen trotz Aktivierung? Prüfe auch die Mitteilungs-Einstellungen deines Browsers und Betriebssystems (z. B. Banner-Stil, Fokus- oder Nicht-stören-Modus).",
+		"label": "Benachrichtigungen",
+		"enable": "Benachrichtigungen aktivieren",
+		"disable": "Benachrichtigungen deaktivieren",
+		"enabled": "Aktiviert: Du erfährst sofort von neuen Nachrichten, auch wenn die App geschlossen ist.",
+		"disabled": "Deaktiviert: Neue Nachrichten siehst du erst, wenn du die App öffnest.",
+		"invalidSubscription": "Ungültige Push-Anmeldung.",
+		"subscribeError": "Push-Benachrichtigungen konnten nicht eingerichtet werden.",
+		"unsubscribeError": "Push-Benachrichtigungen konnten nicht abgemeldet werden."
 	}
 }

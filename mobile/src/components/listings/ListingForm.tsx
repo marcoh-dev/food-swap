@@ -104,9 +104,9 @@ export function ListingForm({
 	// Closing with X, the iOS swipe or Android back asks first when something was entered
 	const disablePrevention = usePreventRemove(hasChanges && !isLeaving, ({ repeat }) => {
 		Alert.alert(discardTitle, discardMessage, [
-			{ text: t("listings.form.keepEditing"), style: "cancel" },
+			{ text: t("common.keepEditing"), style: "cancel" },
 			{
-				text: t("listings.form.discard"),
+				text: t("common.discard"),
 				style: "destructive",
 				onPress: () => {
 					photos.forEach(discardPhoto);
