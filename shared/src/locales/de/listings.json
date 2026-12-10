@@ -51,12 +51,6 @@
 			"title": "Angebot verwerfen?",
 			"message": "Deine Eingaben gehen verloren."
 		},
-		"discardChanges": {
-			"title": "Änderungen verwerfen?",
-			"message": "Deine Änderungen gehen verloren."
-		},
-		"keepEditing": "Weiter bearbeiten",
-		"discard": "Verwerfen",
 		"notEditable": "Angebot nicht bearbeitbar",
 		"notOwner": "Nur die Person, die das Angebot eingestellt hat, kann es bearbeiten."
 	},
@@ -206,5 +200,6 @@
 		"label": "Tags",
 		"more_one": "{{count}} weiterer Tag",
 		"more_other": "{{count}} weitere Tags"
-	}
+	},
+	"nearbyLoading": "Angebote in deiner Nähe werden geladen"
 }

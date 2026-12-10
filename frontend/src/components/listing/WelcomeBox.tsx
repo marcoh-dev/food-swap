@@ -1,6 +1,6 @@
 "use client";
-
 import { XIcon } from "lucide-react";
+import { useT } from "next-i18next/client";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { WELCOME_DISMISSED_COOKIE } from "@/lib/constants/welcome.constants";
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
 export function WelcomeBox() {
+	const { t } = useT();
 	const [isOpen, setIsOpen] = useState(true);
 
 	if (!isOpen) return null;
@@ -24,12 +25,12 @@ export function WelcomeBox() {
 			className="relative mb-6 rounded-xl bg-card p-4 pr-14 ring-1 ring-foreground/10"
 		>
 			<h2 id="welcome-heading" className="text-h2">
-				Willkommen bei FoodSwap!
+				{t("about.welcome.title")}
 			</h2>
 			<p>
-				Teile, was du hast.
+				{t("about.welcome.share")}
 				<br />
-				Finde, was du brauchst.
+				{t("about.welcome.find")}
 			</p>
 			<Button
 				type="button"
@@ -39,7 +40,7 @@ export function WelcomeBox() {
 				onClick={dismiss}
 			>
 				<XIcon aria-hidden="true" />
-				<span className="sr-only">Willkommenstext schließen</span>
+				<span className="sr-only">{t("about.welcome.close")}</span>
 			</Button>
 		</section>
 	);

@@ -7,6 +7,7 @@ import {
 import type { CurrentUser, Place, User } from "@food-swap/shared/types";
 import { Stack, usePreventRemove, useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Keyboard, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { z } from "zod";
@@ -28,8 +29,6 @@ import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 import { useUser } from "@/hooks/useUser";
 
 type FieldErrors = Partial<Record<keyof ProfileValues, string[]>>;
-
-const LABELS = { name: "Profilname", placeId: "Ort" };
 
 export default function ProfileEdit() {
 	return (
@@ -57,6 +56,8 @@ function ProfileEditContent() {
 }
 
 function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }) {
+	const { t } = useTranslation();
+	const labels = { name: t("profile.name.label"), placeId: t("places.label") };
 	const router = useRouter();
 	const isOnline = useIsOnline();
 	const updateProfile = useUpdateProfile(user.id);
@@ -64,7 +65,7 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 	const [place, setPlace] = useState<Place | null>(user.place ?? null);
 	const [placeQuery, setPlaceQuery] = useState(initialPlaceQuery(user));
 	const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus(LABELS);
+	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus(labels);
 	const deleteAccount = useDeleteAccount({ onDeleted: leave });
 	const hasChanges = name !== (profile.name ?? "") || placeQuery !== initialPlaceQuery(user);
 	// Set when the screen may close (saved, account deleted, changes discarded)
@@ -72,22 +73,18 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 
 	// Closing with X, the iOS swipe or Android back asks first when something was changed
 	const disablePrevention = usePreventRemove(hasChanges && !isLeaving, ({ repeat }) => {
-		Alert.alert(
-			"Änderungen verwerfen?",
-			"Deine Änderungen am Profil werden nicht gespeichert.",
-			[
-				{ text: "Weiter bearbeiten", style: "cancel" },
-				{
-					text: "Verwerfen",
-					style: "destructive",
-					onPress: () => {
-						setIsLeaving(true);
-						// Turns the prevention off and closes the screen
-						repeat();
-					},
+		Alert.alert(t("common.discardChanges.title"), t("common.discardChanges.message"), [
+			{ text: t("common.keepEditing"), style: "cancel" },
+			{
+				text: t("common.discard"),
+				style: "destructive",
+				onPress: () => {
+					setIsLeaving(true);
+					// Turns the prevention off and closes the screen
+					repeat();
 				},
-			],
-		);
+			},
+		]);
 	});
 
 	// After saving or deleting the account, close without asking
@@ -116,18 +113,14 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 	}
 
 	function confirmDeleteAccount() {
-		Alert.alert(
-			"Konto wirklich löschen?",
-			"Dieser Schritt kann nicht rückgängig gemacht werden.",
-			[
-				{ text: "Abbrechen", style: "cancel" },
-				{
-					text: "Endgültig löschen",
-					style: "destructive",
-					onPress: () => deleteAccount.mutate(user.id),
-				},
-			],
-		);
+		Alert.alert(t("profile.delete.title"), t("profile.delete.message"), [
+			{ text: t("common.cancel"), style: "cancel" },
+			{
+				text: t("profile.delete.confirm"),
+				style: "destructive",
+				onPress: () => deleteAccount.mutate(user.id),
+			},
+		]);
 	}
 
 	return (
@@ -153,14 +146,14 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 				bottomOffset={160}
 			>
 				{isOnline && updateProfile.isError && (
-					<ServerErrorNotice message="Dein Profil konnte nicht gespeichert werden. Bitte versuche es später noch mal." />
+					<ServerErrorNotice message={t("profile.saveError")} />
 				)}
 				<View {...fieldProps("name")}>
 					<TextField
 						ref={inputRef("name")}
-						label={LABELS.name}
+						label={labels.name}
 						description={PROFILE_NAME_HINT}
-						placeholder="z. B. Tomato"
+						placeholder={t("profile.name.placeholder")}
 						value={name}
 						onChangeText={(value) => {
 							setName(value);
@@ -176,7 +169,7 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 						ref={inputRef("placeId")}
 						query={placeQuery}
 						selectedPlace={place}
-						description="Wird beim Erstellen eines Angebots vorausgefüllt. Nur für dich sichtbar."
+						description={t("profile.placeHint")}
 						error={fieldErrors.placeId?.[0]}
 						onQueryChange={(value) => {
 							setPlaceQuery(value);
@@ -194,7 +187,7 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 				<View className="mt-10 gap-2 border-t border-border pt-4">
 					<View className="flex-row items-center justify-between gap-3">
 						<Text variant="muted" className="flex-1">
-							FoodSwap verlassen?
+							{t("profile.delete.leave")}
 						</Text>
 						<Button
 							variant="ghost"
@@ -202,14 +195,11 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 							disabled={!isOnline || deleteAccount.isPending}
 							onPress={confirmDeleteAccount}
 						>
-							<Text>Konto löschen</Text>
+							<Text>{t("profile.delete.button")}</Text>
 						</Button>
 					</View>
 					{deleteAccount.isError && (
-						<Text className="text-destructive">
-							Dein Konto konnte nicht gelöscht werden. Bitte versuche es später noch
-							mal.
-						</Text>
+						<Text className="text-destructive">{t("profile.delete.error")}</Text>
 					)}
 				</View>
 			</KeyboardAwareScrollView>

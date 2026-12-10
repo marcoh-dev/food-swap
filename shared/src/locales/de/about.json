@@ -1,0 +1,61 @@
+{
+	"welcome": {
+		"title": "Willkommen bei FoodSwap!",
+		"share": "Teile, was du hast.",
+		"find": "Finde, was du brauchst.",
+		"close": "Willkommenstext schließen"
+	},
+	"title": "Wir sind FoodSwap.",
+	"poem": {
+		"stanza1": "Drei Tomatoes betraten im Frühjahr das Beet,\nVerschiedene Sorten - „Wie es uns wohl ergeht?“.\nViel zu tun gab es im neuen Garten,\nZwischen all dem Gemüse und manchen Irrfahrten.",
+		"stanza2": "Als im Sommer warmes Licht die Gemüter erwärmte,\nWar ein Teil des Beetes längst bereit für die Ernte.\nDie Tomatoes blieben, ob dies sie nun verbinde?\nAb sofort wehten dann plötzlich stürmische Winde.",
+		"stanza3": "Der Herbst brach an, es kam die Kälte,\nals Zusammenhalt den nötigen Anker darstellte.\nSie träumten von Freiheit, schwimmen wie Delphine,\nstatt zu verschrumpeln vor Stress wie die Sultanine.",
+		"stanza4": "Ob ich Pomodoro oder Tomato sage,\ndas war nun die entscheidende Frage.",
+		"author": "- The Three Tomateers"
+	},
+	"sources": {
+		"title": "Datenquellen",
+		"before": "Orte und Postleitzahlen stammen von",
+		"license": "und stehen unter der Lizenz",
+		"after": ". Die Daten wurden für FoodSwap gefiltert und um Städte ergänzt."
+	},
+	"privacy": {
+		"title": "Datenschutz",
+		"location": "Deinen Standort nutzen wir nur, wenn du ihn anforderst. Er wird auf etwa 100 m gerundet, nur zum Finden des nächsten Ortes verwendet und nicht gespeichert.",
+		"tracking": "Wir verwenden kein Tracking. Cookies setzen wir nur für die Anmeldung und um die Willkommensbox auszublenden.",
+		"passwords": "Passwörter speichern wir nur verschlüsselt.",
+		"deleteAccount": "Wenn du dein Konto löschst, werden auch deine Angebote gelöscht. Deine Nachrichten bleiben ohne deinen Namen im Chat deiner Gesprächspartner."
+	},
+	"slides": {
+		"position": "Karte {{position}} von {{total}}",
+		"source": "Quelle: {{source}}",
+		"why-tomatoes": {
+			"title": "Warum Tomatoes?",
+			"body": "Die drei EntwicklerInnen hinter FoodSwap lieben Pomodori. Und finden es lustig, die Lerntechnik „Pomodoro“ auch mal als „Tomato“ zu bezeichnen."
+		},
+		"yearly-food-waste": {
+			"title": "Wegwerfen\nist keine Lösung!",
+			"body": "In Deutschland wirft jede Person pro Jahr durchschnittlich 75 kg Lebensmittel weg. Das sind ungefähr 600 Tomaten. Lasst mal lieber tauschen und verschenken."
+		},
+		"mobile-app-release": {
+			"title": "Neues aus dem Beet",
+			"body": "FoodSwap gibt's bald auch als Mobile App! Mehr dazu in Kürze."
+		},
+		"the-strich": {
+			"title": "Der Strich",
+			"body": "Aus dem Alltag: Drei EntwicklerInnen schauen gemeinsam auf ihren Code.\n„Da fehlt ein Strich.“\n„Was für ein Strich?“"
+		},
+		"tomato-etymology": {
+			"title": "Woher kommt das Wort Tomate?",
+			"body": "Das Wort stammt aus dem Nahuatl: Die Azteken nannten die Frucht „tomatl“. In Deutschland war sie lange nur als Zierpflanze „Liebesapfel“ bekannt."
+		},
+		"tomato-variety": {
+			"title": "Schätzungsweise 10.000 Sorten",
+			"body": "Tomaten unterscheiden sich in Größe, Form, Farbe, Konsistenz und Geschmack. In den Handel kommen meist nur etwa 10 Sorten."
+		},
+		"u-for-unicorn": {
+			"title": "U wie Unicorn",
+			"body": "Dieser Versprecher hat mehr Beachtung verdient. Ein Vorschlag für das NATO-Buchstabieralphabet!\n„Foxtrot, Unicorn, Charlie, Kilo …“"
+		}
+	}
+}

@@ -17,7 +17,6 @@ import { SearchPlaceProvider } from "@/components/search/SearchPlaceContext";
 import { Announcement } from "@/components/shared/Announcement";
 import { getCategories } from "@/lib/categories.service";
 import { LISTING_VIEW_CLASSES, SEARCH_FORM_ID } from "@/lib/constants/listing.constants";
-import { pageTitles } from "@/lib/constants/titles.constants";
 import { WELCOME_DISMISSED_COOKIE } from "@/lib/constants/welcome.constants";
 import { getT } from "@/lib/i18n.server";
 import { getListings } from "@/lib/listings.service";
@@ -25,7 +24,10 @@ import { getPlaceBySlug } from "@/lib/places.service";
 import { getTags } from "@/lib/tags.service";
 import { parsePage } from "@/utils/pagination";
 
-export const metadata: Metadata = { title: pageTitles.listings };
+export async function generateMetadata(): Promise<Metadata> {
+	const { t } = await getT();
+	return { title: t("nav.allListings") };
+}
 
 function getParam(value: string | string[] | undefined): string | undefined {
 	if (typeof value === "string" && value !== "") {
