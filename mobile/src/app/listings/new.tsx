@@ -1,5 +1,6 @@
 import type { Place } from "@food-swap/shared/types";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 
 import { ListingForm } from "@/components/listings/ListingForm";
@@ -44,6 +45,7 @@ function NewListingContent() {
 }
 
 function NewListingForm({ initialPlace }: { initialPlace: Place | null }) {
+	const { t } = useTranslation();
 	const router = useRouter();
 	const createListing = useCreateListing();
 
@@ -51,10 +53,10 @@ function NewListingForm({ initialPlace }: { initialPlace: Place | null }) {
 		<ListingForm
 			defaultValues={{ ...EMPTY_VALUES, placeId: initialPlace?.id ?? "" }}
 			defaultPlace={initialPlace}
-			submitLabel="Erstellen"
-			discardTitle="Angebot verwerfen?"
-			discardMessage="Deine Eingaben gehen verloren."
-			errorMessage="Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal."
+			submitLabel={t("listings.form.create")}
+			discardTitle={t("listings.form.discardNew.title")}
+			discardMessage={t("listings.form.discardNew.message")}
+			errorMessage={t("listings.form.createError")}
 			// Resolves once the photos are uploaded too, so the detail page shows them
 			onSubmit={async (values, photos) => {
 				// All of them are new local files here

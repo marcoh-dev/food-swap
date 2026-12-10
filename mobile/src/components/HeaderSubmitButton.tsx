@@ -1,4 +1,5 @@
 import { SymbolView } from "expo-symbols";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, Pressable } from "react-native";
 
 import { Text } from "@/components/ui/text";
@@ -18,12 +19,9 @@ type Props = {
  * The submit button on the right of a form modal's header, as each platform's own apps do it: a ✓ on
  * iOS (the same size as `CloseButton` on the left), the label as text on Android.
  */
-export function HeaderSubmitButton({
-	onPress,
-	disabled = false,
-	busy = false,
-	label = "Speichern",
-}: Props) {
+export function HeaderSubmitButton({ onPress, disabled = false, busy = false, label }: Props) {
+	const { t } = useTranslation();
+	const text = label ?? t("common.save");
 	const foreground = useThemeColor("--foreground");
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const isDisabled = disabled || busy;
@@ -42,7 +40,7 @@ export function HeaderSubmitButton({
 	} else {
 		content = (
 			<Text className={cn("font-semibold", isDisabled && "text-muted-foreground")}>
-				{label}
+				{text}
 			</Text>
 		);
 	}
@@ -52,7 +50,7 @@ export function HeaderSubmitButton({
 			onPress={onPress}
 			disabled={isDisabled}
 			accessibilityRole="button"
-			accessibilityLabel={label}
+			accessibilityLabel={text}
 			accessibilityState={{ disabled: isDisabled, busy }}
 			hitSlop={8}
 		>

@@ -10,5 +10,8 @@
 	"cancel": "Abbrechen",
 	"retry": "Erneut versuchen",
 	"offline": "Du bist offline. Versuche es noch mal, wenn du wieder online bist.",
-	"somethingWrong": "Etwas ist schiefgelaufen"
+	"somethingWrong": "Etwas ist schiefgelaufen",
+	"save": "Speichern",
+	"close": "Schließen",
+	"openSettings": "Einstellungen öffnen"
 }

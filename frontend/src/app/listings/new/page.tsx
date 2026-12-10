@@ -4,13 +4,17 @@ import { redirect } from "next/navigation";
 import { isAuthenticated } from "@/app/actions";
 import CreateListingForm from "@/components/listing/CreateListingForm";
 import { getCategories } from "@/lib/categories.service";
-import { pageTitles } from "@/lib/constants/titles.constants";
+import { getT } from "@/lib/i18n.server";
 import { getTags } from "@/lib/tags.service";
 import { getCurrentUser } from "@/lib/users.service";
 
-export const metadata: Metadata = { title: pageTitles.newListing };
+export async function generateMetadata(): Promise<Metadata> {
+	const { t } = await getT();
+	return { title: t("listings.form.newTitle") };
+}
 
 export default async function NewListingPage() {
+	const { t } = await getT();
 	const isLoggedIn = await isAuthenticated();
 	if (!isLoggedIn) {
 		redirect("/login?redirect=/listings/new");
@@ -24,7 +28,7 @@ export default async function NewListingPage() {
 
 	return (
 		<>
-			<h1 className="mb-4">Erstelle ein neues Angebot</h1>
+			<h1 className="mb-4">{t("listings.form.newHeading")}</h1>
 			<div className="w-full max-w-2xl rounded-xl border bg-card p-4 lg:max-w-4xl">
 				<CreateListingForm
 					categories={categories}

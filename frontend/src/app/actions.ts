@@ -244,7 +244,7 @@ export async function searchPlacesAction(
 	try {
 		return { data: await searchPlaces(query, withPostalCode) };
 	} catch {
-		return { error: "Orte konnten nicht geladen werden." };
+		return { error: t("places.loadError") };
 	}
 }
 
@@ -255,7 +255,7 @@ export async function findNearestPlaceAction(
 	try {
 		return { data: await findNearestPlace(lat, lng) };
 	} catch {
-		return { error: "Standort konnte nicht ermittelt werden." };
+		return { error: t("places.locationFailed") };
 	}
 }
 
@@ -275,9 +275,7 @@ export async function createListingAction(
 		listing = await createListing(toNewListing(result.data, result.data.endDate));
 	} catch (error) {
 		console.error(error);
-		return {
-			error: "Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal.",
-		};
+		return { error: t("listings.form.createError") };
 	}
 
 	revalidatePath("/listings");
@@ -308,7 +306,7 @@ export async function updateListingAction(
 	} catch (error) {
 		console.error(error);
 		return {
-			error: "Das Angebot konnte nicht gespeichert werden. Bitte versuche es später noch mal.",
+			error: t("listings.form.saveError"),
 		};
 	}
 
@@ -338,7 +336,7 @@ export async function uploadListingPhotoAction(
 	listingId: string,
 	formData: FormData,
 ): Promise<ActionResult<ListingImage>> {
-	if (!(formData.get("image") instanceof File)) return { error: "Das Foto fehlt." };
+	if (!(formData.get("image") instanceof File)) return { error: t("listings.photos.missing") };
 
 	try {
 		const image = await uploadListingPhoto(listingId, formData);
@@ -347,7 +345,7 @@ export async function uploadListingPhotoAction(
 		return { data: image };
 	} catch (error) {
 		console.error(error);
-		return { error: "Das Foto konnte nicht gespeichert werden." };
+		return { error: t("listings.photos.saveError") };
 	}
 }
 
@@ -362,7 +360,7 @@ export async function deleteListingPhotoAction(
 		return { data: null };
 	} catch (error) {
 		console.error(error);
-		return { error: "Das Foto konnte nicht gelöscht werden." };
+		return { error: t("listings.photos.deleteError") };
 	}
 }
 
@@ -377,7 +375,7 @@ export async function reorderListingPhotosAction(
 		return { data: null };
 	} catch (error) {
 		console.error(error);
-		return { error: "Die Reihenfolge der Fotos konnte nicht gespeichert werden." };
+		return { error: t("listings.photos.orderError") };
 	}
 }
 
@@ -385,7 +383,7 @@ export async function updateListingStatusAction(id: string, status: ListingStatu
 	const currentUser = await getCurrentUser();
 	if (!currentUser)
 		return {
-			error: "Du musst eingeloggt sein, um den Status ändern zu können.",
+			error: t("listings.owner.loginRequired"),
 		};
 
 	const result = await updateListingStatus(id, status);

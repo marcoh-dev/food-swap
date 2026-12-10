@@ -105,7 +105,7 @@ export default function RootLayout() {
 											name="listings/[id]"
 											options={{
 												headerShown: true,
-												title: "Angebot",
+												title: t("listings.detail.title"),
 												headerBackButtonDisplayMode: "minimal",
 												// Not transparent: on iOS, opening the native status menu moved the content under a
 												// transparent header
@@ -116,7 +116,7 @@ export default function RootLayout() {
 											name="search-results"
 											options={{
 												headerShown: true,
-												title: "Suchergebnisse",
+												title: t("listings.search.resultsTitle"),
 												headerBackButtonDisplayMode: "minimal",
 											}}
 										/>
@@ -156,7 +156,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Angebote finden",
+												title: t("listings.search.title"),
 												headerLeft: () => <CloseButton />,
 												// Not transparent: the keyboard-aware scroll view sets its own insets, so iOS no longer
 												// keeps the content below a transparent header
@@ -168,7 +168,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Neues Angebot",
+												title: t("listings.form.newTitle"),
 												headerLeft: () => <CloseButton />,
 												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
 												headerTransparent: false,
@@ -179,7 +179,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Angebot bearbeiten",
+												title: t("listings.form.editTitle"),
 												headerLeft: () => <CloseButton />,
 												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
 												headerTransparent: false,

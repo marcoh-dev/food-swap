@@ -117,8 +117,8 @@ export default function ListingActions({
 					}}
 					defaultPhotos={savedPhotos}
 					defaultPlace={listing.place}
-					submitLabel="Speichern"
-					heading="Angebot bearbeiten"
+					submitLabel={t("common.save")}
+					heading={t("listings.form.editTitle")}
 					focusHeading
 				/>
 
@@ -128,7 +128,7 @@ export default function ListingActions({
 					onClick={handleCancel}
 					className="w-full rounded-lg px-3 py-2"
 				>
-					Abbrechen
+					{t("common.cancel")}
 				</Button>
 			</div>
 		);
