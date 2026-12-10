@@ -1,0 +1,6 @@
+{
+	"notification": {
+		"title": "Neue Nachricht von {{senderName}}",
+		"body": "{{listingTitle}}: {{preview}}"
+	}
+}

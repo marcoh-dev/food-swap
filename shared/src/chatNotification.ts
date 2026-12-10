@@ -1,3 +1,5 @@
+import { t } from "./i18n.ts";
+
 // Long enough to recognise the message, short enough for one notification line or two
 const PREVIEW_LENGTH = 100;
 
@@ -20,7 +22,10 @@ export function chatNotification({ senderName, listingTitle, content }: ChatNoti
 			: content;
 
 	return {
-		title: `Neue Nachricht von ${senderName}`,
-		body: `${listingTitle ?? "Gelöschtes Angebot"}: ${preview}`,
+		title: t("chats.notification.title", { senderName }),
+		body: t("chats.notification.body", {
+			listingTitle: listingTitle ?? t("common.deletedListing"),
+			preview,
+		}),
 	};
 }

@@ -23,7 +23,8 @@
 		"./sorting": "./src/sorting.ts",
 		"./toasts": "./src/toasts.ts",
 		"./listing-status": "./src/listingStatus.ts",
-		"./photo-moves": "./src/photoMoves.ts"
+		"./photo-moves": "./src/photoMoves.ts",
+		"./i18n": "./src/i18n.ts"
 	},
 	"scripts": {
 		"lint": "eslint .",
@@ -42,6 +43,7 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
+		"i18next": "^27.2.11",
 		"zod": "^4.6.7"
 	}
 }
