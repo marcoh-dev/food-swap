@@ -6,9 +6,10 @@ import {
 	Marker,
 	NativeUserLocation,
 } from "@maplibre/maplibre-react-native";
+import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Linking, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Linking, StyleSheet, View } from "react-native";
 
 import { MapAttribution } from "@/components/listings/MapAttribution";
 import { MapConsent } from "@/components/listings/MapConsent";
@@ -22,7 +23,6 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { getCurrentCoords, type LocationError } from "@/lib/currentPlace";
 import { formatListingCount } from "@/lib/listing";
 import { zoomToFit } from "@/lib/mapZoom";
-import { cn } from "@/lib/utils";
 
 // Germany: west, south, east, north
 const GERMANY_BOUNDS: LngLatBounds = [5.87, 47.27, 15.04, 55.06];
@@ -31,6 +31,9 @@ const GERMANY_PADDING = { top: 8, right: 8, bottom: 8, left: 8 };
 const LOCATED_ZOOM = 11;
 // Germany is taller than wide: a map of 4 by 5 shows it almost across the whole width
 const MAP_ASPECT_RATIO = 4 / 5;
+// The logo's tomato as a marker (134 × 119); the selected one is bigger
+const TOMATO_SIZE = { width: 34, height: 30 };
+const SELECTED_TOMATO_SIZE = { width: 44, height: 39 };
 
 const LOCATION_BLOCKED_MESSAGE =
 	"Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.";
@@ -153,23 +156,21 @@ export function ListingsMap() {
 										accessibilityRole="button"
 										accessibilityLabel={`${formatListingCount(marker.listings.length)} in ${marker.postalCode}`}
 										accessibilityState={{ selected: isSelected }}
-										className={cn(
-											"h-7 min-w-7 items-center justify-center rounded-full border px-1.5",
-											isSelected
-												? "border-primary bg-primary-foreground"
-												: "border-primary-foreground bg-primary",
-										)}
+										// The number on the tomato's red body, below the stem
+										className="items-center justify-center pt-[20%]"
+										style={isSelected ? SELECTED_TOMATO_SIZE : TOMATO_SIZE}
 									>
-										<Text
-											className={cn(
-												"font-semibold text-xs",
-												isSelected
-													? "text-primary"
-													: "text-primary-foreground",
-											)}
-										>
-											{marker.listings.length}
-										</Text>
+										<Image
+											source={require("@/assets/images/logo.svg")}
+											contentFit="contain"
+											style={StyleSheet.absoluteFill}
+										/>
+										{/* Like in #179: a number only when several offers share the tomato */}
+										{marker.listings.length > 1 && (
+											<Text className="font-semibold text-xs text-white">
+												{marker.listings.length}
+											</Text>
+										)}
 									</View>
 								</Marker>
 							);
