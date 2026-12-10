@@ -89,6 +89,7 @@
 		"loadError": "Das Angebot konnte nicht geladen werden.",
 		"refreshError": "Das Angebot konnte nicht aktualisiert werden.",
 		"createdOn": "Eingestellt am {{date}}",
+		"offeredBy": "Angeboten von",
 		"backToProfile": "Zurück zum Profil",
 		"backToListings": "Zurück zu allen Angeboten",
 		"loginToWrite": "Melde dich an, um {{name}} zu schreiben.",

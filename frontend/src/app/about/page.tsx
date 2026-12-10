@@ -91,6 +91,7 @@ export default async function About() {
 						target="_blank"
 						rel="noopener noreferrer"
 						className="underline"
+						// eslint-disable-next-line i18next/no-literal-string -- a name, the same in every language
 					>
 						GeoNames
 					</a>{" "}
@@ -100,6 +101,7 @@ export default async function About() {
 						target="_blank"
 						rel="noopener noreferrer"
 						className="underline"
+						// eslint-disable-next-line i18next/no-literal-string -- a license name, the same in every language
 					>
 						CC BY 4.0
 					</a>

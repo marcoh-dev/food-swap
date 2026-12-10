@@ -279,7 +279,9 @@ export default function ListingDetail() {
 
 					<Text>{listing.description}</Text>
 
-					<Text variant="muted">Angeboten von {ownerName}</Text>
+					<Text variant="muted">
+						{t("listings.detail.offeredBy")} {ownerName}
+					</Text>
 
 					{isOwner && (
 						<ListingOwnerActions

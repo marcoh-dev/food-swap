@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string -- only developers see this screen; developer texts stay English (README "UI texts") */
 import { ScrollView } from "react-native";
 
 import { Text } from "@/components/ui/text";

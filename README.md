@@ -131,6 +131,7 @@ The texts both apps show live in `shared/src/locales/de/`, one JSON file per are
 - A key that doesn't exist is a type error (`pnpm typecheck`); a missing variable isn't, so check the text once in the app.
 - Plurals use keys ending in `_one` and `_other` and a `count` variable. The app adds `Intl.PluralRules` on iOS, where Hermes lacks it (`mobile/src/lib/i18n.ts`).
 - Texts only developers read (thrown errors that end up in logs, `console` output, the app's `EnvError`) stay in English in the code.
+- `pnpm lint` reports text written directly in JSX (`eslint-plugin-i18next`) and in label props like `aria-label`, `placeholder` or `accessibilityLabel` (`no-restricted-syntax` in the web and app ESLint configs). Texts in variables, `Alert.alert(…)` or toasts aren't checked. For a name that stays the same in every language, add `// eslint-disable-next-line i18next/no-literal-string -- <reason>`.
 
 ### Login and tokens
 

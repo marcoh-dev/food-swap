@@ -1,10 +1,12 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useTranslation } from "react-i18next";
 import { Platform, Pressable } from "react-native";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 
 export function CloseButton() {
+	const { t } = useTranslation();
 	const foreground = useThemeColor("--foreground");
 
 	return (
@@ -12,7 +14,7 @@ export function CloseButton() {
 			onPress={() => router.back()}
 			className={Platform.select({ android: "mr-8" })}
 			accessibilityRole="button"
-			accessibilityLabel="Schließen"
+			accessibilityLabel={t("common.close")}
 			hitSlop={8}
 		>
 			<SymbolView
