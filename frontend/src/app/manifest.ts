@@ -5,7 +5,7 @@ import type { MetadataRoute } from "next";
 const BACKGROUND = "#f7f3eb";
 
 /**
- * The web app manifest (/manifest.webmanifest): lets browsers add FoodSwap to the home screen
+ * The web app manifest (/manifest.webmanifest): lets browsers add the site to the home screen
  * like an app. iPhones and iPads only get web push this way.
  */
 export default function manifest(): MetadataRoute.Manifest {
