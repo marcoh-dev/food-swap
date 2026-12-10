@@ -27,6 +27,9 @@ export default function Listings() {
 					<SearchTrigger />
 					<CategoryRow />
 					<Carousel />
+					<Text variant="h2" className="mt-2 -mb-2 font-heading text-section">
+						In deiner Nähe
+					</Text>
 					<ListingsMap />
 					<Text variant="h2" className="mt-2 -mb-2 font-heading text-section">
 						Frisch geteilt
