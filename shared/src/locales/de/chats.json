@@ -61,7 +61,8 @@
 		"loadUnread": "Ungelesene Chats konnten nicht geladen werden.",
 		"markRead": "Der Chat konnte nicht als gelesen markiert werden.",
 		"connect": "Der Chat konnte nicht verbunden werden.",
-		"sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an."
+		"sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+		"ownListing": "Du kannst zu deinem eigenen Angebot keinen Chat starten."
 	},
 	"push": {
 		"question": "Benachrichtigungen aktivieren?",
