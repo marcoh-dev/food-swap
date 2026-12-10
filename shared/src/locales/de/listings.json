@@ -138,7 +138,8 @@
 		"dragStart": "Foto {{index}} aufgenommen.",
 		"dragOver": "Foto {{index}} ist über Platz {{place}}.",
 		"dropped": "Foto {{index}} abgelegt.",
-		"dragCancel": "Verschieben abgebrochen, Foto {{index}} bleibt an seinem Platz."
+		"dragCancel": "Verschieben abgebrochen, Foto {{index}} bleibt an seinem Platz.",
+		"roleDescription": "verschiebbares Foto"
 	},
 	"owner": {
 		"edit": "Bearbeiten",

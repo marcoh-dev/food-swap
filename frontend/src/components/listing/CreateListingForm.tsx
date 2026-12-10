@@ -4,6 +4,7 @@ import type { ListingFormValues } from "@food-swap/shared/schemas/listing";
 import type { Category, Place, Tag } from "@food-swap/shared/types";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useT } from "next-i18next/client";
 
 import { createListingAction } from "@/app/actions";
 import { showToast } from "@/components/shared/Toast";
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export default function CreateListingForm({ categories, tags, defaultPlace }: Props) {
+	const { t } = useT();
 	const router = useRouter();
 
 	async function handleCreate(values: ListingFormValues, photos: FormPhoto[]) {
@@ -41,7 +43,7 @@ export default function CreateListingForm({ categories, tags, defaultPlace }: Pr
 			twoColumns
 		>
 			<Button variant="ghost" asChild className="w-full rounded-lg px-3 py-2 lg:w-auto">
-				<Link href="/me">Abbrechen</Link>
+				<Link href="/me">{t("common.cancel")}</Link>
 			</Button>
 		</ListingForm>
 	);
