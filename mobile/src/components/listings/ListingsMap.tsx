@@ -34,6 +34,8 @@ const MAP_ASPECT_RATIO = 4 / 5;
 // The logo's tomato as a marker (134 × 119); the selected one is bigger
 const TOMATO_SIZE = { width: 34, height: 30 };
 const SELECTED_TOMATO_SIZE = { width: 44, height: 39 };
+// How long after a tomato tap the map ignores its own tap
+const MARKER_TAP_MS = 500;
 
 const LOCATION_BLOCKED_MESSAGE =
 	"Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.";
@@ -49,6 +51,8 @@ const LOCATION_FAILED_MESSAGE =
 export function ListingsMap() {
 	const foreground = useThemeColor("--foreground");
 	const cameraRef = useRef<CameraRef>(null);
+	// When a tomato was last tapped: the map gets the same tap, and mustn't close the preview then
+	const lastMarkerPressRef = useRef(0);
 	// The map's size, for the zoom at which all of Germany fits: zooming out stops there
 	const [mapSize, setMapSize] = useState<{ width: number; height: number }>();
 	const minZoom =
@@ -62,7 +66,14 @@ export function ListingsMap() {
 	const { style: mapStyle, isUnavailable: isStyleUnavailable } = useMapStyle(hasAgreed === true);
 	// MapLibre couldn't load the map; a later successful load (e.g. a new style) clears it
 	const [hasMapFailed, setHasMapFailed] = useState(false);
-	const { data: markers } = useMapListings();
+	const [isMapLoaded, setIsMapLoaded] = useState(false);
+	const { data: markers, isPending: areMarkersPending } = useMapListings();
+	const isLoading =
+		hasAgreed === true &&
+		!isStyleUnavailable &&
+		!hasMapFailed &&
+		(!isMapLoaded || areMarkersPending);
+	const isEmpty = isMapLoaded && markers?.length === 0;
 	// The postal code, not the marker: after reloading, the preview shows the marker's new offers
 	// and closes if it's gone
 	const [selectedPostalCode, setSelectedPostalCode] = useState<string | null>(null);
@@ -130,7 +141,15 @@ export function ListingsMap() {
 						attribution={false}
 						logo={false}
 						onDidFailLoadingMap={() => setHasMapFailed(true)}
-						onDidFinishLoadingMap={() => setHasMapFailed(false)}
+						onDidFinishLoadingMap={() => {
+							setHasMapFailed(false);
+							setIsMapLoaded(true);
+						}}
+						// A tap on the map beside the tomatoes closes the preview
+						onPress={() => {
+							if (Date.now() - lastMarkerPressRef.current < MARKER_TAP_MS) return;
+							setSelectedPostalCode(null);
+						}}
 					>
 						<Camera
 							ref={cameraRef}
@@ -147,9 +166,12 @@ export function ListingsMap() {
 									id={marker.postalCode}
 									lngLat={[marker.lng, marker.lat]}
 									// A second tap on the same marker closes the preview
-									onPress={() =>
-										setSelectedPostalCode(isSelected ? null : marker.postalCode)
-									}
+									onPress={() => {
+										lastMarkerPressRef.current = Date.now();
+										setSelectedPostalCode(
+											isSelected ? null : marker.postalCode,
+										);
+									}}
 								>
 									<View
 										accessible
@@ -177,6 +199,27 @@ export function ListingsMap() {
 						})}
 						{showsUserLocation && <NativeUserLocation />}
 					</Map>
+				)}
+				{isLoading && (
+					<View
+						pointerEvents="none"
+						className="absolute inset-0 items-center justify-center"
+					>
+						<ActivityIndicator
+							size="large"
+							color={foreground}
+							accessibilityLabel="Karte wird geladen"
+						/>
+					</View>
+				)}
+				{isEmpty && (
+					<View pointerEvents="none" className="absolute inset-x-0 bottom-3 items-center">
+						<View className="rounded-full bg-background/90 px-3 py-1 shadow-sm">
+							<Text className="text-body-small text-foreground">
+								Gerade gibt es keine Angebote.
+							</Text>
+						</View>
+					</View>
 				)}
 				{(isStyleUnavailable || hasMapFailed) && (
 					<View className="absolute inset-0 items-center justify-center bg-muted p-6">
