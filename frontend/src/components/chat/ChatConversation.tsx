@@ -72,9 +72,8 @@ export function ChatConversation({
 	}, [chatId, setOpenChatId]);
 
 	const chat = removed ? null : (data ?? null);
+	const notFound = !removed && data === null;
 	const error = removed ? t("chats.deleted") : (loadError?.message ?? null);
-	// Invalid IDs and the backend's 404 both say "Chat nicht gefunden"
-	const notFound = error === t("chats.notFound.title");
 	const isLoaded = chat !== null;
 	const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -156,7 +155,7 @@ export function ChatConversation({
 						)}
 					</footer>
 				</>
-			) : error ? (
+			) : notFound || error ? (
 				<div className="p-4">
 					<Alert variant="destructive">
 						<CircleAlertIcon />

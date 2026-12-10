@@ -118,7 +118,7 @@ New files need an entry in `exports` in `shared/package.json`.
 
 ### UI texts
 
-The texts both apps show live in `shared/src/locales/de/`, one JSON file per area (`common.json`, `listings.json`, `chats.json`, …), joined in `index.ts`. Both apps use i18next with these files; texts are moving there area by area (#191), so many are still written in the components.
+The texts both apps show live in `shared/src/locales/de/`, one JSON file per area (`common.json`, `listings.json`, `chats.json`, …), joined in `index.ts`. Web, app and backend use i18next with these files, so a text that users read belongs there, not in a component.
 
 - Keys are camelCase and start with the file: `t("listings.status.reserved")`. A new file also goes into `index.ts`.
 - Variables are written `{{name}}` and passed as `t("chats.notification.title", { senderName })`.
@@ -129,6 +129,7 @@ The texts both apps show live in `shared/src/locales/de/`, one JSON file per are
     - other code (backend, helper functions): `t` from `@food-swap/shared/i18n`
 - A key that doesn't exist is a type error (`pnpm typecheck`); a missing variable isn't, so check the text once in the app.
 - Plurals use keys ending in `_one` and `_other` and a `count` variable. The app adds `Intl.PluralRules` on iOS, where Hermes lacks it (`mobile/src/lib/i18n.ts`).
+- Texts only developers read (thrown errors that end up in logs, `console` output, the app's `EnvError`) stay in English in the code.
 
 ### Login and tokens
 

@@ -119,19 +119,18 @@ export async function deleteListing(id: string): Promise<void> {
 export async function updateListingStatus(
 	id: string,
 	status: ListingStatus,
-): Promise<{ listing?: ListingResponse; error?: string }> {
+): Promise<ListingResponse> {
 	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/listings/${id}/status`, {
 		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ status }),
 	});
-	const data = await response.json();
 
 	if (!response.ok) {
-		return { error: String(data.message) };
+		const body = await response.text();
+		throw new Error(`updateListingStatus failed: ${response.status} ${body}`);
 	}
-
-	return { listing: data };
+	return response.json();
 }
 
 /** Uploads one photo (`formData` field "image") to a listing; the backend adds it last. */
