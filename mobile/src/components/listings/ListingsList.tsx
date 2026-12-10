@@ -1,3 +1,4 @@
+import { badgeStatuses } from "@food-swap/shared/listing-status";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
 import { Link, router, useNavigation } from "expo-router";
 import type {
@@ -29,7 +30,7 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
-import { BADGE_STATUSES, formatListingCount, listingImageUrl } from "@/lib/listing";
+import { formatListingCount, listingImageUrl } from "@/lib/listing";
 import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
 import { cn } from "@/lib/utils";
 
@@ -381,7 +382,7 @@ export function ListingsList({
 											createdAt={item.createdAt}
 											endDate={item.endDate}
 											statusLabel={
-												BADGE_STATUSES.includes(item.status)
+												badgeStatuses.includes(item.status)
 													? t(`listings.status.${item.status}`)
 													: undefined
 											}

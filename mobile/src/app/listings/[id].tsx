@@ -5,6 +5,7 @@ import {
 	getDeletionLabel,
 	getEndDateLabel,
 } from "@food-swap/shared/dates";
+import { badgeStatuses } from "@food-swap/shared/listing-status";
 import { formatPlace } from "@food-swap/shared/places";
 import type { PaginatedListingsResponse } from "@food-swap/shared/types";
 import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
@@ -33,7 +34,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListing } from "@/hooks/useListing";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { BADGE_STATUSES, LISTING_TYPE_ICONS } from "@/lib/listing";
+import { LISTING_TYPE_ICONS } from "@/lib/listing";
 import { HOME_ROUTE } from "@/lib/routes";
 
 export default function ListingDetail() {
@@ -143,7 +144,7 @@ export default function ListingDetail() {
 	const endsSoon = daysLeft >= 0 && daysLeft <= ENDING_SOON_DAYS;
 	const isOwner = isLoggedIn && currentUser?.id === listing.owner.id;
 	const deletionLabel = isOwner ? getDeletionLabel(listing.endDate) : null;
-	const statusLabel = BADGE_STATUSES.includes(listing.status)
+	const statusLabel = badgeStatuses.includes(listing.status)
 		? t(`listings.status.${listing.status}`)
 		: undefined;
 	const ownerName = listing.owner.name ?? listing.owner.username;
