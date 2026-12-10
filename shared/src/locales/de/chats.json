@@ -70,5 +70,6 @@
 		"enable": "Aktivieren",
 		"later": "Später",
 		"channel": "Chat-Nachrichten"
-	}
+	},
+	"conversation": "Unterhaltung"
 }

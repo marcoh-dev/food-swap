@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { MessagesSquareIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useT } from "next-i18next/client";
 import { useEffect, useRef } from "react";
 
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -17,6 +18,7 @@ type ChatsViewProps = {
 };
 
 export function ChatsView({ currentUserId, selectedChatId }: ChatsViewProps) {
+	const { t } = useT();
 	const router = useRouter();
 	const { data: chats = null, error, refetch } = useChats();
 
@@ -41,7 +43,7 @@ export function ChatsView({ currentUserId, selectedChatId }: ChatsViewProps) {
 		// list scrolls sideways instead of cutting them off with "…"
 		<div className="grid h-[calc(100svh-5.625rem-2em)] grid-cols-1 overflow-hidden rounded-xl border md:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
 			<aside
-				aria-label="Deine Chats"
+				aria-label={t("chats.yours")}
 				className={cn(
 					"flex min-h-0 flex-col md:border-r",
 					selectedChatId && "hidden md:flex",
@@ -52,7 +54,7 @@ export function ChatsView({ currentUserId, selectedChatId }: ChatsViewProps) {
 					tabIndex={-1}
 					className="border-b px-4 py-3 text-sm font-semibold outline-none"
 				>
-					Chats
+					{t("chats.title")}
 				</h1>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<ChatList
@@ -81,7 +83,7 @@ export function ChatsView({ currentUserId, selectedChatId }: ChatsViewProps) {
 								<EmptyMedia variant="icon">
 									<MessagesSquareIcon />
 								</EmptyMedia>
-								<EmptyTitle>Wähle einen Chat aus.</EmptyTitle>
+								<EmptyTitle>{t("chats.selectChat")}</EmptyTitle>
 							</EmptyHeader>
 						</Empty>
 					)

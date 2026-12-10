@@ -2,6 +2,7 @@
 
 import type { ListingChatStatus } from "@food-swap/shared/types";
 import Link from "next/link";
+import { useT } from "next-i18next/client";
 import { useState } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,17 +19,18 @@ type ListingChatProps = {
 };
 
 export function ListingChat({ listingId, ownerId, ownerName, status }: ListingChatProps) {
+	const { t } = useT();
 	const startChat = useStartChat();
 	const [sent, setSent] = useState(false);
 
 	const title = (
 		<>
-			Nachricht an <Link href={`/users/${ownerId}`}>{ownerName}</Link>
+			{t("chats.listing.messageTo")} <Link href={`/users/${ownerId}`}>{ownerName}</Link>
 		</>
 	);
 
 	if (sent) {
-		return <ListingChatCard title={title}>Nachricht gesendet.</ListingChatCard>;
+		return <ListingChatCard title={title}>{t("chats.listing.sent")}</ListingChatCard>;
 	}
 
 	if (status.chatId && !status.hidden) {
@@ -36,12 +38,13 @@ export function ListingChat({ listingId, ownerId, ownerName, status }: ListingCh
 			<ListingChatCard
 				title={
 					<>
-						Chat mit <Link href={`/users/${ownerId}`}>{ownerName}</Link>
+						{t("chats.listing.chatWith")}{" "}
+						<Link href={`/users/${ownerId}`}>{ownerName}</Link>
 					</>
 				}
 			>
 				<Link href={`/chats?chat=${status.chatId}`} className="underline">
-					Zum Chat
+					{t("chats.listing.open")}
 				</Link>
 			</ListingChatCard>
 		);
@@ -59,14 +62,11 @@ export function ListingChat({ listingId, ownerId, ownerName, status }: ListingCh
 						if (!error) setSent(true);
 						return error;
 					}}
-					placeholder="Nachricht schreiben…"
 					draftKey={listingDraftKey(listingId)}
 				/>
 			}
 		>
-			{status.chatId
-				? "Setze deinen früheren Chat fort."
-				: "Frag nach dem Angebot oder vereinbare die Übergabe."}
+			{status.chatId ? t("chats.listing.continue") : t("chats.listing.start")}
 		</ListingChatCard>
 	);
 }
