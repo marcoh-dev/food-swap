@@ -24,7 +24,7 @@ export default function Listings() {
 							style={{ width: 50, height: 44 }}
 							accessible={false}
 						/>
-						<Text variant="h1">FoodSwap</Text>
+						<Text variant="h1">{t("common.appName")}</Text>
 					</View>
 					<SearchTrigger />
 					<CategoryRow />

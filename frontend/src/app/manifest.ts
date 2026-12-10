@@ -10,8 +10,8 @@ const BACKGROUND = "#f7f3eb";
  */
 export default function manifest(): MetadataRoute.Manifest {
 	return {
-		name: "FoodSwap",
-		short_name: "FoodSwap",
+		name: t("common.appName"),
+		short_name: t("common.appName"),
 		description: t("nav.description"),
 		start_url: "/",
 		display: "standalone",
