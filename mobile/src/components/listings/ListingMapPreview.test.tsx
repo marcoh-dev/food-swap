@@ -26,11 +26,24 @@ beforeEach(() => {
 });
 
 describe("ListingMapPreview", () => {
-	it("shows the title and the place", async () => {
+	it("shows the title, the type on the photo and the category", async () => {
 		await render(<ListingMapPreview listing={createTestListing()} />);
 
 		expect(screen.getByText("Tomaten")).toBeOnTheScreen();
-		expect(screen.getByText("22301 Hamburg")).toBeOnTheScreen();
+		expect(screen.getByLabelText("Verschenken")).toBeOnTheScreen();
+		expect(screen.getByText("Gemüse")).toBeOnTheScreen();
+	});
+
+	it("shows the end only in the last week", async () => {
+		// The test offer ends on 31.12.
+		jest.useFakeTimers({ now: new Date("2026-12-26T12:00:00Z") });
+		const { rerender } = await render(<ListingMapPreview listing={createTestListing()} />);
+		expect(screen.getByText("Noch 5 Tage")).toBeOnTheScreen();
+
+		jest.setSystemTime(new Date("2026-12-01T12:00:00Z"));
+		await rerender(<ListingMapPreview listing={createTestListing({ id: "listing-2" })} />);
+		expect(screen.queryByText(/Noch|Bis/)).not.toBeOnTheScreen();
+		jest.useRealTimers();
 	});
 
 	it("opens the offer", async () => {
