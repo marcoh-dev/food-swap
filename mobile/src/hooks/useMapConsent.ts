@@ -1,13 +1,13 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Storage from "expo-sqlite/kv-store";
 
-// Not secret, so AsyncStorage is enough
+// Not secret, so the kv-store is enough
 const MAP_CONSENT_KEY = "map_consent";
 const MAP_CONSENT_QUERY_KEY = ["mapConsent"];
 
 async function readMapConsent() {
 	try {
-		return (await AsyncStorage.getItem(MAP_CONSENT_KEY)) === "true";
+		return (await Storage.getItem(MAP_CONSENT_KEY)) === "true";
 	} catch (error) {
 		console.warn("The map consent could not be read.", error);
 		return false;
@@ -29,7 +29,7 @@ export function useMapConsent() {
 	function agree() {
 		queryClient.setQueryData(MAP_CONSENT_QUERY_KEY, true);
 		// If saving fails, the map still loads now and asks again at the next start
-		AsyncStorage.setItem(MAP_CONSENT_KEY, "true").catch((error: unknown) => {
+		Storage.setItem(MAP_CONSENT_KEY, "true").catch((error: unknown) => {
 			console.warn("The map consent could not be saved.", error);
 		});
 	}
