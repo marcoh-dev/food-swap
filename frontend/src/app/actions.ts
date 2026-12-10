@@ -18,7 +18,7 @@ import {
 	type RegistrationValues,
 } from "@food-swap/shared/schemas/user";
 import type { ToastKey } from "@food-swap/shared/toasts";
-import type { ListingResponse, ListingStatus, Place } from "@food-swap/shared/types";
+import type { ListingImage, ListingResponse, ListingStatus, Place } from "@food-swap/shared/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { notFound, redirect, unauthorized } from "next/navigation";
@@ -29,9 +29,12 @@ import { AUTH_COOKIE, deleteAuthCookies, REFRESH_COOKIE, setAuthCookies } from "
 import {
 	createListing,
 	deleteListing,
+	deleteListingPhoto,
 	getListingById,
+	reorderListingPhotos,
 	updateListing,
 	updateListingStatus,
+	uploadListingPhoto,
 } from "@/lib/listings.service";
 import { findNearestPlace, searchPlaces } from "@/lib/places.service";
 import {
@@ -246,7 +249,10 @@ export async function findNearestPlaceAction(
 	}
 }
 
-export async function createListingAction(values: ListingFormValues): Promise<FormState> {
+/** Creates a listing and returns its ID, so the form can upload the photos before showing it. */
+export async function createListingAction(
+	values: ListingFormValues,
+): Promise<FormState & { listingId?: string }> {
 	const currentUser = await getCurrentUser();
 	if (!currentUser) unauthorized();
 
@@ -265,7 +271,7 @@ export async function createListingAction(values: ListingFormValues): Promise<Fo
 	}
 
 	revalidatePath("/listings");
-	redirect(withToast(`/listings/${listing.id}`, "listing-created"));
+	return { listingId: listing.id };
 }
 
 export async function updateListingAction(
@@ -315,6 +321,54 @@ export async function deleteListingAction(id: string, redirectTo?: string) {
 	}
 	revalidatePath("/listings");
 	redirect(withToast(target, "listing-deleted"));
+}
+
+/** Uploads one compressed photo (`formData` field "image"); the backend checks owner, type and size. */
+export async function uploadListingPhotoAction(
+	listingId: string,
+	formData: FormData,
+): Promise<ActionResult<ListingImage>> {
+	if (!(formData.get("image") instanceof File)) return { error: "Das Foto fehlt." };
+
+	try {
+		const image = await uploadListingPhoto(listingId, formData);
+		revalidatePath("/listings");
+		revalidatePath(`/listings/${listingId}`);
+		return { data: image };
+	} catch (error) {
+		console.error(error);
+		return { error: "Das Foto konnte nicht gespeichert werden." };
+	}
+}
+
+export async function deleteListingPhotoAction(
+	listingId: string,
+	imageId: string,
+): Promise<ActionResult<null>> {
+	try {
+		await deleteListingPhoto(listingId, imageId);
+		revalidatePath("/listings");
+		revalidatePath(`/listings/${listingId}`);
+		return { data: null };
+	} catch (error) {
+		console.error(error);
+		return { error: "Das Foto konnte nicht gelöscht werden." };
+	}
+}
+
+export async function reorderListingPhotosAction(
+	listingId: string,
+	imageIds: string[],
+): Promise<ActionResult<null>> {
+	try {
+		await reorderListingPhotos(listingId, imageIds);
+		revalidatePath("/listings");
+		revalidatePath(`/listings/${listingId}`);
+		return { data: null };
+	} catch (error) {
+		console.error(error);
+		return { error: "Die Reihenfolge der Fotos konnte nicht gespeichert werden." };
+	}
 }
 
 export async function updateListingStatusAction(id: string, status: ListingStatus) {

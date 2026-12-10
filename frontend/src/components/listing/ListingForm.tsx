@@ -3,7 +3,7 @@ import { createListingSchema, type ListingFormValues } from "@food-swap/shared/s
 import type { Category, Place, Tag } from "@food-swap/shared/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import PlaceCombobox from "@/components/places/PlaceCombobox";
@@ -26,17 +26,20 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { FormPhoto } from "@/lib/photos";
 import type { FormState } from "@/lib/types/common.types";
 import { applyServerErrors } from "@/utils/form";
 
 import EndDatePicker from "./EndDatePicker";
+import PhotoField from "./PhotoField";
 import TagSelect from "./TagSelect";
 
 type Props = {
-	action: (values: ListingFormValues) => Promise<FormState>;
+	action: (values: ListingFormValues, photos: FormPhoto[]) => Promise<FormState>;
 	categories: Category[];
 	tags: Tag[];
 	defaultValues?: ListingFormValues;
+	defaultPhotos?: FormPhoto[];
 	defaultPlace?: Place | null;
 	submitLabel?: string;
 	focusHeading?: boolean;
@@ -62,6 +65,7 @@ export default function ListingForm({
 	categories,
 	tags,
 	defaultValues,
+	defaultPhotos = [],
 	defaultPlace,
 	submitLabel = "Erstellen",
 	focusHeading,
@@ -70,6 +74,7 @@ export default function ListingForm({
 	children,
 }: Props) {
 	const formRef = useRef<HTMLFormElement>(null);
+	const [photos, setPhotos] = useState(defaultPhotos);
 
 	const form = useForm<ListingFormValues>({
 		resolver: zodResolver(createListingSchema(defaultValues?.endDate)),
@@ -87,7 +92,7 @@ export default function ListingForm({
 	}, [focusHeading, form]);
 
 	async function handleSubmit(values: ListingFormValues) {
-		const result = await action(values);
+		const result = await action(values, photos);
 		applyServerErrors(form.setError, result);
 	}
 
@@ -154,6 +159,11 @@ export default function ListingForm({
 								<FieldError id="description-error" errors={[fieldState.error]} />
 							</Field>
 						)}
+					/>
+					<PhotoField
+						photos={photos}
+						onChange={setPhotos}
+						submitCount={form.formState.submitCount}
 					/>
 					<Controller
 						name="placeId"
@@ -290,7 +300,11 @@ export default function ListingForm({
 			</div>
 			<FieldError className="mt-4" errors={[form.formState.errors.root]} />
 			<div className="mt-6 flex flex-col items-start gap-2 lg:flex-row lg:items-center">
-				<Button type="submit" disabled={form.formState.isSubmitting}>
+				{/* Stays disabled after saving: the form closes or the page changes, and a second click would save again */}
+				<Button
+					type="submit"
+					disabled={form.formState.isSubmitting || form.formState.isSubmitSuccessful}
+				>
 					{submitLabel}
 				</Button>
 				{children}

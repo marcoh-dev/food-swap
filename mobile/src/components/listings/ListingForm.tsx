@@ -215,7 +215,11 @@ export function ListingForm({
 						)}
 					/>
 				</View>
-				<PhotoField photos={photos} onChange={setPhotos} />
+				<PhotoField
+					photos={photos}
+					onChange={setPhotos}
+					submitCount={form.formState.submitCount}
+				/>
 				<View {...fieldProps("placeId")}>
 					<Controller
 						name="placeId"

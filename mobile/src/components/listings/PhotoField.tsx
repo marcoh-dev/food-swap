@@ -1,3 +1,10 @@
+import {
+	movePhoto,
+	PHOTO_MOVES,
+	type PhotoMove,
+	photoMovedText,
+	photoMovesFor,
+} from "@food-swap/shared/photo-moves";
 import { LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import { Image } from "expo-image";
 import {
@@ -19,6 +26,7 @@ import {
 import Sortable from "react-native-sortables";
 
 import { FormField } from "@/components/FormField";
+import { PhotoMovesMenu } from "@/components/listings/PhotoMovesMenu";
 import { PhotoSourceSheet } from "@/components/listings/PhotoSourceSheet";
 import { Text } from "@/components/ui/text";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -35,6 +43,8 @@ type Props = {
 	/** The photos in order; the first is the cover. */
 	photos: FormPhoto[];
 	onChange: (photos: FormPhoto[]) => void;
+	/** The form's submit count; an error from before the last submit no longer shows. */
+	submitCount: number;
 };
 
 // The slots' size-24 and gap-3, which the sortable grid needs as numbers
@@ -42,20 +52,8 @@ const SLOT_SIZE = 96;
 const SLOT_GAP = 12;
 
 /** What a screen reader offers on a photo instead of dragging it. */
-const MOVES = {
-	forward: "Nach vorne verschieben",
-	backward: "Nach hinten verschieben",
-	cover: "Als Titelbild verwenden",
-};
-type Move = keyof typeof MOVES;
-
-/** The moves that make sense for the photo at `index`: not forward from the front etc. */
 function movesFor(index: number, count: number): AccessibilityActionInfo[] {
-	const moves: Move[] = [];
-	if (index > 0) moves.push("forward");
-	if (index < count - 1) moves.push("backward");
-	if (index > 0) moves.push("cover");
-	return moves.map((name) => ({ name, label: MOVES[name] }));
+	return photoMovesFor(index, count).map((name) => ({ name, label: PHOTO_MOVES[name] }));
 }
 
 /** The X on a photo. */
@@ -95,29 +93,35 @@ async function launchCamera() {
 }
 
 /**
- * A listing's photos in slots: the photos, then empty slots. Photos are reordered by dragging, or
- * with screen reader actions. The next free slot opens a sheet to choose from the gallery or take
- * a photo; new photos are compressed right away.
+ * A listing's photos in slots: the photos, then empty slots. Photos are reordered by dragging, with
+ * the "⋯" menu on each photo, or with screen reader actions. The next free slot opens a sheet to
+ * choose from the gallery or take a photo; new photos are compressed right away.
  */
-export function PhotoField({ photos, onChange }: Props) {
+export function PhotoField({ photos, onChange, submitCount }: Props) {
 	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState<string>();
+	// Kept with the submit count it appeared at, so saving the form clears it
+	const [error, setError] = useState<{ message: string; submitCount: number }>();
+	const visibleError = error?.submitCount === submitCount ? error.message : undefined;
 	const [isDragging, setIsDragging] = useState(false);
+	// While dragging, the photo that would be first if dropped now, so the "Titelbild" bar follows it
+	const [draggedCoverUri, setDraggedCoverUri] = useState<string>();
+	const coverUri = draggedCoverUri ?? photos[0]?.uri;
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const spaceLeft = LISTING_IMAGES_MAX - photos.length;
 
-	/** Moves a photo for a screen reader and says where it went. */
-	function move(from: number, move: Move) {
-		const photo = photos[from];
-		if (!photo) return;
-		const to = move === "forward" ? from - 1 : move === "backward" ? from + 1 : 0;
-		const others = photos.filter((other) => other !== photo);
-		onChange([...others.slice(0, to), photo, ...others.slice(to)]);
-		AccessibilityInfo.announceForAccessibility(`Foto ${from + 1} ist jetzt Foto ${to + 1}`);
+	/** Moves a photo without dragging and says where it went. */
+	function move(from: number, move: PhotoMove) {
+		const moved = movePhoto(photos, from, move);
+		onChange(moved.photos);
+		AccessibilityInfo.announceForAccessibility(photoMovedText(from, moved.to));
+	}
+
+	function showError(message: string | undefined) {
+		setError(message ? { message, submitCount } : undefined);
 	}
 
 	async function addPhotos(source: PhotoSource) {
-		setError(undefined);
+		showError(undefined);
 		setLoading(true);
 		try {
 			const result =
@@ -134,7 +138,7 @@ export function PhotoField({ photos, onChange }: Props) {
 
 			// Older Android versions ignore the limit
 			if (result.assets.length > spaceLeft) {
-				setError(`Du kannst maximal ${LISTING_IMAGES_MAX} Fotos hinzufügen.`);
+				showError(`Du kannst maximal ${LISTING_IMAGES_MAX} Fotos hinzufügen.`);
 			}
 			const picked = result.assets.slice(0, spaceLeft);
 			const compressed = await Promise.all(picked.map((asset) => compressPhoto(asset.uri)));
@@ -142,7 +146,7 @@ export function PhotoField({ photos, onChange }: Props) {
 			result.assets.forEach((asset) => deletePhoto(asset.uri));
 			onChange([...photos, ...compressed.map((photo) => ({ uri: photo.uri }))]);
 		} catch {
-			setError(
+			showError(
 				source === "camera"
 					? "Das Foto konnte nicht geladen werden."
 					: "Die Fotos konnten nicht geladen werden.",
@@ -159,7 +163,7 @@ export function PhotoField({ photos, onChange }: Props) {
 				`Bis zu ${LISTING_IMAGES_MAX} Fotos, das erste ist das Titelbild.` +
 				(photos.length > 1 ? "\nHalte ein Foto gedrückt, um es zu verschieben." : "")
 			}
-			error={error}
+			error={visibleError}
 		>
 			{/* The 3 slots stay in place; the photos lie above them, so nothing jumps while they move */}
 			<View>
@@ -221,8 +225,10 @@ export function PhotoField({ photos, onChange }: Props) {
 							// Moving needs a second photo
 							sortEnabled={photos.length > 1}
 							onDragStart={() => setIsDragging(true)}
+							onOrderChange={({ indexToKey }) => setDraggedCoverUri(indexToKey[0])}
 							onDragEnd={({ data }) => {
 								setIsDragging(false);
+								setDraggedCoverUri(undefined);
 								onChange(data);
 							}}
 							renderItem={({ item: photo, index }) => (
@@ -234,7 +240,7 @@ export function PhotoField({ photos, onChange }: Props) {
 										accessibilityLabel={`Foto ${index + 1} von ${photos.length}${index === 0 ? ", Titelbild" : ""}`}
 										accessibilityActions={movesFor(index, photos.length)}
 										onAccessibilityAction={(event) =>
-											move(index, event.nativeEvent.actionName as Move)
+											move(index, event.nativeEvent.actionName as PhotoMove)
 										}
 									>
 										<Image
@@ -242,7 +248,7 @@ export function PhotoField({ photos, onChange }: Props) {
 											style={{ flex: 1 }}
 											contentFit="cover"
 										/>
-										{index === 0 && (
+										{photo.uri === coverUri && (
 											<View className="absolute inset-x-0 bottom-0 bg-overlay py-0.5">
 												<Text className="text-center text-xs text-overlay-foreground">
 													Titelbild
@@ -255,8 +261,17 @@ export function PhotoField({ photos, onChange }: Props) {
 										onPress={() => {
 											discardPhoto(photo);
 											onChange(photos.filter((other) => other !== photo));
+											showError(undefined);
 										}}
 									/>
+									{/* Moving without dragging, e.g. without a steady hand */}
+									{photos.length > 1 && (
+										<PhotoMovesMenu
+											index={index}
+											count={photos.length}
+											onMove={(chosen) => move(index, chosen)}
+										/>
+									)}
 								</View>
 							)}
 						/>
