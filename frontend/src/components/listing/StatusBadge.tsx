@@ -1,9 +1,8 @@
-import type { ListingResponse, ListingStatus } from "@food-swap/shared/types";
+import { badgeStatuses } from "@food-swap/shared/listing-status";
+import type { ListingResponse } from "@food-swap/shared/types";
 
 import { Badge } from "@/components/ui/badge";
 import { getT } from "@/lib/i18n.server";
-
-const badgeStatuses: ListingStatus[] = ["reserved", "deactivated"];
 
 export default async function StatusBadge({
 	listing,

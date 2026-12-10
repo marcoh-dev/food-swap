@@ -8,3 +8,6 @@ export const statusTransitions: Partial<Record<ListingStatus, ListingStatus[]>> 
 };
 
 export const statusOrder: ListingStatus[] = ["pending", "active", "reserved", "deactivated"];
+
+/** The statuses shown as a badge on a listing; active and pending listings get none. */
+export const badgeStatuses: ListingStatus[] = ["reserved", "deactivated"];

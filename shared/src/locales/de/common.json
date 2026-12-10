@@ -1,4 +1,10 @@
 {
 	"deletedAccount": "Gelöschtes Konto",
-	"deletedListing": "Gelöschtes Angebot"
+	"deletedListing": "Gelöschtes Angebot",
+	"dates": {
+		"today": "Heute",
+		"yesterday": "Gestern",
+		"todayAt": "heute, {{time}}",
+		"yesterdayAt": "gestern, {{time}}"
+	}
 }

@@ -1,5 +1,7 @@
 {
 	"missing": "Bitte wähle einen Ort aus der Liste aus.",
 	"locationFailed": "Standort konnte nicht ermittelt werden. Bitte gib einen Ort ein.",
-	"locationBlocked": "Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben."
+	"locationBlocked": "Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.",
+	"radius": "+{{radius}} km",
+	"wholeArea": "Ganzes Gebiet"
 }

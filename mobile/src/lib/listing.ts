@@ -1,5 +1,5 @@
 import { resolveImageUrl } from "@food-swap/shared/images";
-import type { ListingImage, ListingResponse, ListingStatus } from "@food-swap/shared/types";
+import type { ListingImage, ListingResponse } from "@food-swap/shared/types";
 import type { SymbolViewProps } from "expo-symbols";
 
 import { getEnv } from "@/env";
@@ -11,9 +11,6 @@ export const LISTING_TYPE_ICONS: Record<ListingType, SymbolViewProps["name"]> = 
 	swap: { ios: "repeat", android: "repeat" },
 	giveaway: { ios: "gift", android: "redeem" },
 };
-
-/** The statuses shown as a badge on a listing; active listings get none. */
-export const BADGE_STATUSES: ListingStatus[] = ["reserved", "deactivated"];
 
 /** "1 Angebot", "16 Angebote" */
 export function formatListingCount(count: number) {
