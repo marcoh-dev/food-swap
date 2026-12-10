@@ -5,12 +5,15 @@ import type { ReactNode } from "react";
 
 import { useMapConsent } from "@/hooks/useMapConsent";
 
-// In-memory AsyncStorage
+// In-memory kv-store
 const mockStore = new Map<string, string>();
 
-jest.mock("@react-native-async-storage/async-storage", () => ({
-	getItem: (key: string) => Promise.resolve(mockStore.get(key) ?? null),
-	setItem: (key: string, value: string) => Promise.resolve(void mockStore.set(key, value)),
+jest.mock("expo-sqlite/kv-store", () => ({
+	__esModule: true,
+	default: {
+		getItem: (key: string) => Promise.resolve(mockStore.get(key) ?? null),
+		setItem: (key: string, value: string) => Promise.resolve(void mockStore.set(key, value)),
+	},
 }));
 
 let queryClient: QueryClient;

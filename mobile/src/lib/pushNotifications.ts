@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { isRunningInExpoGo } from "expo";
 import Constants from "expo-constants";
 import {
@@ -11,6 +10,7 @@ import {
 	setNotificationHandler,
 } from "expo-notifications";
 import * as SecureStore from "expo-secure-store";
+import Storage from "expo-sqlite/kv-store";
 import { Alert, Linking, Platform } from "react-native";
 
 import { deletePushToken, savePushToken } from "@/api/push";
@@ -55,7 +55,7 @@ export function setUpNotifications() {
 }
 
 // Whether the app already asked for permission (once, after the first sent message). Not secret,
-// so it lives in AsyncStorage; the token below stays in SecureStore
+// so it lives in the kv-store; the token below stays in SecureStore
 const ASKED_KEY = "push_permission_asked";
 
 // The token saved for the logged-in user. Stored, because Android restarts the app when
@@ -141,9 +141,9 @@ export async function askForPushPermission(reason: AskReason) {
 	try {
 		const current = await getPermissionsAsync();
 		if (current.granted || !current.canAskAgain) return;
-		if (await AsyncStorage.getItem(ASKED_KEY)) return;
+		if (await Storage.getItem(ASKED_KEY)) return;
 
-		await AsyncStorage.setItem(ASKED_KEY, "true");
+		await Storage.setItem(ASKED_KEY, "true");
 		if (!(await confirmAsking(reason))) return;
 
 		const { granted } = await requestPermissionsAsync();
@@ -188,7 +188,7 @@ export async function changeNotificationSettings() {
 	try {
 		const current = await getPermissionsAsync();
 		if (!current.granted && current.canAskAgain) {
-			await AsyncStorage.setItem(ASKED_KEY, "true");
+			await Storage.setItem(ASKED_KEY, "true");
 			const { granted } = await requestPermissionsAsync();
 			if (granted) await syncPushToken();
 			return;
