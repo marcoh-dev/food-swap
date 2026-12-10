@@ -72,7 +72,9 @@ export function ChatConversation({
 	}, [chatId, setOpenChatId]);
 
 	const chat = removed ? null : (data ?? null);
-	const error = removed ? "Dieser Chat wurde gelöscht." : (loadError?.message ?? null);
+	const error = removed ? t("chats.deleted") : (loadError?.message ?? null);
+	// Invalid IDs and the backend's 404 both say "Chat nicht gefunden"
+	const notFound = error === t("chats.notFound.title");
 	const isLoaded = chat !== null;
 	const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -98,14 +100,14 @@ export function ChatConversation({
 	}, [isLoaded]);
 
 	return (
-		<section aria-label="Unterhaltung" className="flex h-full min-h-0 flex-col">
+		<section aria-label={t("chats.conversation")} className="flex h-full min-h-0 flex-col">
 			<header className="flex items-center gap-2 border-b px-2 py-2 md:px-4">
 				<Button
 					variant="ghost"
 					size="icon-sm"
 					className="md:hidden"
 					onClick={onBack}
-					aria-label="Zurück zur Chat-Übersicht"
+					aria-label={t("chats.back")}
 				>
 					<ArrowLeftIcon />
 				</Button>
@@ -148,10 +150,8 @@ export function ChatConversation({
 						) : (
 							<Alert>
 								<CircleAlertIcon />
-								<AlertDescription>
-									Die andere Person hat ihr Konto gelöscht. Du kannst nicht mehr
-									antworten.
-								</AlertDescription>
+								<AlertTitle>{t("chats.cannotReply.title")}</AlertTitle>
+								<AlertDescription>{t("chats.cannotReply.text")}</AlertDescription>
 							</Alert>
 						)}
 					</footer>
@@ -160,8 +160,12 @@ export function ChatConversation({
 				<div className="p-4">
 					<Alert variant="destructive">
 						<CircleAlertIcon />
-						<AlertTitle>Dieser Chat kann nicht angezeigt werden</AlertTitle>
-						<AlertDescription>{error}</AlertDescription>
+						<AlertTitle>
+							{notFound ? t("chats.notFound.title") : t("chats.cannotShow")}
+						</AlertTitle>
+						<AlertDescription>
+							{notFound ? t("chats.notFound.text") : error}
+						</AlertDescription>
 					</Alert>
 				</div>
 			) : (
@@ -285,6 +289,7 @@ function ScrollToNewestButton({
 	newest: ChatMessage | undefined;
 	currentUserId: string;
 }) {
+	const { t } = useT();
 	const { end: canScrollToEnd } = useMessageScrollerScrollable();
 	const [scrolledAway, setScrolledAway] = useState(canScrollToEnd);
 	// The newest message when the user scrolled away; anything newer arrived meanwhile
@@ -318,7 +323,7 @@ function ScrollToNewestButton({
 			className="w-auto rounded-full border-background bg-primary px-3 text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground"
 		>
 			<ArrowDownIcon />
-			Neue Nachricht
+			{t("chats.newMessage")}
 		</MessageScrollerButton>
 	);
 }
@@ -364,6 +369,7 @@ function AtNewestReporter() {
 // again on a scroll event at the bottom. An extra wheel tick or key press at the bottom
 // doesn't scroll, so it would stay off; scrolling to the end turns following back on.
 function MessagesViewport({ children }: { children: ReactNode }) {
+	const { t } = useT();
 	const { scrollToEnd } = useMessageScroller();
 
 	function followIfAtBottom(viewport: HTMLDivElement, down: boolean) {
@@ -373,7 +379,7 @@ function MessagesViewport({ children }: { children: ReactNode }) {
 
 	return (
 		<MessageScrollerViewport
-			aria-label="Nachrichten"
+			aria-label={t("chats.messages")}
 			onWheel={(event) => followIfAtBottom(event.currentTarget, event.deltaY > 0)}
 			onKeyDown={(event) =>
 				followIfAtBottom(
@@ -389,6 +395,7 @@ function MessagesViewport({ children }: { children: ReactNode }) {
 }
 
 function DeleteChatButton({ chatId, onDeleted }: { chatId: string; onDeleted: () => void }) {
+	const { t } = useT();
 	const deleteChat = useDeleteChat();
 	const [open, setOpen] = useState(false);
 	const [deleting, setDeleting] = useState(false);
@@ -418,17 +425,14 @@ function DeleteChatButton({ chatId, onDeleted }: { chatId: string; onDeleted: ()
 			}}
 		>
 			<AlertDialogTrigger asChild>
-				<Button variant="ghost" size="icon-sm" aria-label="Chat löschen">
+				<Button variant="ghost" size="icon-sm" aria-label={t("chats.delete.label")}>
 					<Trash2Icon />
 				</Button>
 			</AlertDialogTrigger>
 			<AlertDialogContent size="sm">
 				<AlertDialogHeader>
-					<AlertDialogTitle>Diesen Chat löschen?</AlertDialogTitle>
-					<AlertDialogDescription>
-						Der Chat verschwindet aus deiner Liste. Die andere Person behält ihn, bis
-						sie ihn auch löscht.
-					</AlertDialogDescription>
+					<AlertDialogTitle>{t("chats.delete.question")}</AlertDialogTitle>
+					<AlertDialogDescription>{t("chats.delete.text")}</AlertDialogDescription>
 				</AlertDialogHeader>
 				{error && (
 					<p role="alert" className="text-xs text-destructive">
@@ -436,7 +440,7 @@ function DeleteChatButton({ chatId, onDeleted }: { chatId: string; onDeleted: ()
 					</p>
 				)}
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={deleting}>Abbrechen</AlertDialogCancel>
+					<AlertDialogCancel disabled={deleting}>{t("common.cancel")}</AlertDialogCancel>
 					<AlertDialogAction
 						variant="destructive"
 						disabled={deleting}
@@ -446,7 +450,7 @@ function DeleteChatButton({ chatId, onDeleted }: { chatId: string; onDeleted: ()
 						}}
 					>
 						{deleting && <Spinner />}
-						Löschen
+						{t("chats.delete.confirm")}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

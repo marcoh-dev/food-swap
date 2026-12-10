@@ -2,5 +2,75 @@
 	"notification": {
 		"title": "Neue Nachricht von {{senderName}}",
 		"body": "{{listingTitle}}: {{preview}}"
-	}
+	},
+	"title": "Chats",
+	"yours": "Deine Chats",
+	"loading": "Chats werden geladen",
+	"selectChat": "Wähle einen Chat aus.",
+	"empty": {
+		"title": "Du hast noch keine Chats",
+		"text": "Schreib jemandem über ein Angebot. Der Chat erscheint dann hier."
+	},
+	"unread": "Ungelesen",
+	"unreadCount_one": "{{count}} ungelesener Chat",
+	"unreadCount_other": "{{count}} ungelesene Chats",
+	"openHint": "Öffnet den Chat",
+	"back": "Zurück zur Chat-Übersicht",
+	"messages": "Nachrichten",
+	"you": "Du",
+	"newMessage": "Neue Nachricht",
+	"newMessageHint": "Springt zur neuesten Nachricht",
+	"input": {
+		"label": "Nachricht",
+		"placeholder": "Nachricht schreiben…",
+		"send": "Senden",
+		"required": "Bitte gib eine Nachricht ein"
+	},
+	"delete": {
+		"label": "Chat löschen",
+		"question": "Diesen Chat löschen?",
+		"text": "Der Chat verschwindet aus deiner Liste. Die andere Person behält ihn, bis sie ihn auch löscht.",
+		"confirm": "Löschen"
+	},
+	"deleted": "Dieser Chat wurde gelöscht.",
+	"cannotShow": "Dieser Chat kann nicht angezeigt werden",
+	"notFound": {
+		"title": "Chat nicht gefunden",
+		"text": "Diesen Chat gibt es nicht oder nicht mehr.",
+		"back": "Zu den Chats"
+	},
+	"cannotReply": {
+		"title": "Antworten nicht möglich",
+		"text": "Die andere Person hat ihr Konto gelöscht. Du kannst nicht mehr antworten."
+	},
+	"listing": {
+		"messageTo": "Nachricht an",
+		"chatWith": "Chat mit",
+		"sent": "Nachricht gesendet.",
+		"open": "Zum Chat",
+		"continue": "Setze deinen früheren Chat fort.",
+		"start": "Frag nach dem Angebot oder vereinbare die Übergabe."
+	},
+	"errors": {
+		"loadList": "Deine Chats konnten nicht geladen werden.",
+		"refreshList": "Deine Chats konnten nicht aktualisiert werden. Du siehst den Stand von {{time}}.",
+		"load": "Der Chat konnte nicht geladen werden.",
+		"refresh": "Der Chat konnte nicht aktualisiert werden.",
+		"delete": "Der Chat konnte nicht gelöscht werden.",
+		"send": "Die Nachricht konnte nicht gesendet werden. Versuche es nochmal.",
+		"loadUnread": "Ungelesene Chats konnten nicht geladen werden.",
+		"markRead": "Der Chat konnte nicht als gelesen markiert werden.",
+		"connect": "Der Chat konnte nicht verbunden werden.",
+		"sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an."
+	},
+	"push": {
+		"question": "Benachrichtigungen aktivieren?",
+		"text": "Erfahre sofort, wenn dir jemand schreibt. Du kannst das jederzeit in deinem Profil ändern.",
+		"textListing": "Erfahre sofort, wenn dir jemand zu deinem Angebot schreibt. Du kannst das jederzeit in deinem Profil ändern.",
+		"enable": "Aktivieren",
+		"later": "Später",
+		"channel": "Chat-Nachrichten"
+	},
+	"conversation": "Unterhaltung",
+	"chat": "Chat"
 }

@@ -33,7 +33,7 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 			<div className="grid gap-3 p-4">
 				<Alert variant="destructive">
 					<CircleAlertIcon />
-					<AlertTitle>Etwas ist schiefgelaufen</AlertTitle>
+					<AlertTitle>{t("common.somethingWrong")}</AlertTitle>
 					<AlertDescription>{error}</AlertDescription>
 				</Alert>
 				<Button
@@ -42,7 +42,7 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 					className="justify-self-start"
 					onClick={onRetry}
 				>
-					Erneut versuchen
+					{t("common.retry")}
 				</Button>
 			</div>
 		);
@@ -57,10 +57,8 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 					<EmptyMedia variant="icon">
 						<MessagesSquareIcon />
 					</EmptyMedia>
-					<EmptyTitle>Du hast noch keine Chats</EmptyTitle>
-					<EmptyDescription>
-						Schreib jemandem über ein Angebot. Der Chat erscheint dann hier.
-					</EmptyDescription>
+					<EmptyTitle>{t("chats.empty.title")}</EmptyTitle>
+					<EmptyDescription>{t("chats.empty.text")}</EmptyDescription>
 				</EmptyHeader>
 			</Empty>
 		);
@@ -89,7 +87,7 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 							>
 								{chat.unread && (
 									<span className="size-2 shrink-0 rounded-full bg-primary">
-										<span className="sr-only">Ungelesen:</span>
+										<span className="sr-only">{t("chats.unread")}:</span>
 									</span>
 								)}
 								<span
@@ -122,8 +120,9 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 }
 
 function ChatListSkeleton() {
+	const { t } = useT();
 	return (
-		<ul aria-busy="true" aria-label="Chats werden geladen">
+		<ul aria-busy="true" aria-label={t("chats.loading")}>
 			{[0, 1, 2].map((index) => (
 				<li key={index} className="grid gap-2 border-b px-4 py-3">
 					<Skeleton className="h-3 w-1/2" />

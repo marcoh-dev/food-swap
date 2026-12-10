@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { ChatInput } from "@/components/ChatInput";
@@ -12,6 +13,7 @@ import { getChatDraft, setChatDraft } from "@/lib/chatDrafts";
  * leaving the chat or a failed send) until it is sent.
  */
 export function ChatReplyBar({ chatId }: { chatId: string }) {
+	const { t } = useTranslation();
 	const [content, setContent] = useState(() => getChatDraft(chatId));
 	const sendReply = useSendReply(chatId);
 	const isOnline = useIsOnline();
@@ -28,7 +30,7 @@ export function ChatReplyBar({ chatId }: { chatId: string }) {
 		<View className="gap-2 border-t border-border bg-background px-4 pt-2 pb-safe-offset-2">
 			{sendReply.isError && (
 				<Text className="text-sm text-destructive" accessibilityRole="alert">
-					Die Nachricht konnte nicht gesendet werden. Versuche es nochmal.
+					{t("chats.errors.send")}
 				</Text>
 			)}
 			<ChatInput
@@ -40,7 +42,7 @@ export function ChatReplyBar({ chatId }: { chatId: string }) {
 				}}
 				onSend={send}
 				canSend={canSend}
-				placeholder="Nachricht schreiben…"
+				placeholder={t("chats.input.placeholder")}
 			/>
 		</View>
 	);

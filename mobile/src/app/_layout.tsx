@@ -124,7 +124,7 @@ export default function RootLayout() {
 											name="chats/[id]"
 											options={{
 												headerShown: true,
-												title: "Chat",
+												title: t("chats.chat"),
 												headerBackButtonDisplayMode: "minimal",
 												// Android: next to the back button like Android messengers; iOS centres it
 												headerTitleAlign: "left",
