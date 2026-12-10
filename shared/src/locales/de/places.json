@@ -3,5 +3,16 @@
 	"locationFailed": "Standort konnte nicht ermittelt werden. Bitte gib einen Ort ein.",
 	"locationBlocked": "Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.",
 	"radius": "+{{radius}} km",
-	"wholeArea": "Ganzes Gebiet"
+	"wholeArea": "Ganzes Gebiet",
+	"label": "Ort",
+	"placeholder": "PLZ oder Ort",
+	"listLabel": "Orte",
+	"noneFound": "Keinen Ort gefunden",
+	"found_one": "{{count}} Ort gefunden",
+	"found_other": "{{count}} Orte gefunden",
+	"clear": "Ort löschen",
+	"useLocation": "Aktuellen Standort verwenden",
+	"loadError": "Orte konnten nicht geladen werden.",
+	"searchOffline": "Orte werden gesucht, sobald du wieder online bist.",
+	"minLength": "Mindestens {{min}} Zeichen eingeben, dann einen Ort aus der Liste wählen."
 }
