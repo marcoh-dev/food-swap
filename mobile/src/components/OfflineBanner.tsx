@@ -1,6 +1,7 @@
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { SymbolView } from "expo-symbols";
 import { useContext, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Platform, View } from "react-native";
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -34,15 +35,20 @@ export function OfflineBanner(props: Props) {
 }
 
 function Pill({ loadedAt, header }: Props) {
+	const { t } = useTranslation();
 	const insets = useSafeAreaInsets();
 	const headerHeight = useContext(HeaderHeightContext) ?? 0;
 	let top = 0;
 	if (!header) top = insets.top;
 	else if (header === "native" && Platform.OS === "ios") top = headerHeight;
 	const iconColor = useThemeColor("--info");
-	const detail = loadedAt ? `Stand ${formatLoadedAt(loadedAt)}` : undefined;
-	const text = detail ? `Offline · ${detail}` : "Offline";
-	const label = detail ? `Du bist offline. ${detail}` : "Du bist offline";
+	const detail = loadedAt
+		? t("common.offlineBanner.loadedAt", { time: formatLoadedAt(loadedAt) })
+		: undefined;
+	const short = t("common.offlineBanner.short");
+	const offline = t("common.offlineBanner.label");
+	const text = detail ? `${short} · ${detail}` : short;
+	const label = detail ? `${offline}. ${detail}` : offline;
 
 	useEffect(() => {
 		AccessibilityInfo.announceForAccessibility(label);

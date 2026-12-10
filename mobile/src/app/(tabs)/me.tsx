@@ -3,6 +3,7 @@ import { formatPlace } from "@food-swap/shared/places";
 import type { CurrentUser, User } from "@food-swap/shared/types";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 
 import { ListingsList } from "@/components/listings/ListingsList";
@@ -30,6 +31,7 @@ export default function Profile() {
 }
 
 function ProfileContent() {
+	const { t } = useTranslation();
 	const router = useRouter();
 	const { data: user, isPending, isError, isFetching, refetch } = useCurrentUser();
 	const profileQuery = useUser(user?.id);
@@ -40,13 +42,7 @@ function ProfileContent() {
 	const hasError = isError || profileQuery.isError;
 
 	const errorNotice = isOnline && hasError && (
-		<ServerErrorNotice
-			message={
-				profile
-					? "Dein Profil konnte nicht aktualisiert werden."
-					: "Dein Profil konnte nicht geladen werden."
-			}
-		>
+		<ServerErrorNotice message={profile ? t("profile.refreshError") : t("profile.loadError")}>
 			<Button
 				variant="outline"
 				className="self-start"
@@ -56,7 +52,7 @@ function ProfileContent() {
 					void profileQuery.refetch();
 				}}
 			>
-				<Text>Erneut versuchen</Text>
+				<Text>{t("common.retry")}</Text>
 			</Button>
 		</ServerErrorNotice>
 	);
@@ -83,7 +79,7 @@ function ProfileContent() {
 		<ListingsList
 			userId={user.id}
 			showOwnerActions
-			emptyText="Du hast gerade keine Angebote."
+			emptyText={t("profile.listings.emptyMine")}
 			onRefresh={() => Promise.all([refetch(), profileQuery.refetch()])}
 			header={
 				<>
@@ -102,7 +98,7 @@ function ProfileContent() {
 					)}
 					<AccountActions />
 					<Text variant="h2" className="mt-6 -mb-2 font-heading text-section">
-						Meine Angebote
+						{t("profile.listings.mine")}
 					</Text>
 				</>
 			}
@@ -120,6 +116,7 @@ function ProfileCard({
 	profile: User;
 	onEdit: () => void;
 }) {
+	const { t } = useTranslation();
 	const foreground = useThemeColor("--foreground");
 
 	return (
@@ -129,13 +126,13 @@ function ProfileCard({
 					<Text variant="h2" numberOfLines={2}>
 						{profile.name ?? profile.username}
 					</Text>
-					{profile.name ? null : <Text variant="muted">Kein Profilname vergeben.</Text>}
+					{profile.name ? null : <Text variant="muted">{t("profile.noName")}</Text>}
 				</View>
 				<Button
 					variant="outline"
 					size="icon"
 					className="dark:bg-card-button"
-					accessibilityLabel="Profil bearbeiten"
+					accessibilityLabel={t("profile.edit")}
 					onPress={onEdit}
 				>
 					<SymbolView
@@ -146,12 +143,15 @@ function ProfileCard({
 				</Button>
 			</View>
 			<View className="gap-2.5">
-				<ProfileField label="Benutzername" value={user.username} />
+				<ProfileField label={t("profile.username")} value={user.username} />
 				<ProfileField
-					label="Standort"
-					value={user.place ? formatPlace(user.place) : "Kein Ort gewählt."}
+					label={t("profile.place")}
+					value={user.place ? formatPlace(user.place) : t("profile.noPlace")}
 				/>
-				<ProfileField label="Registriert seit" value={formatDate(profile.createdAt)} />
+				<ProfileField
+					label={t("profile.registeredSince")}
+					value={formatDate(profile.createdAt)}
+				/>
 			</View>
 		</View>
 	);
@@ -159,6 +159,7 @@ function ProfileCard({
 
 /** Notifications, logging out and logging out everywhere. */
 function AccountActions() {
+	const { t } = useTranslation();
 	const logOut = useLogOut();
 	const logoutEverywhere = useLogoutEverywhere();
 	const isOnline = useIsOnline();
@@ -167,7 +168,7 @@ function AccountActions() {
 		<>
 			{PUSH_SUPPORTED && <NotificationsSetting />}
 			<Button variant="outline" disabled={logOut.isPending} onPress={() => logOut.mutate()}>
-				<Text>Abmelden</Text>
+				<Text>{t("profile.logout")}</Text>
 			</Button>
 			<View className="gap-2">
 				<Button
@@ -175,13 +176,11 @@ function AccountActions() {
 					disabled={!isOnline || logoutEverywhere.isPending}
 					onPress={() => logoutEverywhere.mutate()}
 				>
-					<Text>Überall abmelden</Text>
+					<Text>{t("profile.logoutEverywhere.button")}</Text>
 				</Button>
-				<Text variant="muted">Auf allen Geräten abmelden.</Text>
+				<Text variant="muted">{t("profile.logoutEverywhere.hint")}</Text>
 				{logoutEverywhere.isError && (
-					<Text className="text-destructive">
-						Abmelden auf allen Geräten hat nicht geklappt. Bitte versuche es nochmal.
-					</Text>
+					<Text className="text-destructive">{t("toasts.logoutEverywhereError")}</Text>
 				)}
 			</View>
 		</>
@@ -189,6 +188,7 @@ function AccountActions() {
 }
 
 function NotificationsSetting() {
+	const { t } = useTranslation();
 	const { allowed, refresh } = useNotificationsAllowed();
 
 	return (
@@ -201,17 +201,17 @@ function NotificationsSetting() {
 			>
 				<Text>
 					{allowed === undefined
-						? "Benachrichtigungen"
+						? t("profile.notifications.label")
 						: allowed
-							? "Benachrichtigungen deaktivieren"
-							: "Benachrichtigungen aktivieren"}
+							? t("profile.notifications.disable")
+							: t("profile.notifications.enable")}
 				</Text>
 			</Button>
 			{allowed !== undefined && (
 				<Text variant="muted">
 					{allowed
-						? "Aktiviert: Du erfährst sofort von neuen Nachrichten, auch wenn die App geschlossen ist."
-						: "Deaktiviert: Neue Nachrichten siehst du erst, wenn du die App öffnest."}
+						? t("profile.notifications.enabled")
+						: t("profile.notifications.disabled")}
 				</Text>
 			)}
 		</View>
