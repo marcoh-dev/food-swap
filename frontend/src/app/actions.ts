@@ -125,7 +125,7 @@ export async function updateUserAction(values: ProfileValues): Promise<FormState
 	} catch (error) {
 		console.error(error);
 		return {
-			error: "Dein Profil konnte nicht gespeichert werden. Bitte versuche es später noch mal.",
+			error: t("profile.saveError"),
 		};
 	}
 
@@ -160,13 +160,13 @@ export async function savePushSubscriptionAction(
 	subscription: WebPushSubscription,
 ): Promise<ActionResult<null>> {
 	const result = pushSubscriptionSchema.safeParse(subscription);
-	if (!result.success) return { error: "Ungültige Push-Anmeldung." };
+	if (!result.success) return { error: t("profile.notifications.invalidSubscription") };
 
 	try {
 		await savePushSubscription(result.data);
 		return { data: null };
 	} catch {
-		return { error: "Push-Benachrichtigungen konnten nicht eingerichtet werden." };
+		return { error: t("profile.notifications.subscribeError") };
 	}
 }
 
@@ -176,7 +176,7 @@ export async function deletePushSubscriptionAction(endpoint: string): Promise<Ac
 		await deletePushSubscription(endpoint);
 		return { data: null };
 	} catch {
-		return { error: "Push-Benachrichtigungen konnten nicht abgemeldet werden." };
+		return { error: t("profile.notifications.unsubscribeError") };
 	}
 }
 

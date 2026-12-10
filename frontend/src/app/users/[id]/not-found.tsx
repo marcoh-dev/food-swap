@@ -1,15 +1,18 @@
 "use client";
 
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
+import { useT } from "next-i18next/client";
 
 export default function NotFound() {
+	const { t } = useT();
 	return (
 		<div>
-			<h1>Diesen User scheint es nicht zu geben…</h1>
+			<h1>{t("profile.notFound.title")}</h1>
+			<p>{t("profile.notFound.text")}</p>
 			<Link href="/listings" className="inline-flex items-center gap-1">
-				<ArrowRightIcon className="size-4" />
-				Zur Startseite
+				<ArrowLeftIcon className="size-4" />
+				{t("listings.notFound.back")}
 			</Link>
 		</div>
 	);

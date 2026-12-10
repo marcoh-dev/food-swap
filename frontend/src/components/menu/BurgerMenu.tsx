@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import * as SheetParts from "@/components/ui/sheet";
 import { AuthLink } from "@/components/user/AuthLink";
 import { UserLogout } from "@/components/user/UserLogout";
+import { getT } from "@/lib/i18n.server";
 import { getCurrentUser } from "@/lib/users.service";
 
 import { MenuSheetContent } from "./MenuSheetContent";
@@ -15,6 +16,7 @@ export default async function BurgerMenu() {
 	// app/error.tsx does not catch errors here, so show the logged-out header instead
 	const currentUser = await getCurrentUser().catch(() => null);
 	const isLoggedIn = currentUser !== null;
+	const { t } = await getT();
 
 	return (
 		<div className="flex">
@@ -32,7 +34,7 @@ export default async function BurgerMenu() {
 							nonScalingStroke
 							aria-hidden="true"
 						/>
-						<span className="sr-only">Menü öffnen</span>
+						<span className="sr-only">{t("nav.openMenu")}</span>
 						<UnreadChatsBadge className="absolute -top-1 -right-1" />
 					</Button>
 				</SheetParts.SheetTrigger>
@@ -42,19 +44,21 @@ export default async function BurgerMenu() {
 						<ul className="flex flex-col gap-2">
 							<li>
 								<SheetParts.SheetClose asChild>
-									<NavLink href="/listings">Alle Angebote</NavLink>
+									<NavLink href="/listings">{t("nav.allListings")}</NavLink>
 								</SheetParts.SheetClose>
 							</li>
 
 							<li>
 								<SheetParts.SheetClose asChild>
-									<NavLink href="/listings/new">Neues Angebot</NavLink>
+									<NavLink href="/listings/new">
+										{t("listings.form.newTitle")}
+									</NavLink>
 								</SheetParts.SheetClose>
 							</li>
 							<li>
 								<SheetParts.SheetClose asChild>
 									<NavLink href="/chats">
-										Meine Chats{" "}
+										{t("nav.myChats")}{" "}
 										<UnreadChatsBadge className="ml-1 align-middle" />
 									</NavLink>
 								</SheetParts.SheetClose>
@@ -70,7 +74,7 @@ export default async function BurgerMenu() {
 											currentUser ? `/users/${currentUser.id}` : undefined
 										}
 									>
-										Mein Profil
+										{t("nav.myProfile")}
 									</NavLink>
 								</SheetParts.SheetClose>
 							</li>
@@ -82,12 +86,16 @@ export default async function BurgerMenu() {
 								<>
 									<li>
 										<SheetParts.SheetClose asChild>
-											<AuthLink href="/login">Anmelden</AuthLink>
+											<AuthLink href="/login">
+												{t("auth.login.title")}
+											</AuthLink>
 										</SheetParts.SheetClose>
 									</li>
 									<li>
 										<SheetParts.SheetClose asChild>
-											<AuthLink href="/registration">Registrieren</AuthLink>
+											<AuthLink href="/registration">
+												{t("auth.registration.title")}
+											</AuthLink>
 										</SheetParts.SheetClose>
 									</li>
 								</>
@@ -97,7 +105,7 @@ export default async function BurgerMenu() {
 						<ul className="flex flex-col gap-2">
 							<li>
 								<SheetParts.SheetClose asChild>
-									<NavLink href="/about">Über uns</NavLink>
+									<NavLink href="/about">{t("nav.about")}</NavLink>
 								</SheetParts.SheetClose>
 							</li>
 						</ul>

@@ -19,6 +19,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { AuthSync } from "@/components/user/AuthSync";
 import { i18nConfig } from "@/lib/i18n.config";
+import { getT } from "@/lib/i18n.server";
 import { getCurrentUser } from "@/lib/users.service";
 
 import "./globals.css";
@@ -38,13 +39,16 @@ const geistMono = Geist_Mono({
 	subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-	title: {
-		template: "%s | FoodSwap",
-		default: "FoodSwap",
-	},
-	description: "Tausche oder verschenke Lebensmittel in deiner Nähe.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const { t } = await getT();
+	return {
+		title: {
+			template: "%s | FoodSwap",
+			default: "FoodSwap",
+		},
+		description: t("nav.description"),
+	};
+}
 
 export const viewport: Viewport = {
 	interactiveWidget: "resizes-content",
@@ -53,6 +57,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
 	// app/error.tsx does not catch errors here, so show the logged-out header instead
 	const currentUser = await getCurrentUser().catch(() => null);
+	const { t } = await getT();
 
 	return (
 		<html
@@ -72,7 +77,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 					defaultNS={i18nConfig.defaultNS}
 				>
 					<QueryProvider>
-						<SkipLink href="#main">Zum Inhalt springen</SkipLink>
+						<SkipLink href="#main">{t("nav.skipToContent")}</SkipLink>
 						<PageSkipLink />
 						<ChatSocketConnector userId={currentUser?.id ?? null} />
 						<AuthSync userId={currentUser?.id ?? null} />
@@ -86,7 +91,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 								<div className="mx-auto flex h-full w-full max-w-7xl flex-row items-center justify-between p-3 sm:p-[1em]">
 									<Link
 										href="/"
-										aria-label="FoodSwap – Startseite"
+										aria-label={t("nav.home")}
 										className="flex items-center gap-5 text-h1 no-underline"
 									>
 										<Image

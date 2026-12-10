@@ -1,5 +1,5 @@
 "use client";
-
+import { useT } from "next-i18next/client";
 import { toast } from "sonner";
 
 import { logoutAction } from "@/app/actions";
@@ -14,11 +14,12 @@ async function logout() {
 }
 
 export function UserLogout() {
+	const { t } = useT();
 	return (
 		// The toaster survives the logout redirect → close the permission toast
 		<form action={logout} onSubmit={() => toast.dismiss(PERMISSION_TOAST_ID)}>
 			<SheetParts.SheetClose asChild>
-				<button type="submit">Abmelden</button>
+				<button type="submit">{t("profile.logout")}</button>
 			</SheetParts.SheetClose>
 		</form>
 	);

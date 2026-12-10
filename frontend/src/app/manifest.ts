@@ -1,3 +1,4 @@
+import { t } from "@food-swap/shared/i18n";
 import type { MetadataRoute } from "next";
 
 // The light theme's background (shared/theme.css), which the icons use as well
@@ -11,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
 	return {
 		name: "FoodSwap",
 		short_name: "FoodSwap",
-		description: "Tausche oder verschenke Lebensmittel in deiner Nähe.",
+		description: t("nav.description"),
 		start_url: "/",
 		display: "standalone",
 		background_color: BACKGROUND,
