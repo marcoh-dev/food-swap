@@ -1,10 +1,11 @@
+import { t } from "./i18n.ts";
 import type { SortOption } from "./types/index.ts";
 
 /** Menu label of each sort option, e.g. endingSoon → "Endet bald". */
 export const SORT_LABELS: Record<SortOption, string> = {
-	newest: "Neueste zuerst",
-	endingSoon: "Endet bald",
-	nearest: "Entfernung",
+	newest: t("listings.sort.newest"),
+	endingSoon: t("listings.sort.endingSoon"),
+	nearest: t("listings.sort.nearest"),
 };
 
 /** All sort options; "nearest" needs a place to measure the distance from. */

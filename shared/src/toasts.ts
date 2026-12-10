@@ -1,54 +1,56 @@
+import { t } from "./i18n.ts";
+
 export type ToastType = "success" | "info" | "warning" | "error";
 
 /** Toasts by key, the same texts on the web and in the app: `showToast(key)`, on the web also `?toast=key` after a server redirect. */
 export const toastMessages = {
 	registered: {
 		type: "success",
-		message: "Registrierung erfolgreich! Willkommen bei FoodSwap.",
+		message: t("toasts.registered"),
 	},
 	"logged-out": {
 		type: "success",
-		message: "Du wurdest abgemeldet.",
+		message: t("toasts.logged-out"),
 	},
 	"logged-out-everywhere": {
 		type: "success",
-		message: "Du wurdest auf allen Geräten abgemeldet.",
+		message: t("toasts.logged-out-everywhere"),
 	},
 	"logout-everywhere-error": {
 		type: "error",
-		message: "Abmelden auf allen Geräten hat nicht geklappt. Bitte versuche es nochmal.",
+		message: t("toasts.logout-everywhere-error"),
 	},
 	"profile-saved": {
 		type: "success",
-		message: "Profil gespeichert.",
+		message: t("toasts.profile-saved"),
 	},
 	"user-deleted": {
 		type: "success",
-		message: "Dein Konto wurde gelöscht.",
+		message: t("toasts.user-deleted"),
 	},
 	"user-delete-error": {
 		type: "error",
-		message: "Dein Konto konnte nicht gelöscht werden.",
+		message: t("toasts.user-delete-error"),
 	},
 	"listing-created": {
 		type: "success",
-		message: "Angebot erstellt.",
+		message: t("toasts.listing-created"),
 	},
 	"listing-photo-error": {
 		type: "error",
-		message: "Nicht alle Fotos konnten gespeichert werden.",
+		message: t("toasts.listing-photo-error"),
 	},
 	"listing-saved": {
 		type: "success",
-		message: "Angebot gespeichert.",
+		message: t("toasts.listing-saved"),
 	},
 	"listing-deleted": {
 		type: "info",
-		message: "Angebot gelöscht.",
+		message: t("toasts.listing-deleted"),
 	},
 	"listing-delete-error": {
 		type: "error",
-		message: "Das Angebot konnte nicht gelöscht werden.",
+		message: t("toasts.listing-delete-error"),
 	},
 } as const satisfies Record<string, { type: ToastType; message: string }>;
 

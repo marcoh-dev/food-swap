@@ -8,5 +8,34 @@
 		"active": "Aktiviert",
 		"reserved": "Reserviert",
 		"deactivated": "Deaktiviert"
+	},
+	"endDate": {
+		"expired": "Abgelaufen",
+		"endsToday": "Läuft heute ab",
+		"daysLeft_one": "Noch {{count}} Tag",
+		"daysLeft_other": "Noch {{count}} Tage",
+		"until": "Bis {{date}}",
+		"deletedOn": "Wird am {{date}} gelöscht",
+		"outOfRange_one": "Das Datum muss mindestens {{count}} Tag und maximal {{months}} Monate in der Zukunft liegen.",
+		"outOfRange_other": "Das Datum muss mindestens {{count}} Tage und maximal {{months}} Monate in der Zukunft liegen.",
+		"inPast": "Das Enddatum muss in der Zukunft liegen."
+	},
+	"form": {
+		"titleRequired": "Bitte gib einen Namen ein.",
+		"titleTooLong": "Der Name darf höchstens {{max}} Zeichen lang sein.",
+		"descriptionRequired": "Bitte gib eine Beschreibung ein.",
+		"descriptionTooLong": "Die Beschreibung darf höchstens {{max}} Zeichen lang sein.",
+		"categoryRequired": "Bitte wähle eine Kategorie.",
+		"typeRequired": "Bitte wähle, ob du tauschen oder verschenken möchtest."
+	},
+	"sort": {
+		"newest": "Neueste zuerst",
+		"endingSoon": "Endet bald",
+		"nearest": "Entfernung"
+	},
+	"photoMoves": {
+		"forward": "Nach vorne verschieben",
+		"backward": "Nach hinten verschieben",
+		"moved": "Foto {{from}} ist jetzt Foto {{to}}"
 	}
 }

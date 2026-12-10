@@ -1,4 +1,5 @@
 import { DELETE_AFTER_DAYS, ENDING_SOON_DAYS, getBerlinDay, shiftDay } from "./dates.ts";
+import { t } from "./i18n.ts";
 
 export const endDateRules = {
 	defaultDays: 28,
@@ -67,9 +68,7 @@ function isEndDayInRange(day: string, now: Date = new Date()): boolean {
 
 function getEndDateErrorMessage(): string {
 	const { minDays, maxMonths } = endDateRules;
-	const dayLabel = minDays === 1 ? "Tag" : "Tage";
-
-	return `Das Datum muss mindestens ${minDays} ${dayLabel} und maximal ${maxMonths} Monate in der Zukunft liegen.`;
+	return t("listings.endDate.outOfRange", { count: minDays, months: maxMonths });
 }
 
 export function validateEndDate(value: string | null, now: Date = new Date()): EndDateResult {
@@ -82,7 +81,7 @@ export function validateEndDate(value: string | null, now: Date = new Date()): E
 	const day = value as string;
 
 	if (day < getBerlinDay(now)) {
-		return { ok: false, error: "Das Enddatum muss in der Zukunft liegen." };
+		return { ok: false, error: t("listings.endDate.inPast") };
 	}
 
 	if (!isEndDayInRange(day, now)) {
