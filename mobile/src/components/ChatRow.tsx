@@ -1,4 +1,5 @@
 import { formatChatListTime } from "@food-swap/shared/dates";
+import { t } from "@food-swap/shared/i18n";
 import type { ChatListItem } from "@food-swap/shared/types";
 import { View } from "react-native";
 
@@ -9,8 +10,8 @@ import { cn } from "@/lib/utils";
 export function chatRowLabel(chat: ChatListItem) {
 	return [
 		chat.unread ? "Ungelesen" : null,
-		chat.otherName ?? "Gelöschtes Konto",
-		chat.listingTitle ?? "Gelöschtes Angebot",
+		chat.otherName ?? t("common.deletedAccount"),
+		chat.listingTitle ?? t("common.deletedListing"),
 		chat.lastMessage,
 		formatChatListTime(chat.lastMessageAt),
 	]
@@ -20,8 +21,8 @@ export function chatRowLabel(chat: ChatListItem) {
 
 /** One chat in the Chats tab: other person, listing, last message, time and an unread dot. */
 export function ChatRow({ chat }: { chat: ChatListItem }) {
-	const name = chat.otherName ?? "Gelöschtes Konto";
-	const listingTitle = chat.listingTitle ?? "Gelöschtes Angebot";
+	const name = chat.otherName ?? t("common.deletedAccount");
+	const listingTitle = chat.listingTitle ?? t("common.deletedListing");
 	const time = formatChatListTime(chat.lastMessageAt);
 
 	return (

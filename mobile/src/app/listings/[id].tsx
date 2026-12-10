@@ -11,6 +11,7 @@ import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, RefreshControl, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,10 +33,11 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListing } from "@/hooks/useListing";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { LISTING_STATUS_LABELS, LISTING_TYPE_ICONS, LISTING_TYPE_LABELS } from "@/lib/listing";
+import { BADGE_STATUSES, LISTING_TYPE_ICONS } from "@/lib/listing";
 import { HOME_ROUTE } from "@/lib/routes";
 
 export default function ListingDetail() {
+	const { t } = useTranslation();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	// Invalid IDs would get a 400 from the backend, which is retried like a server error.
 	const isValidId = z.uuid().safeParse(id).success;
@@ -141,7 +143,9 @@ export default function ListingDetail() {
 	const endsSoon = daysLeft >= 0 && daysLeft <= ENDING_SOON_DAYS;
 	const isOwner = isLoggedIn && currentUser?.id === listing.owner.id;
 	const deletionLabel = isOwner ? getDeletionLabel(listing.endDate) : null;
-	const statusLabel = LISTING_STATUS_LABELS[listing.status];
+	const statusLabel = BADGE_STATUSES.includes(listing.status)
+		? t(`listings.status.${listing.status}`)
+		: undefined;
 	const ownerName = listing.owner.name ?? listing.owner.username;
 	const { place } = listing;
 
@@ -209,7 +213,7 @@ export default function ListingDetail() {
 								tintColor={foreground}
 							/>
 							<Text className="font-medium text-xs text-foreground">
-								{LISTING_TYPE_LABELS[listing.type]}
+								{t(`listings.type.${listing.type}`)}
 							</Text>
 						</View>
 					</View>

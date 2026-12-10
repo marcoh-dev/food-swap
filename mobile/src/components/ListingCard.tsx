@@ -9,11 +9,12 @@ import type { ListingResponse } from "@food-swap/shared/types";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { LISTING_TYPE_ICONS, LISTING_TYPE_LABELS } from "@/lib/listing";
+import { LISTING_TYPE_ICONS } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 type ListingCardProps = Pick<
@@ -41,6 +42,7 @@ export default function ListingCard({
 	now,
 	onPress,
 }: ListingCardProps) {
+	const { t } = useTranslation();
 	const [tagsPressed, setTagsPressed] = useState(false);
 	const daysLeft = getDaysUntil(endDate, new Date(now));
 	const endsSoon = daysLeft >= 0 && daysLeft <= ENDING_SOON_DAYS;
@@ -87,7 +89,7 @@ export default function ListingCard({
 					)}
 					<View
 						accessible
-						accessibilityLabel={LISTING_TYPE_LABELS[type]}
+						accessibilityLabel={t(`listings.type.${type}`)}
 						className="h-5 flex-row items-center justify-center rounded-full bg-background px-2 shadow-sm"
 					>
 						<SymbolView

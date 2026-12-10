@@ -6,6 +6,7 @@ import type {
 	TabNavigationState,
 } from "expo-router/react-navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -28,7 +29,7 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
-import { formatListingCount, LISTING_STATUS_LABELS, listingImageUrl } from "@/lib/listing";
+import { BADGE_STATUSES, formatListingCount, listingImageUrl } from "@/lib/listing";
 import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +89,7 @@ export function ListingsList({
 	onRefresh,
 	showOwnerActions,
 }: Props) {
+	const { t } = useTranslation();
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
 		data,
@@ -378,7 +380,11 @@ export function ListingsList({
 											tags={item.tags}
 											createdAt={item.createdAt}
 											endDate={item.endDate}
-											statusLabel={LISTING_STATUS_LABELS[item.status]}
+											statusLabel={
+												BADGE_STATUSES.includes(item.status)
+													? t(`listings.status.${item.status}`)
+													: undefined
+											}
 											now={dataUpdatedAt}
 											onPress={() => router.push(`/listings/${item.id}`)}
 										/>
