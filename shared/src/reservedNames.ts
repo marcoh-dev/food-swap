@@ -61,7 +61,7 @@ export function normalizeName(name: string): string {
 }
 
 /**
- * Whether a username or profile name is reserved for the FoodSwap team or could be mistaken for
+ * Whether a username or profile name is reserved for the team or could be mistaken for
  * something the app shows (e.g. "Gelöschtes Konto"). The whole name is compared, so
  * "badminton_fan" is allowed; only the brand counts anywhere in the name.
  */

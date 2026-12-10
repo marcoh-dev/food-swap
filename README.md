@@ -122,6 +122,7 @@ The texts both apps show live in `shared/src/locales/de/`, one JSON file per are
 
 - Keys are camelCase and start with the file: `t("listings.status.reserved")`. A new file also goes into `index.ts`.
 - Variables are written `{{name}}` and passed as `t("chats.notification.title", { senderName })`.
+- The app name comes from `common.appName`: write `$t(common.appName)` in a text instead of "FoodSwap" (a test in `shared/src/i18n.test.ts` checks that nested keys exist).
 - Where `t` comes from:
     - web server components: `const { t } = await getT()` from `@/lib/i18n.server`
     - web client components: `const { t } = useT()` from `next-i18next/client`

@@ -43,8 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
 	const { t } = await getT();
 	return {
 		title: {
-			template: "%s | FoodSwap",
-			default: "FoodSwap",
+			template: `%s | ${t("common.appName")}`,
+			default: t("common.appName"),
 		},
 		description: t("nav.description"),
 	};
@@ -102,7 +102,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 											loading="eager"
 											className="block"
 										/>
-										FoodSwap
+										{t("common.appName")}
 									</Link>
 									<BurgerMenu />
 								</div>

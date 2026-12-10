@@ -1,5 +1,5 @@
 {
-	"registered": "Registrierung erfolgreich! Willkommen bei FoodSwap.",
+	"registered": "Registrierung erfolgreich! Willkommen bei $t(common.appName).",
 	"loggedOut": "Du wurdest abgemeldet.",
 	"loggedOutEverywhere": "Du wurdest auf allen Geräten abgemeldet.",
 	"logoutEverywhereError": "Abmelden auf allen Geräten hat nicht geklappt. Bitte versuche es nochmal.",

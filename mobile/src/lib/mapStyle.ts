@@ -84,7 +84,7 @@ function withGermanNames(expression: unknown): unknown {
 }
 
 /**
- * The OpenFreeMap style for FoodSwap: German names, no shop icons and, for the dark map, colours
+ * Our OpenFreeMap style: German names, no shop icons and, for the dark map, colours
  * in the app's dark theme. Returns a changed copy.
  */
 export function customizeMapStyle(style: StyleSpecification, isDark = false): StyleSpecification {

@@ -17,7 +17,7 @@ import { Alert, Linking, Platform } from "react-native";
 import { deletePushToken, savePushToken } from "@/api/push";
 
 /**
- * Whether the app offers push notifications: only in FoodSwap's own Android builds. Expo Go can't
+ * Whether the app offers push notifications: only in our own Android builds. Expo Go can't
  * get push tokens on Android, and iOS isn't set up yet (#176).
  */
 export const PUSH_SUPPORTED = Platform.OS === "android" && !isRunningInExpoGo();
@@ -168,7 +168,7 @@ export async function notificationsAllowed() {
 	return channel?.importance !== AndroidImportance.NONE;
 }
 
-// FoodSwap's notification settings in Android; the app info page if a device doesn't have them
+// The app's notification settings in Android; the app info page if a device doesn't have them
 async function openNotificationSettings() {
 	try {
 		await Linking.sendIntent("android.settings.APP_NOTIFICATION_SETTINGS", [

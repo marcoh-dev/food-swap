@@ -1,11 +1,11 @@
 {
 	"welcome": {
-		"title": "Willkommen bei FoodSwap!",
+		"title": "Willkommen bei $t(common.appName)!",
 		"share": "Teile, was du hast.",
 		"find": "Finde, was du brauchst.",
 		"close": "Willkommenstext schließen"
 	},
-	"title": "Wir sind FoodSwap.",
+	"title": "Wir sind $t(common.appName).",
 	"poem": {
 		"stanza1": "Drei Tomatoes betraten im Frühjahr das Beet,\nVerschiedene Sorten - „Wie es uns wohl ergeht?“.\nViel zu tun gab es im neuen Garten,\nZwischen all dem Gemüse und manchen Irrfahrten.",
 		"stanza2": "Als im Sommer warmes Licht die Gemüter erwärmte,\nWar ein Teil des Beetes längst bereit für die Ernte.\nDie Tomatoes blieben, ob dies sie nun verbinde?\nAb sofort wehten dann plötzlich stürmische Winde.",
@@ -17,7 +17,7 @@
 		"title": "Datenquellen",
 		"before": "Orte und Postleitzahlen stammen von",
 		"license": "und stehen unter der Lizenz",
-		"after": ". Die Daten wurden für FoodSwap gefiltert und um Städte ergänzt."
+		"after": ". Die Daten wurden für $t(common.appName) gefiltert und um Städte ergänzt."
 	},
 	"privacy": {
 		"title": "Datenschutz",
@@ -31,7 +31,7 @@
 		"source": "Quelle: {{source}}",
 		"why-tomatoes": {
 			"title": "Warum Tomatoes?",
-			"body": "Die drei EntwicklerInnen hinter FoodSwap lieben Pomodori. Und finden es lustig, die Lerntechnik „Pomodoro“ auch mal als „Tomato“ zu bezeichnen."
+			"body": "Die drei EntwicklerInnen hinter $t(common.appName) lieben Pomodori. Und finden es lustig, die Lerntechnik „Pomodoro“ auch mal als „Tomato“ zu bezeichnen."
 		},
 		"yearly-food-waste": {
 			"title": "Wegwerfen\nist keine Lösung!",
@@ -39,7 +39,7 @@
 		},
 		"mobile-app-release": {
 			"title": "Neues aus dem Beet",
-			"body": "FoodSwap gibt's bald auch als Mobile App! Mehr dazu in Kürze."
+			"body": "$t(common.appName) gibt's bald auch als Mobile App! Mehr dazu in Kürze."
 		},
 		"the-strich": {
 			"title": "Der Strich",

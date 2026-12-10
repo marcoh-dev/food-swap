@@ -5,14 +5,14 @@ import { Text } from "@/components/ui/text";
 import { isLoginRedirect } from "@/lib/routes";
 
 type AuthSwitchLinkProps = {
-	/** The sentence before the link, e.g. "Neu bei FoodSwap? Hier geht's zur". */
+	/** The sentence before the link, e.g. "Du hast schon ein Konto? Hier geht's zur". */
 	text: string;
 	linkText: string;
 	to: "/login" | "/registration";
 };
 
 /**
- * The link between login and registration, e.g. "Neu bei FoodSwap? Hier geht's zur Registrierung."
+ * The link between login and registration, e.g. "Du hast schon ein Konto? Hier geht's zur Anmeldung."
  * It replaces the open modal, so closing the other one leads back to where the user came from;
  * the target (`redirect`) carries over.
  */
