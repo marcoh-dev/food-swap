@@ -20,6 +20,13 @@ const DARK_ROAD_MAJOR = "#5f7c85";
 const DARK_LABEL = "#eef3f4";
 const DARK_LABEL_MINOR = "#c3d2d6";
 const DARK_LABEL_HALO = "#122026";
+// Like the dark lines in the light map: the country border clearly visible, the states' faint
+const DARK_BORDER_COUNTRY = "#f4f8f9";
+const DARK_BORDER_STATE = "#5f7c85";
+
+// Roads fade in while zooming in: faint over all of Germany, full in a town
+const ROAD_OPACITY = ["interpolate", ["linear"], ["zoom"], 6, 0.3, 10, 1];
+const SUBTLE_ROAD_OPACITY = ["interpolate", ["linear"], ["zoom"], 6, 0.2, 10, 0.6];
 
 // Paint changes per fiord layer
 const DARK_PAINT: Record<string, Record<string, unknown>> = {
@@ -30,11 +37,18 @@ const DARK_PAINT: Record<string, Record<string, unknown>> = {
 	park: { "fill-color": DARK_GREEN, "fill-opacity": 0.7 },
 	landcover_wood: { "fill-color": DARK_GREEN },
 	highway_minor: { "line-color": DARK_ROAD },
-	highway_major_subtle: { "line-color": DARK_ROAD },
+	highway_major_subtle: { "line-color": DARK_ROAD, "line-opacity": SUBTLE_ROAD_OPACITY },
 	highway_major_casing: { "line-color": DARK_ROAD_MAJOR },
 	highway_major_inner: { "line-color": DARK_ROAD },
-	highway_motorway_casing: { "line-color": DARK_ROAD_MAJOR },
-	highway_motorway_subtle: { "line-color": DARK_ROAD_MAJOR },
+	highway_motorway_casing: { "line-color": DARK_ROAD_MAJOR, "line-opacity": ROAD_OPACITY },
+	// fiord draws it light grey; now like the other main roads
+	highway_motorway_inner: { "line-color": DARK_ROAD, "line-opacity": ROAD_OPACITY },
+	highway_motorway_subtle: { "line-color": DARK_ROAD_MAJOR, "line-opacity": 0.3 },
+	tunnel_motorway_casing: { "line-color": DARK_ROAD, "line-opacity": ROAD_OPACITY },
+	tunnel_motorway_inner: { "line-color": DARK_LAND, "line-opacity": ROAD_OPACITY },
+	"boundary_country_z0-4": { "line-color": DARK_BORDER_COUNTRY, "line-opacity": 1 },
+	"boundary_country_z5-": { "line-color": DARK_BORDER_COUNTRY, "line-opacity": 1 },
+	boundary_state: { "line-color": DARK_BORDER_STATE, "line-opacity": 0.7 },
 	place_city_large: { "text-color": DARK_LABEL, "text-halo-color": DARK_LABEL_HALO },
 	place_city: { "text-color": DARK_LABEL, "text-halo-color": DARK_LABEL_HALO },
 	place_town: { "text-color": DARK_LABEL, "text-halo-color": DARK_LABEL_HALO },

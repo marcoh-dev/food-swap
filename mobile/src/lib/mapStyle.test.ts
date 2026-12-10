@@ -30,6 +30,12 @@ const STYLE = {
 			paint: { "line-color": "#456" },
 		},
 		{
+			id: "highway_motorway_inner",
+			type: "line",
+			source: "openmaptiles",
+			paint: { "line-color": "#ddd" },
+		},
+		{
 			id: "label_state",
 			type: "symbol",
 			source: "openmaptiles",
@@ -79,6 +85,20 @@ describe("customizeMapStyle", () => {
 		expect(layer(style, "water").paint?.["fill-color"]).toBe("#122026");
 		expect(layer(style, "highway_minor").paint?.["line-color"]).toBe("#4a6670");
 		expect(layer(style, "building").paint?.["fill-color"]).toBe("#123456");
+	});
+
+	it("fades the dark map's motorways in while zooming in", () => {
+		const style = customizeMapStyle(STYLE, true);
+
+		expect(layer(style, "highway_motorway_inner").paint?.["line-opacity"]).toEqual([
+			"interpolate",
+			["linear"],
+			["zoom"],
+			6,
+			0.3,
+			10,
+			1,
+		]);
 	});
 
 	it("makes the dark map's place names bright", () => {
