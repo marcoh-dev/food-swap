@@ -1,8 +1,9 @@
 "use client";
 
-import { statusLabels, statusOrder, statusTransitions } from "@food-swap/shared/listing-status";
+import { statusOrder, statusTransitions } from "@food-swap/shared/listing-status";
 import type { ListingStatus } from "@food-swap/shared/types";
 import { ChevronDownIcon, Trash2Icon } from "lucide-react";
+import { useT } from "next-i18next/client";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export default function ListingStatusMenu({ status, onStatusChange, onDeleteClick }: Props) {
+	const { t } = useT();
 	const allowedTargets = statusTransitions[status] ?? [];
 
 	const visibleStatuses =
@@ -38,9 +40,9 @@ export default function ListingStatusMenu({ status, onStatusChange, onDeleteClic
 				<Button
 					variant="outline"
 					disabled={status === "pending"}
-					aria-label={`Status: ${statusLabels[status]}`}
+					aria-label={`Status: ${t(`listings.status.${status}`)}`}
 				>
-					{statusLabels[status]}
+					{t(`listings.status.${status}`)}
 					<ChevronDownIcon aria-hidden="true" />
 				</Button>
 			</DropdownMenuTrigger>
@@ -55,7 +57,7 @@ export default function ListingStatusMenu({ status, onStatusChange, onDeleteClic
 							value={option}
 							disabled={option !== status && !allowedTargets.includes(option)}
 						>
-							{statusLabels[option]}
+							{t(`listings.status.${option}`)}
 						</DropdownMenuRadioItem>
 					))}
 				</DropdownMenuRadioGroup>

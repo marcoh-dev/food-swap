@@ -16,11 +16,12 @@ import {
 	TimerIcon,
 } from "lucide-react";
 
+import { getT } from "@/lib/i18n.server";
 import { formatDistance } from "@/utils/place";
 
 import ListingDate from "./ListingDate";
 
-export default function ListingMeta({
+export default async function ListingMeta({
 	listing,
 	dateVariant,
 	showDeletionDate = false,
@@ -37,6 +38,7 @@ export default function ListingMeta({
 	hideEndDate?: boolean;
 	className?: string;
 }) {
+	const { t } = await getT();
 	const TypeIcon = listing.type === "swap" ? RepeatIcon : GiftIcon;
 	const daysLeft = getDaysUntil(listing.endDate);
 	const deletionLabel = showDeletionDate ? getDeletionLabel(listing.endDate) : null;
@@ -57,7 +59,7 @@ export default function ListingMeta({
 				<span className="inline-flex items-center gap-1">
 					<TypeIcon className="size-4" aria-hidden="true" />
 					<span className={cn(compactType && "sr-only sm:not-sr-only")}>
-						{listing.type === "swap" ? "Tauschen" : "Verschenken"}
+						{t(`listings.type.${listing.type}`)}
 					</span>
 				</span>
 			)}

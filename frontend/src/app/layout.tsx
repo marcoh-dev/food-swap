@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+import { I18nProvider } from "next-i18next/client";
 import { Suspense } from "react";
 
 import { ChatSocketConnector } from "@/components/chat/ChatSocketConnector";
@@ -17,6 +18,7 @@ import Toast from "@/components/shared/Toast";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { AuthSync } from "@/components/user/AuthSync";
+import { i18nConfig } from "@/lib/i18n.config";
 import { getCurrentUser } from "@/lib/users.service";
 
 import "./globals.css";
@@ -64,53 +66,59 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 			suppressHydrationWarning
 		>
 			<body className="text-body">
-				<QueryProvider>
-					<SkipLink href="#main">Zum Inhalt springen</SkipLink>
-					<PageSkipLink />
-					<ChatSocketConnector userId={currentUser?.id ?? null} />
-					<AuthSync userId={currentUser?.id ?? null} />
-					<ThemeProvider
-						attribute="class"
-						defaultTheme="system"
-						enableSystem
-						disableTransitionOnChange
-					>
-						<header className="sticky top-0 z-50 h-header border-b bg-background/85 text-foreground backdrop-blur-md">
-							<div className="mx-auto flex h-full w-full max-w-7xl flex-row items-center justify-between p-3 sm:p-[1em]">
-								<Link
-									href="/"
-									aria-label="FoodSwap – Startseite"
-									className="flex items-center gap-5 text-h1 no-underline"
-								>
-									<Image
-										src="/icon.svg"
-										alt=""
-										width="50"
-										height="44"
-										loading="eager"
-										className="block"
-									/>
-									FoodSwap
-								</Link>
-								<BurgerMenu />
-							</div>
-						</header>
-						<main id="main" className="mx-auto w-full max-w-7xl p-3 sm:p-[1em]">
-							{children}
-						</main>
-						<Toaster />
-						{currentUser && (
-							<>
-								<NotificationPermissionPrompt />
-								<WebPushSubscriber />
-								<UnreadChatsTitle />
-							</>
-						)}
-						<Suspense>
-							<Toast />
-						</Suspense>
-					</ThemeProvider>
-				</QueryProvider>
+				<I18nProvider
+					language={i18nConfig.fallbackLng}
+					resources={i18nConfig.resources}
+					defaultNS={i18nConfig.defaultNS}
+				>
+					<QueryProvider>
+						<SkipLink href="#main">Zum Inhalt springen</SkipLink>
+						<PageSkipLink />
+						<ChatSocketConnector userId={currentUser?.id ?? null} />
+						<AuthSync userId={currentUser?.id ?? null} />
+						<ThemeProvider
+							attribute="class"
+							defaultTheme="system"
+							enableSystem
+							disableTransitionOnChange
+						>
+							<header className="sticky top-0 z-50 h-header border-b bg-background/85 text-foreground backdrop-blur-md">
+								<div className="mx-auto flex h-full w-full max-w-7xl flex-row items-center justify-between p-3 sm:p-[1em]">
+									<Link
+										href="/"
+										aria-label="FoodSwap – Startseite"
+										className="flex items-center gap-5 text-h1 no-underline"
+									>
+										<Image
+											src="/icon.svg"
+											alt=""
+											width="50"
+											height="44"
+											loading="eager"
+											className="block"
+										/>
+										FoodSwap
+									</Link>
+									<BurgerMenu />
+								</div>
+							</header>
+							<main id="main" className="mx-auto w-full max-w-7xl p-3 sm:p-[1em]">
+								{children}
+							</main>
+							<Toaster />
+							{currentUser && (
+								<>
+									<NotificationPermissionPrompt />
+									<WebPushSubscriber />
+									<UnreadChatsTitle />
+								</>
+							)}
+							<Suspense>
+								<Toast />
+							</Suspense>
+						</ThemeProvider>
+					</QueryProvider>
+				</I18nProvider>
 			</body>
 		</html>
 	);
