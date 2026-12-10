@@ -22,11 +22,9 @@ import { getCurrentUser } from "@/lib/users.service";
 export async function generateMetadata({ params }: PageProps<"/listings/[id]">): Promise<Metadata> {
 	const { id } = await params;
 	const listing = await getListingById(id);
-	const { t } = await getT();
+	if (!listing) notFound();
 
-	return {
-		title: listing ? listing.title : t("listings.notFound.title"),
-	};
+	return { title: listing.title };
 }
 
 export default async function ListingDetailPage({
