@@ -12,23 +12,26 @@ export const SORT_OPTIONS = sortOptions(false);
 
 type Props = ButtonProps & {
 	sort: SortOption;
+	/** Only the symbol, without the text (e.g. in the row of a heading) */
+	compact?: boolean;
 };
 
 /** The button that opens the sorting menu, the same on iOS and Android. */
-export function SortingMenuButton({ sort, className, ...props }: Props) {
+export function SortingMenuButton({ sort, compact, className, ...props }: Props) {
 	const foreground = useThemeColor("--foreground");
 	return (
 		<Button
 			// The dropdown trigger passes onPress and a ref here, so the menu opens
 			{...props}
-			variant="outline"
-			className={cn("dark:bg-card-button", className)}
+			variant={compact ? "ghost" : "outline"}
+			size={compact ? "icon" : "default"}
+			className={cn(!compact && "dark:bg-card-button", className)}
 			accessibilityLabel={`Sortierung: ${SORT_LABELS[sort]}`}
 		>
-			<Text>{SORT_LABELS[sort]}</Text>
+			{!compact && <Text>{SORT_LABELS[sort]}</Text>}
 			<SymbolView
 				name={{ ios: "arrow.up.arrow.down", android: "swap_vert" }}
-				size={16}
+				size={compact ? 24 : 16}
 				weight="light"
 				tintColor={foreground}
 			/>

@@ -9,10 +9,11 @@ import { SORT_OPTIONS, SortingMenuButton } from "@/components/SortingMenuButton"
 type Props = {
 	sort: SortOption;
 	onSortChange: (sort: SortOption) => void;
+	compact?: boolean;
 };
 
 /** iOS: the native menu, opened by the same button as the dropdown on Android. */
-export function SortingMenu({ sort, onSortChange }: Props) {
+export function SortingMenu({ sort, compact, onSortChange }: Props) {
 	return (
 		<Host matchContents>
 			<Menu
@@ -20,7 +21,7 @@ export function SortingMenu({ sort, onSortChange }: Props) {
 					<RNHostView matchContents>
 						{/* SwiftUI handles the tap; the button is only the look */}
 						<View pointerEvents="none">
-							<SortingMenuButton sort={sort} />
+							<SortingMenuButton sort={sort} compact={compact} />
 						</View>
 					</RNHostView>
 				}
