@@ -26,10 +26,10 @@ type Props = {
 };
 
 /**
- * The tomatoes drawn by the map itself, for Android. As views (Marker), Android moves them after
- * the map on every frame: they wobbled while zooming and made the page stutter while scrolling.
- * Drawn tomatoes can't be focused by a screen reader one by one. Overlapping tomatoes are merged into
- * one with the sum of their offers.
+ * The tomatoes drawn by the map itself. As views (Marker), Android moved them after the map on
+ * every frame: they wobbled while zooming and made the page stutter while scrolling; iOS draws them
+ * the same way, so both behave alike. Drawn tomatoes can't be focused by a screen reader one by one.
+ * Overlapping tomatoes are merged into one with the sum of their offers.
  */
 export function MapTomatoLayer({ markers, selectedPostalCode, onPress, onZoomTo }: Props) {
 	const sourceRef = useRef<GeoJSONSourceRef>(null);
