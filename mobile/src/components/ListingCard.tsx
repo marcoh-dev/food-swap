@@ -83,15 +83,23 @@ export default function ListingCard({
 				{unavailable && <View className="absolute inset-0 bg-overlay-muted" />}
 
 				<View className="absolute inset-x-2 top-2 flex-row items-start justify-between gap-1">
-					{statusLabel ? (
-						<View className="rounded-full bg-primary px-2 py-0.5">
-							<Text className="font-medium text-xs text-primary-foreground">
-								{statusLabel}
-							</Text>
-						</View>
-					) : (
-						<View />
-					)}
+					{/* Like on the detail screen; ended offers only show in "Meine Angebote" */}
+					<View className="items-start gap-1">
+						{daysLeft < 0 && (
+							<View className="rounded-full border border-border bg-muted px-2 py-0.5">
+								<Text className="font-medium text-xs text-muted-foreground">
+									{t("listings.endDate.expired")}
+								</Text>
+							</View>
+						)}
+						{statusLabel && (
+							<View className="rounded-full bg-primary px-2 py-0.5">
+								<Text className="font-medium text-xs text-primary-foreground">
+									{statusLabel}
+								</Text>
+							</View>
+						)}
+					</View>
 					<View
 						accessible
 						accessibilityLabel={t(`listings.type.${type}`)}
