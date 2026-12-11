@@ -53,6 +53,8 @@ export function HeaderSubmitButton({ onPress, disabled = false, busy = false, la
 			accessibilityLabel={text}
 			accessibilityState={{ disabled: isDisabled, busy }}
 			hitSlop={8}
+			// Android: in line with the content (p-6) instead of the header's 16 dp margin
+			className={Platform.select({ android: "mr-2" })}
 		>
 			{content}
 		</Pressable>
