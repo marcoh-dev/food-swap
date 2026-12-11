@@ -67,6 +67,15 @@ describe("ListingsList", () => {
 		).toBeOnTheScreen();
 	});
 
+	it("shows both pills on an ended, deactivated offer", async () => {
+		await renderList([
+			createTestListing({ status: "deactivated", endDate: "2026-12-10T22:59:00Z" }),
+		]);
+
+		expect(screen.getByText("Abgelaufen")).toBeOnTheScreen();
+		expect(screen.getByText("Deaktiviert")).toBeOnTheScreen();
+	});
+
 	it("tells screen readers that an ended offer isn't available", async () => {
 		await renderList([createTestListing({ endDate: "2026-12-10T22:59:00Z" })]);
 
