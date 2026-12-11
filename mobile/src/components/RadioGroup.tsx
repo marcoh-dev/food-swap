@@ -45,7 +45,7 @@ export function RadioGroup({ label, options, value, onValueChange, error }: Prop
 									<View className="size-2.5 rounded-full bg-primary" />
 								) : null}
 							</View>
-							<Text>{option.label}</Text>
+							<Text className="text-base">{option.label}</Text>
 						</Pressable>
 					);
 				})}
