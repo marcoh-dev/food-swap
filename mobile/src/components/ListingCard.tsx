@@ -24,6 +24,8 @@ type ListingCardProps = Pick<
 	/** The cover photo's URL. */
 	image?: string;
 	statusLabel?: string;
+	/** Greys out the photo, for own offers that are deactivated or ended. */
+	unavailable?: boolean;
 	now: number;
 	/** Opens the listing from a tap on the tags, which sit in their own scroll view. */
 	onPress: () => void;
@@ -39,6 +41,7 @@ export default function ListingCard({
 	createdAt,
 	endDate,
 	statusLabel,
+	unavailable = false,
 	now,
 	onPress,
 }: ListingCardProps) {
@@ -76,6 +79,8 @@ export default function ListingCard({
 				) : (
 					<ListingImagePlaceholder />
 				)}
+
+				{unavailable && <View className="absolute inset-0 bg-overlay-muted" />}
 
 				<View className="absolute inset-x-2 top-2 flex-row items-start justify-between gap-1">
 					{statusLabel ? (

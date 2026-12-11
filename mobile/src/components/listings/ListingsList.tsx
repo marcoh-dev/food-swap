@@ -1,3 +1,4 @@
+import { getDaysUntil } from "@food-swap/shared/dates";
 import { formatListingCount } from "@food-swap/shared/listing-count";
 import { badgeStatuses } from "@food-swap/shared/listing-status";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
@@ -359,55 +360,70 @@ export function ListingsList({
 						progressBackgroundColor={card}
 					/>
 				}
-				renderItem={({ item }) => (
-					<View>
-						<Link href={`/listings/${item.id}`} asChild>
-							<Pressable
-								accessibilityRole="button"
-								accessibilityLabel={item.title}
-								accessibilityHint={t("listings.openHint")}
-							>
-								{({ pressed }) => (
-									// Dimmed while the previous sort order is shown and the new one loads (or waits
-									// for the connection)
-									<View
-										className={cn(
-											"px-2",
-											isPlaceholderData
-												? "opacity-50"
-												: pressed && "opacity-70",
-										)}
-									>
-										<ListingCard
-											title={item.title}
-											image={
-												item.images[0] && listingImageUrl(item.images[0])
-											}
-											place={item.place}
-											type={item.type}
-											category={item.category}
-											tags={item.tags}
-											createdAt={item.createdAt}
-											endDate={item.endDate}
-											statusLabel={
-												badgeStatuses.includes(item.status)
-													? t(`listings.status.${item.status}`)
-													: undefined
-											}
-											now={dataUpdatedAt}
-											onPress={() => router.push(`/listings/${item.id}`)}
-										/>
-									</View>
-								)}
-							</Pressable>
-						</Link>
-						{showOwnerActions && (
-							<View className={cn("px-4 pb-3", isPlaceholderData && "opacity-50")}>
-								<ListingOwnerActions listing={item} />
-							</View>
-						)}
-					</View>
-				)}
+				renderItem={({ item }) => {
+					// Only happens in "Meine Angebote": the other lists show active offers only
+					const unavailable =
+						item.status === "deactivated" ||
+						getDaysUntil(item.endDate, new Date(dataUpdatedAt)) < 0;
+					return (
+						<View>
+							<Link href={`/listings/${item.id}`} asChild>
+								<Pressable
+									accessibilityRole="button"
+									// The grey photo, in words
+									accessibilityLabel={
+										unavailable
+											? `${item.title}. ${t("listings.unavailable")}`
+											: item.title
+									}
+									accessibilityHint={t("listings.openHint")}
+								>
+									{({ pressed }) => (
+										// Dimmed while the previous sort order is shown and the new one loads (or waits
+										// for the connection)
+										<View
+											className={cn(
+												"px-2",
+												isPlaceholderData
+													? "opacity-50"
+													: pressed && "opacity-70",
+											)}
+										>
+											<ListingCard
+												title={item.title}
+												image={
+													item.images[0] &&
+													listingImageUrl(item.images[0])
+												}
+												place={item.place}
+												type={item.type}
+												category={item.category}
+												tags={item.tags}
+												createdAt={item.createdAt}
+												endDate={item.endDate}
+												statusLabel={
+													badgeStatuses.includes(item.status)
+														? t(`listings.status.${item.status}`)
+														: undefined
+												}
+												unavailable={unavailable}
+												now={dataUpdatedAt}
+												onPress={() => router.push(`/listings/${item.id}`)}
+											/>
+										</View>
+									)}
+								</Pressable>
+							</Link>
+							{showOwnerActions && (
+								<View
+									className={cn("px-4 pb-3", isPlaceholderData && "opacity-50")}
+								>
+									<ListingOwnerActions listing={item} />
+								</View>
+							)}
+						</View>
+					);
+				}}
 			/>
 			<OfflineBanner
 				header={hasNativeHeader ? "native" : undefined}
