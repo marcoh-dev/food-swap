@@ -69,7 +69,10 @@ function ProfileContent() {
 						<ActivityIndicator size="large" color={mutedForeground} />
 					</View>
 				) : (
-					<AccountActions />
+					<>
+						<SettingsButton />
+						<AccountActions />
+					</>
 				)}
 				<OfflineBanner />
 			</Screen>
@@ -85,6 +88,7 @@ function ProfileContent() {
 			header={
 				<>
 					{errorNotice}
+					<SettingsButton />
 					{profile ? (
 						<ProfileCard
 							user={user}
@@ -164,5 +168,26 @@ function ProfileField({ label, value }: { label: string; value: string }) {
 				{value}
 			</Text>
 		</View>
+	);
+}
+
+function SettingsButton() {
+	const router = useRouter();
+	const foreground = useThemeColor("--foreground");
+
+	return (
+		<Button
+			variant="outline"
+			size="icon"
+			className="self-end dark:bg-card-button"
+			accessibilityLabel="Einstellungen"
+			onPress={() => router.push("/settings")}
+		>
+			<SymbolView
+				name={{ ios: "gearshape", android: "settings" }}
+				size={18}
+				tintColor={foreground}
+			/>
+		</Button>
 	);
 }
