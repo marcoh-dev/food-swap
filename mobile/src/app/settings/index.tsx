@@ -13,7 +13,7 @@ export default function Settings() {
 	return (
 		<View className="flex-1 bg-card">
 			<Stack.Screen options={{ headerStyle: { backgroundColor: pageColor } }} />
-			<View className="flex-1 gap-9 rounded-t-[26px] bg-background px-5 pt-4">
+			<View className="mt-2 flex-1 gap-9 rounded-t-[26px] bg-background px-5 pt-4">
 				<View className="gap-6">
 					<Text variant="h3">Mein Konto</Text>
 					<Pressable
