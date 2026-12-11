@@ -47,6 +47,14 @@ const STYLE = {
 			source: "openmaptiles",
 			paint: { "text-color": "#abc" },
 		},
+		{
+			id: "boundary_country_z5-",
+			type: "line",
+			source: "openmaptiles",
+			"source-layer": "boundary",
+			filter: ["==", ["get", "admin_level"], 2],
+			paint: { "line-color": "#fff" },
+		},
 		{ id: "poi_r1", type: "symbol", source: "openmaptiles", layout: { "icon-image": "shop" } },
 		{ id: "poi_transit", type: "symbol", source: "openmaptiles", layout: {} },
 	],
@@ -54,6 +62,7 @@ const STYLE = {
 
 function layer(style: StyleSpecification, id: string) {
 	return style.layers.find((candidate) => candidate.id === id) as {
+		filter?: unknown;
 		layout?: Record<string, unknown>;
 		paint?: Record<string, unknown>;
 	};
@@ -110,6 +119,18 @@ describe("customizeMapStyle", () => {
 		});
 	});
 
+	it("draws the borders only on land, not in the sea", () => {
+		for (const isDark of [false, true]) {
+			const style = customizeMapStyle(STYLE, isDark);
+
+			expect(layer(style, "boundary_country_z5-").filter).toEqual([
+				"all",
+				["==", ["get", "admin_level"], 2],
+				["!=", ["get", "maritime"], 1],
+			]);
+		}
+	});
+
 	it("keeps the light map's colours", () => {
 		const style = customizeMapStyle(STYLE);
 
@@ -121,5 +142,10 @@ describe("customizeMapStyle", () => {
 
 		expect(layer(STYLE, "water").paint?.["fill-color"]).toBe("#38435C");
 		expect(layer(STYLE, "poi_r1").layout?.visibility).toBeUndefined();
+		expect(layer(STYLE, "boundary_country_z5-").filter).toEqual([
+			"==",
+			["get", "admin_level"],
+			2,
+		]);
 	});
 });

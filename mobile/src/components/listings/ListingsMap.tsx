@@ -9,11 +9,21 @@ import {
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Linking, StyleSheet, View } from "react-native";
+import {
+	AccessibilityInfo,
+	ActivityIndicator,
+	type GestureResponderEvent,
+	Linking,
+	Platform,
+	StyleSheet,
+	View,
+} from "react-native";
 
+import { useListScrollLock } from "@/components/listings/ListScrollLock";
 import { MapAttribution } from "@/components/listings/MapAttribution";
 import { MapConsent } from "@/components/listings/MapConsent";
 import { MapMarkerPreview } from "@/components/listings/MapMarkerPreview";
+import { MapTomatoLayer } from "@/components/listings/MapTomatoLayer";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useMapConsent } from "@/hooks/useMapConsent";
@@ -31,7 +41,8 @@ const GERMANY_PADDING = { top: 8, right: 8, bottom: 8, left: 8 };
 const LOCATED_ZOOM = 11;
 // Germany is taller than wide: a map of 4 by 5 shows it almost across the whole width
 const MAP_ASPECT_RATIO = 4 / 5;
-// The logo's tomato as a marker (134 × 119); the selected one is bigger
+// iOS: the logo's tomato as a marker (134 × 119); the selected one is bigger. Android draws them
+// with MapTomatoLayer.
 const TOMATO_SIZE = { width: 34, height: 30 };
 const SELECTED_TOMATO_SIZE = { width: 44, height: 39 };
 // How long after a tomato tap the map ignores its own tap
@@ -53,6 +64,7 @@ export function ListingsMap() {
 	const cameraRef = useRef<CameraRef>(null);
 	// When a tomato was last tapped: the map gets the same tap, and mustn't close the preview then
 	const lastMarkerPressRef = useRef(0);
+	const setScrollLocked = useListScrollLock();
 	// The map's size, for the zoom at which all of Germany fits: zooming out stops there
 	const [mapSize, setMapSize] = useState<{ width: number; height: number }>();
 	const minZoom =
@@ -111,6 +123,21 @@ export function ListingsMap() {
 		});
 	}
 
+	// Android: the list scrolls as soon as a finger moves up or down, even on the map, so the map
+	// and the page both moved and the map hardly zoomed. While touched, the list holds still.
+	// iOS gives the map the gesture by itself.
+	const touchProps =
+		Platform.OS === "android" && setScrollLocked
+			? {
+					onTouchStart: () => setScrollLocked(true),
+					onTouchEnd: ({ nativeEvent }: GestureResponderEvent) => {
+						// Pinching lifts one finger after the other: only the last one ends the touch
+						if (nativeEvent.touches.length === 0) setScrollLocked(false);
+					},
+					onTouchCancel: () => setScrollLocked(false),
+				}
+			: undefined;
+
 	function showGermany() {
 		cameraRef.current?.fitBounds(GERMANY_BOUNDS, { padding: GERMANY_PADDING });
 	}
@@ -121,6 +148,7 @@ export function ListingsMap() {
 				// Muted while the map's style loads
 				className="overflow-hidden rounded-xl border border-border bg-muted"
 				style={{ aspectRatio: MAP_ASPECT_RATIO }}
+				{...touchProps}
 				onLayout={({ nativeEvent }) =>
 					setMapSize({
 						width: nativeEvent.layout.width,
@@ -158,45 +186,63 @@ export function ListingsMap() {
 							// The map's centre stays in Germany, so it can't be moved to another country
 							maxBounds={GERMANY_BOUNDS}
 						/>
-						{markers?.map((marker) => {
-							const isSelected = marker.postalCode === selectedPostalCode;
-							return (
-								<Marker
-									key={marker.postalCode}
-									id={marker.postalCode}
-									lngLat={[marker.lng, marker.lat]}
-									// A second tap on the same marker closes the preview
-									onPress={() => {
-										lastMarkerPressRef.current = Date.now();
-										setSelectedPostalCode(
-											isSelected ? null : marker.postalCode,
-										);
-									}}
-								>
-									<View
-										accessible
-										accessibilityRole="button"
-										accessibilityLabel={`${formatListingCount(marker.listings.length)} in ${marker.postalCode}`}
-										accessibilityState={{ selected: isSelected }}
-										// The number on the tomato's red body, below the stem
-										className="items-center justify-center pt-[20%]"
-										style={isSelected ? SELECTED_TOMATO_SIZE : TOMATO_SIZE}
-									>
-										<Image
-											source={require("@/assets/images/logo.svg")}
-											contentFit="contain"
-											style={StyleSheet.absoluteFill}
-										/>
-										{/* Like in #179: a number only when several offers share the tomato */}
-										{marker.listings.length > 1 && (
-											<Text className="font-semibold text-xs text-white">
-												{marker.listings.length}
-											</Text>
-										)}
-									</View>
-								</Marker>
-							);
-						})}
+						{Platform.OS === "android"
+							? markers && (
+									<MapTomatoLayer
+										markers={markers}
+										selectedPostalCode={selectedPostalCode}
+										// A second tap on the same tomato closes the preview
+										onPress={(postalCode) =>
+											setSelectedPostalCode((selected) =>
+												selected === postalCode ? null : postalCode,
+											)
+										}
+										onZoomTo={(center, zoom) =>
+											cameraRef.current?.flyTo({ center, zoom })
+										}
+									/>
+								)
+							: markers?.map((marker) => {
+									const isSelected = marker.postalCode === selectedPostalCode;
+									return (
+										<Marker
+											key={marker.postalCode}
+											id={marker.postalCode}
+											lngLat={[marker.lng, marker.lat]}
+											// A second tap on the same marker closes the preview
+											onPress={() => {
+												lastMarkerPressRef.current = Date.now();
+												setSelectedPostalCode(
+													isSelected ? null : marker.postalCode,
+												);
+											}}
+										>
+											<View
+												accessible
+												accessibilityRole="button"
+												accessibilityLabel={`${formatListingCount(marker.listings.length)} in ${marker.postalCode}`}
+												accessibilityState={{ selected: isSelected }}
+												// The number on the tomato's red body, below the stem
+												className="items-center justify-center pt-[20%]"
+												style={
+													isSelected ? SELECTED_TOMATO_SIZE : TOMATO_SIZE
+												}
+											>
+												<Image
+													source={require("@/assets/images/logo.svg")}
+													contentFit="contain"
+													style={StyleSheet.absoluteFill}
+												/>
+												{/* Like in #179: a number only when several offers share the tomato */}
+												{marker.listings.length > 1 && (
+													<Text className="font-semibold text-xs text-white">
+														{marker.listings.length}
+													</Text>
+												)}
+											</View>
+										</Marker>
+									);
+								})}
 						{showsUserLocation && <NativeUserLocation />}
 					</Map>
 				)}
