@@ -33,6 +33,7 @@ import { useMapListings } from "@/hooks/useMapListings";
 import { useMapStyle } from "@/hooks/useMapStyle";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { getCurrentCoords, type LocationError } from "@/lib/currentPlace";
+import { isInsideBounds } from "@/lib/mapBounds";
 import { zoomToFit } from "@/lib/mapZoom";
 
 // Germany: west, south, east, north
@@ -86,14 +87,17 @@ export function ListingsMap() {
 	const [isLocating, setIsLocating] = useState(false);
 	// The blue dot only once location access is allowed, so the map doesn't ask by itself
 	const [showsUserLocation, setShowsUserLocation] = useState(false);
-	const [locationError, setLocationError] = useState<LocationError | null>(null);
+	// "outside": the position is outside Germany, where the map doesn't go
+	const [locationError, setLocationError] = useState<LocationError | "outside" | null>(null);
 	const locationErrorText =
 		locationError === "blocked"
 			? t("places.locationBlocked")
 			: locationError === "failed"
 				? // Not the place field's message: the map has no field to type a place into
 					t("listings.map.locationFailed")
-				: null;
+				: locationError === "outside"
+					? t("listings.map.locationOutside")
+					: null;
 
 	useEffect(() => {
 		if (locationErrorText) AccessibilityInfo.announceForAccessibility(locationErrorText);
@@ -109,11 +113,15 @@ export function ListingsMap() {
 			setLocationError(result.error);
 			return;
 		}
+		const { longitude, latitude } = result.coords;
+		// The map's centre can't leave Germany (maxBounds): it would stop at the edge, often in a
+		// neighbouring country and without the user's position on screen
+		if (!isInsideBounds(GERMANY_BOUNDS, longitude, latitude)) {
+			setLocationError("outside");
+			return;
+		}
 		setShowsUserLocation(true);
-		cameraRef.current?.flyTo({
-			center: [result.coords.longitude, result.coords.latitude],
-			zoom: LOCATED_ZOOM,
-		});
+		cameraRef.current?.flyTo({ center: [longitude, latitude], zoom: LOCATED_ZOOM });
 	}
 
 	// Android: the list scrolls as soon as a finger moves up or down, even on the map, so the map

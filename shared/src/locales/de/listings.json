@@ -183,6 +183,7 @@
 		"showMyLocation": "Meinen Standort zeigen",
 		"showGermany": "Ganz Deutschland zeigen",
 		"locationFailed": "Standort konnte nicht ermittelt werden. Prüfe deine Standorteinstellungen und versuche es erneut.",
+		"locationOutside": "Dein Standort liegt außerhalb Deutschlands. Die Karte zeigt nur Angebote in Deutschland.",
 		"markerLabel": "{{listings}} in {{postalCode}}",
 		"previewOf": "Angebot {{index}} von {{count}}",
 		"previewPlace": "{{listing}} in {{place}}",
