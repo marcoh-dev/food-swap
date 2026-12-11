@@ -58,16 +58,13 @@ export function ListingsMap() {
 			mapSize.height - GERMANY_PADDING.top - GERMANY_PADDING.bottom,
 		);
 	const { hasAgreed, agree } = useMapConsent();
-	const { style: mapStyle, isUnavailable: isStyleUnavailable } = useMapStyle(hasAgreed === true);
+	const { style: mapStyle, isUnavailable: isStyleUnavailable } = useMapStyle(hasAgreed);
 	// MapLibre couldn't load the map; a later successful load (e.g. a new style) clears it
 	const [hasMapFailed, setHasMapFailed] = useState(false);
 	const [isMapLoaded, setIsMapLoaded] = useState(false);
 	const { data: markers, isPending: areMarkersPending } = useMapListings();
 	const isLoading =
-		hasAgreed === true &&
-		!isStyleUnavailable &&
-		!hasMapFailed &&
-		(!isMapLoaded || areMarkersPending);
+		hasAgreed && !isStyleUnavailable && !hasMapFailed && (!isMapLoaded || areMarkersPending);
 	const isEmpty = isMapLoaded && markers?.length === 0;
 	// The postal code, not the marker: after reloading, the preview shows the marker's new offers
 	// and closes if it's gone
@@ -227,7 +224,7 @@ export function ListingsMap() {
 						</Text>
 					</View>
 				)}
-				{hasAgreed === false && <MapConsent onAgree={agree} />}
+				{!hasAgreed && <MapConsent onAgree={agree} />}
 				{/* The credits and buttons only with the map */}
 				{hasAgreed && (
 					<>

@@ -11,7 +11,7 @@ const mockStore = new Map<string, string>();
 jest.mock("expo-sqlite/kv-store", () => ({
 	__esModule: true,
 	default: {
-		getItem: (key: string) => Promise.resolve(mockStore.get(key) ?? null),
+		getItemSync: (key: string) => mockStore.get(key) ?? null,
 		setItem: (key: string, value: string) => Promise.resolve(void mockStore.set(key, value)),
 	},
 }));
@@ -35,12 +35,11 @@ describe("useMapConsent", () => {
 	it("hasn't agreed at first", async () => {
 		const { result } = await renderHook(() => useMapConsent(), { wrapper });
 
-		await waitFor(() => expect(result.current.hasAgreed).toBe(false));
+		expect(result.current.hasAgreed).toBe(false);
 	});
 
 	it("agrees and remembers it", async () => {
 		const { result } = await renderHook(() => useMapConsent(), { wrapper });
-		await waitFor(() => expect(result.current.hasAgreed).toBe(false));
 
 		await act(() => result.current.agree());
 
@@ -53,6 +52,6 @@ describe("useMapConsent", () => {
 
 		const { result } = await renderHook(() => useMapConsent(), { wrapper });
 
-		await waitFor(() => expect(result.current.hasAgreed).toBe(true));
+		expect(result.current.hasAgreed).toBe(true);
 	});
 });

@@ -5,9 +5,9 @@ import Storage from "expo-sqlite/kv-store";
 const MAP_CONSENT_KEY = "map_consent";
 const MAP_CONSENT_QUERY_KEY = ["mapConsent"];
 
-async function readMapConsent() {
+function readMapConsent() {
 	try {
-		return (await Storage.getItem(MAP_CONSENT_KEY)) === "true";
+		return Storage.getItemSync(MAP_CONSENT_KEY) === "true";
 	} catch (error) {
 		console.warn("The map consent could not be read.", error);
 		return false;
@@ -15,14 +15,15 @@ async function readMapConsent() {
 }
 
 /**
- * Whether the user agreed to load the map from OpenFreeMap (undefined while it's read); the map
- * sends their IP address there, so it only loads after "Karte laden". Agreeing is remembered.
+ * Whether the user agreed to load the map from OpenFreeMap; the map sends their IP address there,
+ * so it only loads after "Karte laden". Agreeing is remembered.
  */
 export function useMapConsent() {
 	const queryClient = useQueryClient();
 	const { data: hasAgreed } = useQuery({
 		queryKey: MAP_CONSENT_QUERY_KEY,
 		queryFn: readMapConsent,
+		initialData: readMapConsent,
 		staleTime: Infinity,
 	});
 
