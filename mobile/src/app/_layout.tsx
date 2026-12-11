@@ -118,6 +118,16 @@ export default function RootLayout() {
 											}}
 										/>
 										<Stack.Screen
+											name="settings/index"
+											options={{
+												headerShown: true,
+												title: "Einstellungen",
+												headerBackButtonDisplayMode: "minimal",
+												headerTransparent: false,
+												headerShadowVisible: false,
+											}}
+										/>
+										<Stack.Screen
 											name="chats/[id]"
 											options={{
 												headerShown: true,
