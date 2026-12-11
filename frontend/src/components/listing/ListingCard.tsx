@@ -72,10 +72,10 @@ export default async function ListingCard({
 	const overlays = (
 		<>
 			{unavailable && (
-				<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-gray-500/60">
+				<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-overlay-muted">
 					<span
 						className={cn(
-							"text-center font-semibold text-white",
+							"text-center font-semibold text-overlay-foreground",
 							isDetail ? "p-4" : "p-2 text-xs sm:text-sm",
 						)}
 					>

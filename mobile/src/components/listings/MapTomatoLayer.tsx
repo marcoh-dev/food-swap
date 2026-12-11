@@ -8,6 +8,7 @@ import {
 import { useMemo, useRef } from "react";
 
 import type { MapMarker } from "@/hooks/useMapListings";
+import { useThemeColor } from "@/hooks/useThemeColor";
 
 // The image is as big as the selected tomato (44 × 39); the others are drawn smaller (34 × 30)
 const IMAGES = { tomato: require("@/assets/images/tomato-marker.png") };
@@ -32,6 +33,7 @@ type Props = {
  * Overlapping tomatoes are merged into one with the sum of their offers.
  */
 export function MapTomatoLayer({ markers, selectedPostalCode, onPress, onZoomTo }: Props) {
+	const overlayForeground = useThemeColor("--overlay-foreground");
 	const sourceRef = useRef<GeoJSONSourceRef>(null);
 	const data = useMemo<GeoJSON.FeatureCollection<GeoJSON.Point>>(
 		() => ({
@@ -112,7 +114,7 @@ export function MapTomatoLayer({ markers, selectedPostalCode, onPress, onZoomTo 
 						"text-allow-overlap": true,
 						"text-ignore-placement": true,
 					}}
-					paint={{ "text-color": "#ffffff" }}
+					paint={{ "text-color": overlayForeground }}
 				/>
 			</GeoJSONSource>
 		</>

@@ -74,7 +74,9 @@ export function ListingPhotos({ images, title }: Props) {
 								key={image.id}
 								className={cn(
 									"h-1.5 w-1.5 rounded-full",
-									i === index ? "bg-white" : "bg-white/50",
+									i === index
+										? "bg-overlay-foreground"
+										: "bg-overlay-foreground/50",
 								)}
 							/>
 						))}
