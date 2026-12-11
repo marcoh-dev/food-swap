@@ -15,6 +15,11 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useUser } from "@/hooks/useUser";
+import { cn } from "@/lib/utils";
+
+const OPTICAL_OFFSET: Record<string, string> = {
+	J: "-translate-x-[2px]",
+};
 
 export default function Profile() {
 	return (
@@ -84,14 +89,15 @@ function ProfileContent() {
 			header={
 				<>
 					{errorNotice}
-					<SettingsButton />
 					{profile ? (
 						<ProfileHeader profile={profile} />
 					) : (
-						isOnline &&
-						profileQuery.isPending && (
-							<ActivityIndicator color={mutedForeground} className="py-6" />
-						)
+						<>
+							<SettingsButton />
+							{isOnline && profileQuery.isPending && (
+								<ActivityIndicator color={mutedForeground} className="py-6" />
+							)}
+						</>
 					)}
 					<Text variant="h2" className="mt-6 -mb-2 font-heading text-section">
 						Meine Angebote
@@ -108,15 +114,15 @@ function SettingsButton() {
 
 	return (
 		<Button
-			variant="outline"
+			variant="ghost"
 			size="icon"
-			className="self-end dark:bg-card-button"
+			className="self-end"
 			accessibilityLabel="Einstellungen"
 			onPress={() => router.push("/settings")}
 		>
 			<SymbolView
 				name={{ ios: "gearshape", android: "settings" }}
-				size={18}
+				size={32}
 				tintColor={foreground}
 			/>
 		</Button>
@@ -133,12 +139,22 @@ function ProfileHeader({ profile }: { profile: User }) {
 
 	return (
 		<View className="items-center gap-1">
-			<Text variant="h2" numberOfLines={2} className="text-center">
-				{displayName}
-			</Text>
+			<View className="w-full justify-center">
+				<Text variant="h2" numberOfLines={2} className="mx-14 text-center">
+					{displayName}
+				</Text>
+				<View className="absolute inset-y-0 right-0 justify-center">
+					<SettingsButton />
+				</View>
+			</View>
 			<Text variant="muted">{`Dabei seit ${year}`}</Text>
-			<View className="size-[86px] items-center justify-center rounded-full bg-primary">
-				<Text variant="h1">{initial}</Text>
+			<View className="mt-4 size-[86px] items-center justify-center rounded-full bg-secondary">
+				<Text
+					variant="h1"
+					className={cn("text-secondary-foreground", OPTICAL_OFFSET[initial])}
+				>
+					{initial}
+				</Text>
 			</View>
 		</View>
 	);
