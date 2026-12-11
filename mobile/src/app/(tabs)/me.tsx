@@ -84,6 +84,7 @@ function ProfileContent() {
 		<ListingsList
 			userId={user.id}
 			showOwnerActions
+			title="Meine Angebote"
 			emptyText="Du hast gerade keine Angebote."
 			onRefresh={() => Promise.all([refetch(), profileQuery.refetch()])}
 			header={
@@ -99,9 +100,6 @@ function ProfileContent() {
 							)}
 						</>
 					)}
-					<Text variant="h2" className="mt-6 -mb-2 font-heading text-section">
-						Meine Angebote
-					</Text>
 				</>
 			}
 		/>
