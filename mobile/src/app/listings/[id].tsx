@@ -129,9 +129,10 @@ export default function ListingDetail() {
 				.getQueryCache()
 				.findAll({ queryKey: LISTINGS_LIST_QUERY_KEY })
 				.find((query) =>
+					// The map's query has no pages: it lives under the same key to be refreshed with the lists
 					(
 						query.state.data as InfiniteData<PaginatedListingsResponse> | undefined
-					)?.pages.some((page) => page.data.some((item) => item.id === id)),
+					)?.pages?.some((page) => page.data.some((item) => item.id === id)),
 				)?.state.dataUpdatedAt
 		: dataUpdatedAt;
 	const daysLeft = getDaysUntil(listing.endDate);
