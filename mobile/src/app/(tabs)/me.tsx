@@ -1,13 +1,11 @@
-import { formatDate } from "@food-swap/shared/dates";
-import { formatPlace } from "@food-swap/shared/places";
-import type { CurrentUser, User } from "@food-swap/shared/types";
+import { TIME_ZONE } from "@food-swap/shared/dates";
+import type { User } from "@food-swap/shared/types";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { ActivityIndicator, View } from "react-native";
 
 import { ListingsList } from "@/components/listings/ListingsList";
 import { OfflineBanner } from "@/components/OfflineBanner";
-import { AccountActions } from "@/components/profile/AccountActions";
 import { RequireLogin } from "@/components/RequireLogin";
 import { Screen } from "@/components/Screen";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
@@ -27,7 +25,6 @@ export default function Profile() {
 }
 
 function ProfileContent() {
-	const router = useRouter();
 	const { data: user, isPending, isError, isFetching, refetch } = useCurrentUser();
 	const profileQuery = useUser(user?.id);
 	const profile = profileQuery.data;
@@ -71,7 +68,6 @@ function ProfileContent() {
 				) : (
 					<>
 						<SettingsButton />
-						<AccountActions />
 					</>
 				)}
 				<OfflineBanner />
@@ -90,84 +86,19 @@ function ProfileContent() {
 					{errorNotice}
 					<SettingsButton />
 					{profile ? (
-						<ProfileCard
-							user={user}
-							profile={profile}
-							onEdit={() => router.push("/profile/edit")}
-						/>
+						<ProfileHeader profile={profile} />
 					) : (
 						isOnline &&
 						profileQuery.isPending && (
 							<ActivityIndicator color={mutedForeground} className="py-6" />
 						)
 					)}
-					<AccountActions />
 					<Text variant="h2" className="mt-6 -mb-2 font-heading text-section">
 						Meine Angebote
 					</Text>
 				</>
 			}
 		/>
-	);
-}
-
-/** Public data from GET /users/:id, private data (username, place) from GET /auth/me. */
-function ProfileCard({
-	user,
-	profile,
-	onEdit,
-}: {
-	user: CurrentUser;
-	profile: User;
-	onEdit: () => void;
-}) {
-	const foreground = useThemeColor("--foreground");
-
-	return (
-		<View className="gap-4 rounded-xl border border-border bg-card p-4">
-			<View className="flex-row items-start justify-between gap-3">
-				<View className="flex-1 gap-1">
-					<Text variant="h2" numberOfLines={2}>
-						{profile.name ?? profile.username}
-					</Text>
-					{profile.name ? null : <Text variant="muted">Kein Profilname vergeben.</Text>}
-				</View>
-				<Button
-					variant="outline"
-					size="icon"
-					className="dark:bg-card-button"
-					accessibilityLabel="Profil bearbeiten"
-					onPress={onEdit}
-				>
-					<SymbolView
-						name={{ ios: "pencil", android: "edit" }}
-						size={18}
-						tintColor={foreground}
-					/>
-				</Button>
-			</View>
-			<View className="gap-2.5">
-				<ProfileField label="Benutzername" value={user.username} />
-				<ProfileField
-					label="Standort"
-					value={user.place ? formatPlace(user.place) : "Kein Ort gewählt."}
-				/>
-				<ProfileField label="Registriert seit" value={formatDate(profile.createdAt)} />
-			</View>
-		</View>
-	);
-}
-
-function ProfileField({ label, value }: { label: string; value: string }) {
-	return (
-		<View className="flex-row">
-			<Text variant="muted" className="w-26">
-				{label}:
-			</Text>
-			<Text className="flex-1 text-body-small" android_hyphenationFrequency="normal">
-				{value}
-			</Text>
-		</View>
 	);
 }
 
@@ -189,5 +120,26 @@ function SettingsButton() {
 				tintColor={foreground}
 			/>
 		</Button>
+	);
+}
+
+function ProfileHeader({ profile }: { profile: User }) {
+	const year = new Date(profile.createdAt).toLocaleDateString("de-DE", {
+		year: "numeric",
+		timeZone: TIME_ZONE,
+	});
+	const displayName = profile.name ?? profile.username;
+	const initial = displayName.charAt(0).toUpperCase();
+
+	return (
+		<View className="items-center gap-1">
+			<Text variant="h2" numberOfLines={2} className="text-center">
+				{displayName}
+			</Text>
+			<Text variant="muted">{`Dabei seit ${year}`}</Text>
+			<View className="size-[86px] items-center justify-center rounded-full bg-primary">
+				<Text variant="h1">{initial}</Text>
+			</View>
+		</View>
 	);
 }
