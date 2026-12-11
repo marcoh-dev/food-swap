@@ -7,7 +7,7 @@ import type {
 	ParamListBase,
 	TabNavigationState,
 } from "expo-router/react-navigation";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	ActivityIndicator,
@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ListingCard from "@/components/ListingCard";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
+import { ListScrollLockContext } from "@/components/listings/ListScrollLock";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { SortingMenu } from "@/components/SortingMenu";
@@ -116,6 +117,10 @@ export function ListingsList({
 	const [isAtTop, setIsAtTop] = useState(true);
 
 	const listRef = useRef<FlatList<ListingResponse>>(null);
+	// For the map in the header: on the native list, without re-rendering, so it's in time
+	const setScrollLocked = useCallback((isLocked: boolean) => {
+		listRef.current?.setNativeProps({ scrollEnabled: !isLocked });
+	}, []);
 	const insets = useSafeAreaInsets();
 	const navigation = useNavigation<TabNavigation>();
 	// A second tap on the tab scrolls up. The native tabs would do it themselves, but don't find the
@@ -301,7 +306,9 @@ export function ListingsList({
 								: "pt-6",
 						)}
 					>
-						{header}
+						<ListScrollLockContext value={setScrollLocked}>
+							{header}
+						</ListScrollLockContext>
 						{errorNotice}
 						{data && (
 							<View

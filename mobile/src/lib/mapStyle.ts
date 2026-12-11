@@ -65,10 +65,16 @@ const DARK_PAINT: Record<string, Record<string, unknown>> = {
 // stations (poi_transit) stay for orientation
 const HIDDEN_LAYERS = new Set(["poi_r1", "poi_r7", "poi_r20"]);
 
+// Borders only on land: the tiles also have the borders in the sea (maritime). liberty leaves them
+// out, fiord drew them as bright lines across the sea.
+const NOT_MARITIME = ["!=", ["get", "maritime"], 1];
+
 // The layer types differ in their layout and paint; these changes only set single properties
 type EditableLayer = {
 	id: string;
 	type: string;
+	"source-layer"?: string;
+	filter?: unknown;
 	layout?: Record<string, unknown>;
 	paint?: Record<string, unknown>;
 };
@@ -84,8 +90,8 @@ function withGermanNames(expression: unknown): unknown {
 }
 
 /**
- * Our OpenFreeMap style: German names, no shop icons and, for the dark map, colours
- * in the app's dark theme. Returns a changed copy.
+ * Our OpenFreeMap style: German names, no shop icons, borders only on land and, for the dark map,
+ * colours in the app's dark theme. Returns a changed copy.
  */
 export function customizeMapStyle(style: StyleSpecification, isDark = false): StyleSpecification {
 	const customized = structuredClone(style);
@@ -98,6 +104,10 @@ export function customizeMapStyle(style: StyleSpecification, isDark = false): St
 		const textField = layer.layout?.["text-field"];
 		if (textField !== undefined) {
 			layer.layout = { ...layer.layout, "text-field": withGermanNames(textField) };
+		}
+
+		if (layer["source-layer"] === "boundary") {
+			layer.filter = layer.filter ? ["all", layer.filter, NOT_MARITIME] : NOT_MARITIME;
 		}
 
 		const darkPaint = DARK_PAINT[layer.id];

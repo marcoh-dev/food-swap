@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 
 import { MapMarkerPreview } from "@/components/listings/MapMarkerPreview";
 import { createTestListing } from "@/test/fixtures";
@@ -44,6 +44,23 @@ describe("MapMarkerPreview", () => {
 
 		await user.press(screen.getByRole("button", { name: "Vorheriges Angebot" }));
 		expect(screen.getByRole("button", { name: "Äpfel" })).toBeOnTheScreen();
+	});
+
+	it("pages through several offers by swiping", async () => {
+		await render(<MapMarkerPreview listings={LISTINGS} onClose={jest.fn()} />);
+		// The cards are as wide as the space between the arrows, measured on layout
+		await fireEvent(screen.getByTestId("map-preview-cards"), "layout", {
+			nativeEvent: { layout: { x: 0, y: 0, width: 200, height: 100 } },
+		});
+
+		await fireEvent(screen.getByTestId("map-preview-pages"), "momentumScrollEnd", {
+			nativeEvent: { contentOffset: { x: 200, y: 0 } },
+		});
+
+		expect(screen.getByText("Angebot 2 von 3 in 22301 Hamburg")).toBeOnTheScreen();
+		expect(screen.getByRole("button", { name: "Äpfel" })).toBeOnTheScreen();
+		// The other cards are only there for swiping, not for screen readers
+		expect(screen.queryByRole("button", { name: "Tomaten" })).not.toBeOnTheScreen();
 	});
 
 	it("shows the last offer when the marker has fewer after reloading", async () => {
