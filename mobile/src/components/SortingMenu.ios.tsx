@@ -2,6 +2,7 @@ import { Host, Menu, Picker, RNHostView, Text as SwiftUIText } from "@expo/ui/sw
 import { accessibilityLabel, pickerStyle, tag } from "@expo/ui/swift-ui/modifiers";
 import { SORT_LABELS } from "@food-swap/shared/sorting";
 import type { SortOption } from "@food-swap/shared/types";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { SORT_OPTIONS, SortingMenuButton } from "@/components/SortingMenuButton";
@@ -13,6 +14,7 @@ type Props = {
 
 /** iOS: the native menu, opened by the same button as the dropdown on Android. */
 export function SortingMenu({ sort, onSortChange }: Props) {
+	const { t } = useTranslation();
 	return (
 		<Host matchContents>
 			<Menu
@@ -24,7 +26,9 @@ export function SortingMenu({ sort, onSortChange }: Props) {
 						</View>
 					</RNHostView>
 				}
-				modifiers={[accessibilityLabel(`Sortierung: ${SORT_LABELS[sort]}`)]}
+				modifiers={[
+					accessibilityLabel(t("listings.sortLabel", { sort: SORT_LABELS[sort] })),
+				]}
 			>
 				{/* An inline picker shows the options with a checkmark on the selected one */}
 				<Picker

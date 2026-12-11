@@ -10,9 +10,10 @@ import ListingActions from "@/components/listing/ListingAction";
 import ListingCard from "@/components/listing/ListingCard";
 import SearchBar from "@/components/search/SearchBar";
 import BackButton from "@/components/shared/BackButton";
+import { Button } from "@/components/ui/button";
 import { getCategories } from "@/lib/categories.service";
 import { getListingChatStatus } from "@/lib/chats.service";
-import { pageTitles } from "@/lib/constants/titles.constants";
+import { getT } from "@/lib/i18n.server";
 import { getListingById } from "@/lib/listings.service";
 import { getPlaceBySlug } from "@/lib/places.service";
 import { getTags } from "@/lib/tags.service";
@@ -21,10 +22,9 @@ import { getCurrentUser } from "@/lib/users.service";
 export async function generateMetadata({ params }: PageProps<"/listings/[id]">): Promise<Metadata> {
 	const { id } = await params;
 	const listing = await getListingById(id);
+	if (!listing) notFound();
 
-	return {
-		title: listing ? listing.title : pageTitles.listingNotFound,
-	};
+	return { title: listing.title };
 }
 
 export default async function ListingDetailPage({
@@ -38,6 +38,7 @@ export default async function ListingDetailPage({
 	const categories = await getCategories();
 	const tags = await getTags();
 	const currentUser = await getCurrentUser();
+	const { t } = await getT();
 
 	if (!listing) notFound();
 
@@ -67,7 +68,11 @@ export default async function ListingDetailPage({
 			</div>
 			<BackButton
 				href={isFromProfile ? `/users/${listing.owner.id}` : "/listings"}
-				label={isFromProfile ? "Zurück zum Profil" : "Zurück zu allen Angeboten"}
+				label={
+					isFromProfile
+						? t("listings.detail.backToProfile")
+						: t("listings.detail.backToListings")
+				}
 				preferHistory={from === "listings" || isFromProfile}
 			/>
 			<ListingCard
@@ -97,18 +102,23 @@ export default async function ListingDetailPage({
 							/>
 						)}
 						{!currentUser && (
-							<p className="text-sm">
-								<Link href={`/login?redirect=/listings/${listing.id}`}>
-									Anmelden
-								</Link>
-								, um {ownerName} zu schreiben.
-							</p>
+							<div className="flex flex-col items-start gap-3">
+								<p className="text-sm">
+									{t("listings.detail.loginToWrite", { name: ownerName })}
+								</p>
+								<Button variant="outline" asChild>
+									<Link href={`/login?redirect=/listings/${listing.id}`}>
+										{t("auth.login.submit")}
+									</Link>
+								</Button>
+							</div>
 						)}
 					</>
 				}
 			>
 				<p className="mt-3 text-xs text-muted-foreground">
-					Angeboten von <Link href={`/users/${listing.owner.id}`}>{ownerName}</Link>
+					{t("listings.detail.offeredBy")}{" "}
+					<Link href={`/users/${listing.owner.id}`}>{ownerName}</Link>
 				</p>
 			</ListingCard>
 		</>

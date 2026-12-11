@@ -1,13 +1,15 @@
+import { formatResultCount } from "@food-swap/shared/listing-count";
 import { formatPlace } from "@food-swap/shared/places";
 import { useLocalSearchParams } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 import { ListingsList } from "@/components/listings/ListingsList";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { useCategories } from "@/hooks/useCategories";
 import { usePlace } from "@/hooks/usePlace";
-import { formatResultCount } from "@/lib/listing";
 
 export default function SearchResults() {
+	const { t } = useTranslation();
 	// The search comes in the URL, like on the web (?term=…&place=…&category=…), so the modal can change it later
 	const {
 		term = "",
@@ -25,14 +27,14 @@ export default function SearchResults() {
 			place={place}
 			category={category}
 			hasNativeHeader
-			emptyText="Keine Angebote gefunden. Versuche, deine Suche anzupassen."
+			emptyText={t("listings.noResults")}
 			formatCount={(total) =>
-				formatResultCount(
-					total,
+				formatResultCount({
+					count: total,
 					term,
-					searchedPlace && formatPlace(searchedPlace),
-					categoryName,
-				)
+					category: categoryName,
+					place: searchedPlace && formatPlace(searchedPlace),
+				})
 			}
 			countAboveSort
 			// Opens the form with the current search, to change it
@@ -41,7 +43,7 @@ export default function SearchResults() {
 					term={term}
 					place={place}
 					category={category}
-					placeholder="Suche anpassen"
+					placeholder={t("listings.search.adjust")}
 				/>
 			}
 		/>

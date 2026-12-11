@@ -1,7 +1,8 @@
 import { Button, Divider, Host, Menu, RNHostView } from "@expo/ui/swift-ui";
 import { accessibilityLabel, disabled as disabledModifier } from "@expo/ui/swift-ui/modifiers";
-import { statusLabels, statusOrder, statusTransitions } from "@food-swap/shared/listing-status";
+import { statusOrder, statusTransitions } from "@food-swap/shared/listing-status";
 import type { ListingStatus } from "@food-swap/shared/types";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { ListingStatusMenuButton } from "@/components/listings/ListingStatusMenuButton";
@@ -20,6 +21,8 @@ type Props = {
  * disable single options.
  */
 export function ListingStatusMenu({ status, onStatusChange, onDelete, disabled }: Props) {
+	const { t } = useTranslation();
+
 	// "Ausstehend" can't be changed, so the menu doesn't open
 	if (status === "pending" || disabled) {
 		return <ListingStatusMenuButton status={status} disabled />;
@@ -38,14 +41,14 @@ export function ListingStatusMenu({ status, onStatusChange, onDelete, disabled }
 						</View>
 					</RNHostView>
 				}
-				modifiers={[accessibilityLabel(`Status: ${statusLabels[status]}`)]}
+				modifiers={[accessibilityLabel(`Status: ${t(`listings.status.${status}`)}`)]}
 			>
 				{statusOrder
 					.filter((option) => option !== "pending")
 					.map((option) => (
 						<Button
 							key={option}
-							label={statusLabels[option]}
+							label={t(`listings.status.${option}`)}
 							// Marks the current status, like the checkmark of a picker
 							systemImage={option === status ? "checkmark" : undefined}
 							onPress={() => {
@@ -60,7 +63,12 @@ export function ListingStatusMenu({ status, onStatusChange, onDelete, disabled }
 						/>
 					))}
 				<Divider />
-				<Button label="Löschen" role="destructive" systemImage="trash" onPress={onDelete} />
+				<Button
+					label={t("listings.owner.delete")}
+					role="destructive"
+					systemImage="trash"
+					onPress={onDelete}
+				/>
 			</Menu>
 		</Host>
 	);

@@ -1,5 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 
+import common from "../shared/src/locales/de/common.json";
+
 // The EAS project under the Expo organization "food-swap" (created with `eas init`)
 const EAS_PROJECT_ID = "84d9576c-2448-4203-b493-eb74284527e9";
 
@@ -13,7 +15,7 @@ const ICON_FOREGROUND = IS_DEV_VARIANT
 	: "./assets/images/android-icon-foreground.png";
 
 const config: ExpoConfig = {
-	name: IS_DEV_VARIANT ? "FoodSwap Dev" : "FoodSwap",
+	name: IS_DEV_VARIANT ? `${common.appName} Dev` : common.appName,
 	slug: "food-swap",
 	owner: "food-swap",
 	version: "1.0.0",
@@ -79,7 +81,7 @@ const config: ExpoConfig = {
 		// don't record videos
 		[
 			"expo-location",
-			{ locationWhenInUsePermission: "FoodSwap zeigt dir Angebote in deiner Nähe." },
+			{ locationWhenInUsePermission: `${common.appName} zeigt dir Angebote in deiner Nähe.` },
 		],
 		["expo-image-picker", { microphonePermission: false }],
 		// Map view (#179): MapLibre with OpenFreeMap tiles, no API key needed

@@ -1,7 +1,7 @@
-import { LOGIN_FAILED_MESSAGE, LOGIN_RATE_LIMITED_MESSAGE } from "@food-swap/shared/messages";
 import { loginSchema, type LoginValues } from "@food-swap/shared/schemas/user";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ScrollView, View } from "react-native";
 import { z } from "zod";
 
@@ -20,22 +20,24 @@ import { isLoginRedirect } from "@/lib/routes";
 
 type FieldErrors = Partial<Record<keyof LoginValues, string[]>>;
 
-const LABELS = { username: "Benutzername", password: "Passwort" };
-
 export default function Login() {
+	const { t } = useTranslation();
 	const router = useRouter();
 	const { redirect } = useLocalSearchParams();
 	const login = useLogin();
 	const isOnline = useIsOnline();
 	const [values, setValues] = useState<LoginValues>({ username: "", password: "" });
 	const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus(LABELS);
+	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus({
+		username: t("auth.username.label"),
+		password: t("auth.password.label"),
+	});
 
 	// Errors the user can do something about; anything else shows the server error notice
 	const loginErrorMessage = isUnauthorizedError(login.error)
-		? LOGIN_FAILED_MESSAGE
+		? t("auth.login.failed")
 		: isRateLimitedError(login.error)
-			? LOGIN_RATE_LIMITED_MESSAGE
+			? t("auth.login.rateLimited")
 			: null;
 
 	useEffect(() => {
@@ -84,15 +86,15 @@ export default function Login() {
 				contentInsetAdjustmentBehavior="automatic"
 				keyboardShouldPersistTaps="handled"
 			>
-				<Text variant="h2">Schön, dass du da bist!</Text>
+				<Text variant="h2">{t("auth.login.heading")}</Text>
 				{isOnline && login.isError && !loginErrorMessage && (
-					<ServerErrorNotice message="Die Anmeldung hat nicht geklappt. Bitte versuche es später erneut." />
+					<ServerErrorNotice message={t("auth.login.serverError")} />
 				)}
 				<View {...fieldProps("username")}>
 					<TextField
 						ref={inputRef("username")}
-						label={LABELS.username}
-						placeholder="Pomodoro"
+						label={t("auth.username.label")}
+						placeholder={t("auth.username.placeholder")}
 						value={values.username}
 						onChangeText={(value) => update("username", value)}
 						error={fieldErrors.username?.[0]}
@@ -105,7 +107,7 @@ export default function Login() {
 				<View {...fieldProps("password")}>
 					<PasswordField
 						ref={inputRef("password")}
-						label={LABELS.password}
+						label={t("auth.password.label")}
 						placeholder="********"
 						value={values.password}
 						onChangeText={(value) => update("password", value)}
@@ -122,11 +124,11 @@ export default function Login() {
 					</Text>
 				)}
 				<Button disabled={!isOnline || login.isPending} onPress={handleSubmit}>
-					<Text>Anmelden</Text>
+					<Text>{t("auth.login.submit")}</Text>
 				</Button>
 				<AuthSwitchLink
-					text="Neu bei FoodSwap? Hier geht's zur"
-					linkText="Registrierung"
+					text={t("auth.login.toRegistration")}
+					linkText={t("auth.login.toRegistrationLink")}
 					to="/registration"
 				/>
 			</ScrollView>

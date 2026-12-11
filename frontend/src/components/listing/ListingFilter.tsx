@@ -3,6 +3,7 @@
 import type { Category, Tag } from "@food-swap/shared/types";
 import { ChevronDown, SlidersHorizontal, XIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useT } from "next-i18next/client";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ type Props = {
 };
 
 export default function ListingFilters({ categories, tags, resultCount }: Props) {
+	const { t } = useT();
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -85,10 +87,14 @@ export default function ListingFilters({ categories, tags, resultCount }: Props)
 				<Button
 					variant="outline"
 					className={isOpen ? "relative z-50" : undefined}
-					aria-label={`Filter${hasFilters ? `, ${activeFilterCount} aktiv` : ""}`}
+					aria-label={
+						hasFilters
+							? t("listings.filter.labelActive", { count: activeFilterCount })
+							: t("listings.filter.label")
+					}
 				>
 					<SlidersHorizontal size={16} strokeWidth={1} />
-					Filter
+					{t("listings.filter.label")}
 					{hasFilters && <span>({activeFilterCount})</span>}
 					<ChevronDown
 						className={`size-3 transition-transform ${isOpen ? "rotate-180" : ""}`}
@@ -104,29 +110,31 @@ export default function ListingFilters({ categories, tags, resultCount }: Props)
 			>
 				<div className="flex items-center justify-between">
 					<p aria-live="polite" className="text-sm font-medium">
-						{hasFilters && `${resultCount} Treffer`}
+						{hasFilters && t("listings.filter.matches", { count: resultCount })}
 					</p>
 					<Button
 						type="button"
 						variant="ghost"
 						size="icon-xs"
-						aria-label="Filter schließen"
+						aria-label={t("listings.filter.close")}
 						onClick={() => setIsOpen(false)}
 					>
 						<XIcon />
 					</Button>
 				</div>
 				<div className="grid gap-1.5">
-					<Label htmlFor="category-filter">Kategorie</Label>
+					<Label htmlFor="category-filter">{t("listings.filter.category")}</Label>
 					<Select
 						value={selectedCategory || ALL_CATEGORIES}
 						onValueChange={handleCategoryChange}
 					>
 						<SelectTrigger id="category-filter" className="w-full">
-							<SelectValue placeholder="Kategorie wählen" />
+							<SelectValue placeholder={t("listings.filter.chooseCategory")} />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value={ALL_CATEGORIES}>Alle Kategorien</SelectItem>
+							<SelectItem value={ALL_CATEGORIES}>
+								{t("listings.filter.allCategories")}
+							</SelectItem>
 							{categories.map((category) => (
 								<SelectItem key={category.id} value={category.slug}>
 									{category.name}
@@ -136,7 +144,7 @@ export default function ListingFilters({ categories, tags, resultCount }: Props)
 					</Select>
 				</div>
 				<FieldSet>
-					<FieldLegend variant="label">Tags</FieldLegend>
+					<FieldLegend variant="label">{t("listings.filter.tags")}</FieldLegend>
 					<TagSelect
 						tags={tags}
 						value={selectedTags}
@@ -152,7 +160,7 @@ export default function ListingFilters({ categories, tags, resultCount }: Props)
 					disabled={!hasFilters}
 					className="self-end"
 				>
-					Filter zurücksetzen
+					{t("listings.filter.reset")}
 				</Button>
 			</PopoverContent>
 		</Popover>

@@ -1,0 +1,206 @@
+{
+	"type": {
+		"swap": "Tauschen",
+		"giveaway": "Verschenken"
+	},
+	"status": {
+		"pending": "Ausstehend",
+		"active": "Aktiviert",
+		"reserved": "Reserviert",
+		"deactivated": "Deaktiviert"
+	},
+	"endDate": {
+		"expired": "Abgelaufen",
+		"endsToday": "Läuft heute ab",
+		"daysLeft_one": "Noch {{count}} Tag",
+		"daysLeft_other": "Noch {{count}} Tage",
+		"until": "Bis {{date}}",
+		"deletedOn": "Wird am {{date}} gelöscht",
+		"outOfRange_one": "Das Datum muss mindestens {{count}} Tag und maximal {{months}} Monate in der Zukunft liegen.",
+		"outOfRange_other": "Das Datum muss mindestens {{count}} Tage und maximal {{months}} Monate in der Zukunft liegen.",
+		"inPast": "Das Enddatum muss in der Zukunft liegen."
+	},
+	"form": {
+		"titleRequired": "Bitte gib einen Namen ein.",
+		"titleTooLong": "Der Name darf höchstens {{max}} Zeichen lang sein.",
+		"descriptionRequired": "Bitte gib eine Beschreibung ein.",
+		"descriptionTooLong": "Die Beschreibung darf höchstens {{max}} Zeichen lang sein.",
+		"categoryRequired": "Bitte wähle eine Kategorie.",
+		"typeRequired": "Bitte wähle, ob du tauschen oder verschenken möchtest.",
+		"newTitle": "Neues Angebot",
+		"newHeading": "Erstelle ein neues Angebot",
+		"editTitle": "Angebot bearbeiten",
+		"title": "Titel",
+		"titlePlaceholder": "Tomaten",
+		"description": "Beschreibung",
+		"descriptionPlaceholder": "3 Tomaten von meiner Ernte …",
+		"category": "Kategorie",
+		"type": "Ich möchte …",
+		"typeSwap": "tauschen",
+		"typeGiveaway": "verschenken",
+		"endDate": "Verfügbar bis",
+		"create": "Erstellen",
+		"partsLoadError": "Teile des Formulars konnten nicht geladen werden.",
+		"categoriesLoading": "Kategorien werden geladen …",
+		"categoriesLoadError": "Kategorien konnten nicht geladen werden.",
+		"tagsLoading": "Tags werden geladen …",
+		"tagsLoadError": "Tags konnten nicht geladen werden.",
+		"createError": "Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal.",
+		"saveError": "Das Angebot konnte nicht gespeichert werden. Bitte versuche es später noch mal.",
+		"discardNew": {
+			"title": "Angebot verwerfen?",
+			"message": "Deine Eingaben gehen verloren."
+		},
+		"notEditable": "Angebot nicht bearbeitbar",
+		"notOwner": "Nur die Person, die das Angebot eingestellt hat, kann es bearbeiten."
+	},
+	"sort": {
+		"newest": "Neueste zuerst",
+		"endingSoon": "Endet bald",
+		"nearest": "Entfernung"
+	},
+	"photoMoves": {
+		"forward": "Nach vorne verschieben",
+		"backward": "Nach hinten verschieben",
+		"moved": "Foto {{from}} ist jetzt Foto {{to}}"
+	},
+	"heading": "Angebote",
+	"count_one": "{{count}} Angebot",
+	"count_other": "{{count}} Angebote",
+	"results": {
+		"term": "für „{{term}}“",
+		"category": "in der Kategorie „{{category}}“",
+		"place": "in „{{place}}“"
+	},
+	"empty": "Gerade gibt es keine Angebote.",
+	"noResults": "Keine Angebote gefunden. Versuche, deine Suche anzupassen.",
+	"noFilterResults": "Keine Angebote passen zu deinen Filtern.",
+	"loadError": "Die Angebote konnten nicht geladen werden.",
+	"refreshError": "Die Angebote konnten nicht aktualisiert werden. Du siehst den Stand von {{time}}.",
+	"loadMoreError": "Weitere Angebote konnten nicht geladen werden.",
+	"loadMoreOffline": "Weitere Angebote werden geladen, sobald du wieder online bist.",
+	"openHint": "Öffnet das Angebot",
+	"sections": {
+		"nearby": "In deiner Nähe",
+		"fresh": "Frisch geteilt"
+	},
+	"unavailable": "Dieses Angebot ist nicht mehr verfügbar.",
+	"detail": {
+		"loadError": "Das Angebot konnte nicht geladen werden.",
+		"refreshError": "Das Angebot konnte nicht aktualisiert werden.",
+		"createdOn": "Eingestellt am {{date}}",
+		"offeredBy": "Angeboten von",
+		"backToProfile": "Zurück zum Profil",
+		"backToListings": "Zurück zu allen Angeboten",
+		"loginToWrite": "Melde dich an, um {{name}} zu schreiben.",
+		"title": "Angebot"
+	},
+	"notFound": {
+		"title": "Angebot nicht gefunden",
+		"text": "Dieses Angebot gibt es nicht oder nicht mehr.",
+		"back": "Zu den Angeboten"
+	},
+	"photos": {
+		"photoOf": "Foto {{index}} von {{count}}: {{title}}",
+		"show": "Foto {{index}} von {{count}} anzeigen",
+		"label": "Fotos",
+		"hint": "Bis zu {{max}} Fotos, das erste ist das Titelbild.",
+		"dragHint": "Ziehe ein Foto, um es zu verschieben.",
+		"holdHint": "Halte ein Foto gedrückt, um es zu verschieben.",
+		"add": "Foto hinzufügen",
+		"cover": "Titelbild",
+		"slot": "Foto {{index}} von {{count}}",
+		"slotCover": "Foto {{index}} von {{count}}, Titelbild",
+		"move": "Foto {{index}} verschieben",
+		"moveForward": "Foto {{index}} nach vorne verschieben",
+		"moveBackward": "Foto {{index}} nach hinten verschieben",
+		"remove": "Foto {{index}} entfernen",
+		"tooMany": "Du kannst maximal {{max}} Fotos hinzufügen.",
+		"wrongType": "Nur JPEG-, PNG- oder WebP-Bilder sind erlaubt.",
+		"loadError_one": "Das Foto konnte nicht geladen werden.",
+		"loadError_other": "Die Fotos konnten nicht geladen werden.",
+		"fromLibrary": "Aus Galerie",
+		"takePhoto": "Foto aufnehmen",
+		"cameraDenied": {
+			"title": "Kein Zugriff auf die Kamera",
+			"message": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen."
+		},
+		"missing": "Das Foto fehlt.",
+		"saveError": "Das Foto konnte nicht gespeichert werden.",
+		"deleteError": "Das Foto konnte nicht gelöscht werden.",
+		"orderError": "Die Reihenfolge der Fotos konnte nicht gespeichert werden.",
+		"dragInstructions": "Drücke die Leertaste, um das Foto aufzunehmen. Verschiebe es mit den Pfeiltasten und lege es mit der Leertaste ab. Escape bricht das Verschieben ab.",
+		"keyboardHelp": "Mit den Pfeiltasten verschieben, Leertaste legt ab, Escape bricht ab.",
+		"dragStart": "Foto {{index}} aufgenommen.",
+		"dragOver": "Foto {{index}} ist über Platz {{place}}.",
+		"dropped": "Foto {{index}} abgelegt.",
+		"dragCancel": "Verschieben abgebrochen, Foto {{index}} bleibt an seinem Platz.",
+		"roleDescription": "verschiebbares Foto"
+	},
+	"owner": {
+		"edit": "Bearbeiten",
+		"delete": "Löschen",
+		"statusLabel": "Status: {{status}}",
+		"deleteQuestion": "Angebot wirklich löschen?",
+		"deleteText": "Dieser Schritt kann nicht rückgängig gemacht werden.",
+		"deleteConfirm": "Endgültig löschen",
+		"statusError": "Der Status konnte nicht geändert werden. Bitte versuche es später noch mal.",
+		"deleteError": "Das Angebot konnte nicht gelöscht werden.",
+		"loginRequired": "Du musst eingeloggt sein, um den Status ändern zu können."
+	},
+	"filter": {
+		"label": "Filter",
+		"labelActive": "Filter, {{count}} aktiv",
+		"matches": "{{count}} Treffer",
+		"close": "Filter schließen",
+		"category": "Kategorie",
+		"chooseCategory": "Kategorie wählen",
+		"allCategories": "Alle Kategorien",
+		"tags": "Tags",
+		"reset": "Filter zurücksetzen"
+	},
+	"sortLabel": "Sortierung: {{sort}}",
+	"view": {
+		"list": "Liste",
+		"grid": "Raster",
+		"choose": "Ansicht wählen, aktuell: {{view}}"
+	},
+	"search": {
+		"place": "Ort",
+		"radius": "Umkreis",
+		"submit": "Suchen",
+		"term": "Suchbegriff",
+		"termPlaceholder": "Wonach suchst du?",
+		"clearTerm": "Suchbegriff löschen",
+		"openHint": "Öffnet die Suche",
+		"adjust": "Suche anpassen",
+		"resultsTitle": "Suchergebnisse",
+		"title": "Angebote finden"
+	},
+	"map": {
+		"loading": "Karte wird geladen",
+		"unavailable": "Karte aktuell nicht verfügbar",
+		"showMyLocation": "Meinen Standort zeigen",
+		"showGermany": "Ganz Deutschland zeigen",
+		"locationFailed": "Standort konnte nicht ermittelt werden. Prüfe deine Standorteinstellungen und versuche es erneut.",
+		"markerLabel": "{{listings}} in {{postalCode}}",
+		"previewOf": "Angebot {{index}} von {{count}}",
+		"previewPlace": "{{listing}} in {{place}}",
+		"closePreview": "Vorschau schließen",
+		"previous": "Vorheriges Angebot",
+		"next": "Nächstes Angebot",
+		"consentTitle": "Karte von OpenFreeMap",
+		"consentText": "Die Karte wird von einem externen Server (OpenFreeMap) geladen. Dabei werden deine IP-Adresse und der angezeigte Kartenausschnitt übertragen. Deinen Standort selbst speichert $t(common.appName) nicht.",
+		"consentLoad": "Karte laden",
+		"expoGo": "Die Karte ist nur in der installierten App verfügbar,\nnicht in Expo Go.",
+		"sources": "Kartendaten",
+		"attribution": "Kartendaten: OpenFreeMap, OpenMapTiles, OpenStreetMap",
+		"attributionHint": "Zeigt die Quellen der Karte"
+	},
+	"tags": {
+		"label": "Tags",
+		"more_one": "{{count}} weiterer Tag",
+		"more_other": "{{count}} weitere Tags"
+	},
+	"nearbyLoading": "Angebote in deiner Nähe werden geladen"
+}

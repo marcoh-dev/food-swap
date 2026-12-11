@@ -4,6 +4,7 @@ import { SORT_LABELS } from "@food-swap/shared/sorting";
 import type { SortOption } from "@food-swap/shared/types";
 import { ArrowDownUp } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useT } from "next-i18next/client";
 
 import { useSearchPlace } from "@/components/search/SearchPlaceContext";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import {
 import { useSelectLikeMenu } from "@/hooks/useSelectLikeMenu";
 
 export function SortingMenu({ sort, searchFormId }: { sort: SortOption; searchFormId?: string }) {
+	const { t } = useT();
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -45,7 +47,10 @@ export function SortingMenu({ sort, searchFormId }: { sort: SortOption; searchFo
 		<DropdownMenu open={open} onOpenChange={onOpenChange}>
 			<div className="flex">
 				<DropdownMenuTrigger asChild {...triggerProps}>
-					<Button variant="outline" aria-label={`Sortierung: ${SORT_LABELS[sort]}`}>
+					<Button
+						variant="outline"
+						aria-label={t("listings.sortLabel", { sort: SORT_LABELS[sort] })}
+					>
 						{SORT_LABELS[sort]}
 						<ArrowDownUp size={16} strokeWidth={1} aria-hidden="true" />
 					</Button>
@@ -54,11 +59,15 @@ export function SortingMenu({ sort, searchFormId }: { sort: SortOption; searchFo
 			<DropdownMenuContent className="w-auto min-w-0" {...contentProps}>
 				<DropdownMenuGroup>
 					<DropdownMenuRadioGroup value={sort} onValueChange={handleSortChange}>
-						<DropdownMenuRadioItem value="newest">Neueste</DropdownMenuRadioItem>
-						<DropdownMenuRadioItem value="endingSoon">Endet bald</DropdownMenuRadioItem>
+						<DropdownMenuRadioItem value="newest">
+							{SORT_LABELS.newest}
+						</DropdownMenuRadioItem>
+						<DropdownMenuRadioItem value="endingSoon">
+							{SORT_LABELS.endingSoon}
+						</DropdownMenuRadioItem>
 						{searchFormId && (
 							<DropdownMenuRadioItem value="nearest" disabled={!searchPlace?.place}>
-								Entfernung
+								{SORT_LABELS.nearest}
 							</DropdownMenuRadioItem>
 						)}
 					</DropdownMenuRadioGroup>

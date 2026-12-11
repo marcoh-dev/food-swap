@@ -1,5 +1,6 @@
-import { statusLabels, statusOrder, statusTransitions } from "@food-swap/shared/listing-status";
+import { statusOrder, statusTransitions } from "@food-swap/shared/listing-status";
 import type { ListingStatus } from "@food-swap/shared/types";
+import { useTranslation } from "react-i18next";
 
 import { ListingStatusMenuButton } from "@/components/listings/ListingStatusMenuButton";
 import {
@@ -23,6 +24,8 @@ type Props = {
 
 /** Android: a dropdown with the statuses and "Löschen", opened by the status button. */
 export function ListingStatusMenu({ status, onStatusChange, onDelete, disabled }: Props) {
+	const { t } = useTranslation();
+
 	// "Ausstehend" can't be changed, so the menu doesn't open
 	if (status === "pending" || disabled) {
 		return <ListingStatusMenuButton status={status} disabled />;
@@ -51,13 +54,13 @@ export function ListingStatusMenu({ status, onStatusChange, onDelete, disabled }
 								value={option}
 								disabled={option !== status && !allowedTargets.includes(option)}
 							>
-								<Text>{statusLabels[option]}</Text>
+								<Text>{t(`listings.status.${option}`)}</Text>
 							</DropdownMenuRadioItem>
 						))}
 				</DropdownMenuRadioGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem variant="destructive" onPress={onDelete}>
-					<Text>Löschen</Text>
+					<Text>{t("listings.owner.delete")}</Text>
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

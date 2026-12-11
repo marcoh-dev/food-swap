@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useT } from "next-i18next/client";
 
 export default function Unauthorized() {
+	const { t } = useT();
 	const pathname = usePathname();
 	// With the query, like AuthLink, so e.g. an open edit form comes back after logging in
 	const params = new URLSearchParams(useSearchParams().toString());
@@ -13,11 +15,13 @@ export default function Unauthorized() {
 
 	return (
 		<div>
-			<h1>401 – Nicht angemeldet</h1>
+			<h1>{t("common.unauthorized.title")}</h1>
 			<p>
-				Bitte{" "}
-				<Link href={`/login?redirect=${encodeURIComponent(target)}`}>melde dich an</Link>,
-				um diese Seite zu sehen.
+				{t("common.unauthorized.before")}{" "}
+				<Link href={`/login?redirect=${encodeURIComponent(target)}`}>
+					{t("common.unauthorized.link")}
+				</Link>
+				{t("common.unauthorized.after")}
 			</p>
 		</div>
 	);

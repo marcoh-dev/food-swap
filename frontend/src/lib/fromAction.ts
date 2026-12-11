@@ -1,3 +1,5 @@
+import { t } from "@food-swap/shared/i18n";
+
 import type { ActionResult } from "@/lib/types/common.types";
 
 /**
@@ -9,7 +11,7 @@ export async function fromAction<T>(action: Promise<ActionResult<T>>): Promise<T
 	try {
 		result = await action;
 	} catch {
-		throw new Error("Der Server ist nicht erreichbar. Versuche es später nochmal.");
+		throw new Error(t("common.serverUnreachable"));
 	}
 
 	if (result.error !== undefined) throw new Error(result.error);

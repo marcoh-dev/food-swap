@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { Button } from "@/components/ui/button";
@@ -9,19 +10,18 @@ type Props = {
 
 /** Before the map loads from OpenFreeMap: what is sent there, and "Karte laden". */
 export function MapConsent({ onAgree }: Props) {
+	const { t } = useTranslation();
 	return (
 		<View className="absolute inset-0 items-center justify-center gap-3 bg-muted p-6">
 			<Text variant="large" role="heading" className="text-center">
-				Karte von OpenFreeMap
+				{t("listings.map.consentTitle")}
 			</Text>
 			<Text variant="muted" className="text-center">
-				Die Karte wird von einem externen Server (OpenFreeMap) geladen. Dabei werden deine
-				IP-Adresse und der angezeigte Kartenausschnitt übertragen. Deinen Standort selbst
-				speichert FoodSwap nicht.
+				{t("listings.map.consentText")}
 			</Text>
 			{/* Outline like the map's buttons: an offer, not a call to action */}
 			<Button variant="outline" className="dark:bg-card-button" onPress={onAgree}>
-				<Text>Karte laden</Text>
+				<Text>{t("listings.map.consentLoad")}</Text>
 			</Button>
 		</View>
 	);

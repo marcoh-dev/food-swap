@@ -9,6 +9,7 @@ import { useFonts } from "expo-font";
 import { NavigationBar } from "expo-navigation-bar";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useTranslation } from "react-i18next";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -25,6 +26,7 @@ import { NotificationTapHandler } from "@/components/NotificationTapHandler";
 import { Toaster } from "@/components/Toaster";
 import { envError } from "@/env";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import "@/lib/i18n";
 import { setUpNotifications } from "@/lib/pushNotifications";
 import "@/global.css";
 
@@ -48,6 +50,7 @@ syncOnlineStatus();
 setUpNotifications();
 
 export default function RootLayout() {
+	const { t } = useTranslation();
 	const isDark = useColorScheme() === "dark";
 	const baseTheme = isDark ? DarkTheme : DefaultTheme;
 	const background = useThemeColor("--background");
@@ -102,7 +105,7 @@ export default function RootLayout() {
 											name="listings/[id]"
 											options={{
 												headerShown: true,
-												title: "Angebot",
+												title: t("listings.detail.title"),
 												headerBackButtonDisplayMode: "minimal",
 												// Not transparent: on iOS, opening the native status menu moved the content under a
 												// transparent header
@@ -113,7 +116,7 @@ export default function RootLayout() {
 											name="search-results"
 											options={{
 												headerShown: true,
-												title: "Suchergebnisse",
+												title: t("listings.search.resultsTitle"),
 												headerBackButtonDisplayMode: "minimal",
 											}}
 										/>
@@ -121,7 +124,7 @@ export default function RootLayout() {
 											name="chats/[id]"
 											options={{
 												headerShown: true,
-												title: "Chat",
+												title: t("chats.chat"),
 												headerBackButtonDisplayMode: "minimal",
 												// Android: next to the back button like Android messengers; iOS centres it
 												headerTitleAlign: "left",
@@ -135,7 +138,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Anmelden",
+												title: t("auth.login.title"),
 												headerLeft: () => <CloseButton />,
 											}}
 										/>
@@ -144,7 +147,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Registrieren",
+												title: t("auth.registration.title"),
 												headerLeft: () => <CloseButton />,
 											}}
 										/>
@@ -153,7 +156,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Angebote finden",
+												title: t("listings.search.title"),
 												headerLeft: () => <CloseButton />,
 												// Not transparent: the keyboard-aware scroll view sets its own insets, so iOS no longer
 												// keeps the content below a transparent header
@@ -165,7 +168,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Neues Angebot",
+												title: t("listings.form.newTitle"),
 												headerLeft: () => <CloseButton />,
 												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
 												headerTransparent: false,
@@ -176,7 +179,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Angebot bearbeiten",
+												title: t("listings.form.editTitle"),
 												headerLeft: () => <CloseButton />,
 												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
 												headerTransparent: false,
@@ -187,7 +190,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: "Profil bearbeiten",
+												title: t("profile.edit"),
 												headerLeft: () => <CloseButton />,
 												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
 												headerTransparent: false,

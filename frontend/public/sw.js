@@ -1,5 +1,5 @@
-// FoodSwap's service worker for web push (#112). The browser wakes it up for each push, even
-// when no FoodSwap tab is open, and it shows the notification. Plain JavaScript in public/, so
+// The app's service worker for web push (#112). The browser wakes it up for each push, even
+// when no tab of the app is open, and it shows the notification. Plain JavaScript in public/, so
 // the browser can load it as /sw.js; Next.js doesn't bundle it.
 
 // A new version takes over right away, and open tabs come under its control, so a click on a
@@ -22,13 +22,13 @@ function showsChat(url, chatId) {
 	return onChatsPage(url) && new URL(url).searchParams.get("chat") === chatId;
 }
 
-// The question a FoodSwap tab answers (WebPushSubscriber); keep both the same
+// The question one of our tabs answers (WebPushSubscriber); keep both the same
 const TAB_STATE_QUESTION = "tab-state";
 // Tabs the browser froze or that are still loading may not answer in time
 const ANSWER_TIMEOUT_MS = 500;
 
 /**
- * Asks a FoodSwap tab for its current URL and whether it's visible. The tab is asked because its
+ * Asks one of our tabs for its current URL and whether it's visible. The tab is asked because its
  * URL here can be outdated: some browsers (e.g. Firefox) don't pass on page changes inside the
  * web app, which happen without loading a new page. Without an answer, the URL known here is
  * used and the tab counts as not visible.
@@ -48,7 +48,7 @@ function askTab(client) {
 	});
 }
 
-/** The FoodSwap tabs with their current URL and visibility, most recently used first. */
+/** Our tabs with their current URL and visibility, most recently used first. */
 async function tabs(options) {
 	const windows = await self.clients.matchAll({ type: "window", ...options });
 	const states = await Promise.all(windows.map(askTab));
@@ -85,7 +85,7 @@ const CANNOT_SWITCH_TABS =
 	/Android/.test(self.navigator.userAgent) && /Firefox/.test(self.navigator.userAgent);
 
 // Opens the chat, in this order: a tab that already shows it is only focused; a tab on the chats
-// page goes there; otherwise the most recently used FoodSwap tab (matchAll lists them in that
+// page goes there; otherwise the most recently used tab of ours (matchAll lists them in that
 // order), so another page isn't taken over while a chats tab exists; or a new window (always
 // where tabs can't be switched)
 self.addEventListener("notificationclick", (event) => {

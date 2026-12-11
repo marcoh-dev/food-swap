@@ -1,3 +1,4 @@
+import { t } from "@food-swap/shared/i18n";
 import type { ReactNode } from "react";
 import { ActionSheetIOS } from "react-native";
 
@@ -14,7 +15,7 @@ export function PhotoSourceSheet({ onSelect, children }: Props) {
 	function open() {
 		ActionSheetIOS.showActionSheetWithOptions(
 			{
-				options: [...PHOTO_SOURCES.map(({ label }) => label), "Abbrechen"],
+				options: [...PHOTO_SOURCES.map(({ label }) => label), t("common.cancel")],
 				cancelButtonIndex: PHOTO_SOURCES.length,
 			},
 			(index) => {

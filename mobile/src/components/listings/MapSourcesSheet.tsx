@@ -1,6 +1,7 @@
 import { Host, ListItem, ModalBottomSheet, Text } from "@expo/ui/jetpack-compose";
 import { clickable, padding } from "@expo/ui/jetpack-compose/modifiers";
 import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Linking } from "react-native";
 
 import { MAP_SOURCES } from "@/lib/mapStyle";
@@ -15,6 +16,7 @@ type Props = {
  * opens the page.
  */
 export function MapSourcesSheet({ children }: Props) {
+	const { t } = useTranslation();
 	const [isOpen, setIsOpen] = useState(false);
 
 	function select(url: string) {
@@ -33,7 +35,7 @@ export function MapSourcesSheet({ children }: Props) {
 							style={{ typography: "titleMedium" }}
 							modifiers={[padding(16, 0, 16, 8)]}
 						>
-							Kartendaten
+							{t("listings.map.sources")}
 						</Text>
 						{MAP_SOURCES.map(({ label, url }) => (
 							<ListItem

@@ -22,6 +22,7 @@ import { movePhoto, type PhotoMove, photoMovedText } from "@food-swap/shared/pho
 import { LISTING_IMAGES_MAX } from "@food-swap/shared/schemas/listing";
 import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
+import { useT } from "next-i18next/client";
 import { type ChangeEvent, useId, useRef, useState } from "react";
 
 import { FieldDescription, FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -53,6 +54,7 @@ const slotClassName = "size-24 rounded-md border-2 border-dashed border-border";
  * free slot adds photos. New photos are compressed right away and uploaded when the form is saved.
  */
 export default function PhotoField({ photos, onChange, submitCount }: Props) {
+	const { t } = useT();
 	const inputRef = useRef<HTMLInputElement>(null);
 	// A fixed ID, so the server and the browser render the same dnd-kit IDs
 	const dndId = useId();
@@ -124,7 +126,7 @@ export default function PhotoField({ photos, onChange, submitCount }: Props) {
 			);
 			onChange([...photos, ...added]);
 		} catch {
-			showError("Die Fotos konnten nicht geladen werden.");
+			showError(t("listings.photos.loadError", { count: chosen.files.length }));
 		} finally {
 			setLoading(false);
 		}
@@ -132,7 +134,7 @@ export default function PhotoField({ photos, onChange, submitCount }: Props) {
 
 	return (
 		<FieldSet>
-			<FieldLegend variant="label">Fotos</FieldLegend>
+			<FieldLegend variant="label">{t("listings.photos.label")}</FieldLegend>
 			<DndContext
 				id={dndId}
 				sensors={sensors}
@@ -188,7 +190,7 @@ export default function PhotoField({ photos, onChange, submitCount }: Props) {
 										onClick={() => inputRef.current?.click()}
 										disabled={loading}
 										aria-busy={loading}
-										aria-label="Foto hinzufügen"
+										aria-label={t("listings.photos.add")}
 										aria-describedby="photos-description"
 										className={cn(
 											slotClassName,
@@ -220,12 +222,10 @@ export default function PhotoField({ photos, onChange, submitCount }: Props) {
 				onChange={(event) => void addPhotos(event)}
 			/>
 			<FieldDescription id="photos-description">
-				Bis zu {LISTING_IMAGES_MAX} Fotos, das erste ist das Titelbild.
+				{t("listings.photos.hint", { max: LISTING_IMAGES_MAX })}
 				{photos.length > 1 && (
 					<span className="block">
-						{dragMode === "keyboard"
-							? KEYBOARD_HELP
-							: "Ziehe ein Foto, um es zu verschieben."}
+						{dragMode === "keyboard" ? KEYBOARD_HELP : t("listings.photos.dragHint")}
 					</span>
 				)}
 			</FieldDescription>

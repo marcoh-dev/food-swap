@@ -5,12 +5,14 @@ import {
 	getDeletionLabel,
 	getEndDateLabel,
 } from "@food-swap/shared/dates";
+import { badgeStatuses } from "@food-swap/shared/listing-status";
 import { formatPlace } from "@food-swap/shared/places";
 import type { PaginatedListingsResponse } from "@food-swap/shared/types";
 import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, RefreshControl, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,10 +34,11 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListing } from "@/hooks/useListing";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { LISTING_STATUS_LABELS, LISTING_TYPE_ICONS, LISTING_TYPE_LABELS } from "@/lib/listing";
+import { LISTING_TYPE_ICONS } from "@/lib/listing";
 import { HOME_ROUTE } from "@/lib/routes";
 
 export default function ListingDetail() {
+	const { t } = useTranslation();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	// Invalid IDs would get a 400 from the backend, which is retried like a server error.
 	const isValidId = z.uuid().safeParse(id).success;
@@ -91,11 +94,7 @@ export default function ListingDetail() {
 
 	const errorNotice = isOnline && isError && (
 		<ServerErrorNotice
-			message={
-				listing
-					? "Das Angebot konnte nicht aktualisiert werden."
-					: "Das Angebot konnte nicht geladen werden."
-			}
+			message={listing ? t("listings.detail.refreshError") : t("listings.detail.loadError")}
 		>
 			<Button
 				variant="outline"
@@ -103,7 +102,7 @@ export default function ListingDetail() {
 				disabled={isFetching}
 				onPress={() => void refetch()}
 			>
-				<Text>Erneut versuchen</Text>
+				<Text>{t("common.retry")}</Text>
 			</Button>
 		</ServerErrorNotice>
 	);
@@ -141,7 +140,9 @@ export default function ListingDetail() {
 	const endsSoon = daysLeft >= 0 && daysLeft <= ENDING_SOON_DAYS;
 	const isOwner = isLoggedIn && currentUser?.id === listing.owner.id;
 	const deletionLabel = isOwner ? getDeletionLabel(listing.endDate) : null;
-	const statusLabel = LISTING_STATUS_LABELS[listing.status];
+	const statusLabel = badgeStatuses.includes(listing.status)
+		? t(`listings.status.${listing.status}`)
+		: undefined;
 	const ownerName = listing.owner.name ?? listing.owner.username;
 	const { place } = listing;
 
@@ -180,7 +181,7 @@ export default function ListingDetail() {
 					{isUnavailable && (
 						<View className="pointer-events-none absolute inset-0 items-center justify-center bg-gray-500/60 p-4">
 							<Text className="text-center font-semibold text-white">
-								Dieses Angebot ist nicht mehr verfügbar.
+								{t("listings.unavailable")}
 							</Text>
 						</View>
 					)}
@@ -190,7 +191,7 @@ export default function ListingDetail() {
 							{isExpired && (
 								<View className="rounded-full border border-border bg-muted px-2 py-0.5">
 									<Text className="font-medium text-xs text-muted-foreground">
-										Abgelaufen
+										{t("listings.endDate.expired")}
 									</Text>
 								</View>
 							)}
@@ -209,7 +210,7 @@ export default function ListingDetail() {
 								tintColor={foreground}
 							/>
 							<Text className="font-medium text-xs text-foreground">
-								{LISTING_TYPE_LABELS[listing.type]}
+								{t(`listings.type.${listing.type}`)}
 							</Text>
 						</View>
 					</View>
@@ -236,14 +237,16 @@ export default function ListingDetail() {
 							icon={{ ios: "calendar", android: "calendar_today" }}
 							color={mutedForeground}
 						>
-							{`Eingestellt am ${formatDate(listing.createdAt)}`}
+							{t("listings.detail.createdOn", {
+								date: formatDate(listing.createdAt),
+							})}
 						</MetaRow>
 						{isOwner && (
 							<MetaRow
 								icon={{ ios: "timer", android: "timer" }}
 								color={mutedForeground}
 							>
-								{`Bis ${formatDate(listing.endDate)}`}
+								{t("listings.endDate.until", { date: formatDate(listing.endDate) })}
 							</MetaRow>
 						)}
 						{deletionLabel && (
@@ -276,7 +279,9 @@ export default function ListingDetail() {
 
 					<Text>{listing.description}</Text>
 
-					<Text variant="muted">Angeboten von {ownerName}</Text>
+					<Text variant="muted">
+						{t("listings.detail.offeredBy")} {ownerName}
+					</Text>
 
 					{isOwner && (
 						<ListingOwnerActions
@@ -294,14 +299,14 @@ export default function ListingDetail() {
 
 					{!isLoggedIn && (
 						<View className="gap-3 rounded-lg bg-muted p-4">
-							<Text>Melde dich an, um {ownerName} zu schreiben.</Text>
+							<Text>{t("listings.detail.loginToWrite", { name: ownerName })}</Text>
 							{/* The login modal closes with router.back(), so you're back here afterwards */}
 							<Button
 								variant="outline"
 								className="self-start"
 								onPress={() => router.push("/login")}
 							>
-								<Text>Anmelden</Text>
+								<Text>{t("auth.login.submit")}</Text>
 							</Button>
 						</View>
 					)}
@@ -332,14 +337,15 @@ function MetaRow({
 }
 
 function ListingNotFound() {
+	const { t } = useTranslation();
 	const router = useRouter();
 
 	return (
 		<StateScreen>
-			<Text variant="h2">Angebot nicht gefunden</Text>
-			<Text variant="muted">Dieses Angebot gibt es nicht oder nicht mehr.</Text>
+			<Text variant="h2">{t("listings.notFound.title")}</Text>
+			<Text variant="muted">{t("listings.notFound.text")}</Text>
 			<Button className="self-start" onPress={() => router.dismissTo(HOME_ROUTE)}>
-				<Text>Zu den Angeboten</Text>
+				<Text>{t("listings.notFound.back")}</Text>
 			</Button>
 		</StateScreen>
 	);

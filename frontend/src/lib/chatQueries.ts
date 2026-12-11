@@ -7,6 +7,7 @@ import {
 	setChatUnreadInCache,
 	UNREAD_CHATS_COUNT_QUERY_KEY,
 } from "@food-swap/shared/chat-cache";
+import { t } from "@food-swap/shared/i18n";
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -40,7 +41,10 @@ export function useUnreadChatsCount() {
 	});
 }
 
-/** One chat with its messages, oldest first; pass `enabled: false` for a chat that was deleted. */
+/**
+ * One chat with its messages, oldest first, or `null` if it doesn't exist; pass `enabled: false`
+ * for a chat that was deleted.
+ */
 export function useChat(chatId: string, { enabled = true } = {}) {
 	return useQuery({
 		queryKey: chatQueryKey(chatId),
@@ -110,6 +114,6 @@ export async function errorTextOf(mutation: Promise<unknown>): Promise<string | 
 		await mutation;
 		return null;
 	} catch (error) {
-		return error instanceof Error ? error.message : "Etwas ist schiefgelaufen.";
+		return error instanceof Error ? error.message : t("common.somethingWrong");
 	}
 }

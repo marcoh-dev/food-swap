@@ -1,4 +1,5 @@
 import { chatNotification } from "@food-swap/shared/chat-notification";
+import { t } from "@food-swap/shared/i18n";
 import { ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { plainToInstance } from "class-transformer";
@@ -101,7 +102,7 @@ export class ChatsService {
 			.getOne();
 
 		if (!chat) {
-			throw new NotFoundException("Chat nicht gefunden");
+			throw new NotFoundException(t("chats.notFound.title"));
 		}
 
 		const other = chat.ownerId === userId ? chat.user : chat.owner;
@@ -141,13 +142,11 @@ export class ChatsService {
 				});
 
 				if (!listing) {
-					throw new NotFoundException("Angebot nicht gefunden");
+					throw new NotFoundException(t("listings.notFound.title"));
 				}
 
 				if (listing.owner.id === senderId) {
-					throw new ForbiddenException(
-						"Du kannst zu deinem eigenen Angebot keinen Chat starten",
-					);
+					throw new ForbiddenException(t("chats.errors.ownListing"));
 				}
 
 				const result = await manager
@@ -197,11 +196,11 @@ export class ChatsService {
 				});
 
 				if (!chat || (chat.ownerId !== senderId && chat.userId !== senderId)) {
-					throw new NotFoundException("Chat nicht gefunden");
+					throw new NotFoundException(t("chats.notFound.title"));
 				}
 
 				if (chat.ownerId === null || chat.userId === null) {
-					throw new ForbiddenException("Die andere Person hat ihr Konto gelöscht");
+					throw new ForbiddenException(t("chats.cannotReply.text"));
 				}
 
 				await manager.update(Chat, chat.id, {
@@ -234,7 +233,7 @@ export class ChatsService {
 		});
 
 		if (!chat || (chat.ownerId !== userId && chat.userId !== userId)) {
-			throw new NotFoundException("Chat nicht gefunden");
+			throw new NotFoundException(t("chats.notFound.title"));
 		}
 
 		await this.chats.update(chat.id, {
@@ -254,7 +253,7 @@ export class ChatsService {
 			});
 
 			if (!chat || (chat.ownerId !== userId && chat.userId !== userId)) {
-				throw new NotFoundException("Chat nicht gefunden");
+				throw new NotFoundException(t("chats.notFound.title"));
 			}
 
 			if (chat.ownerId === userId) {

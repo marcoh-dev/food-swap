@@ -7,11 +7,7 @@ export const statusTransitions: Partial<Record<ListingStatus, ListingStatus[]>> 
 	deactivated: ["active"],
 };
 
-export const statusLabels: Record<ListingStatus, string> = {
-	pending: "Ausstehend",
-	active: "Aktiviert",
-	reserved: "Reserviert",
-	deactivated: "Deaktiviert",
-};
-
 export const statusOrder: ListingStatus[] = ["pending", "active", "reserved", "deactivated"];
+
+/** The statuses shown as a badge on a listing; active and pending listings get none. */
+export const badgeStatuses: ListingStatus[] = ["reserved", "deactivated"];

@@ -1,6 +1,7 @@
 import { SEARCH_TERM_MAX_LENGTH } from "@food-swap/shared/schemas/listing";
 import { SymbolView } from "expo-symbols";
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, type TextInputInstance } from "react-native";
 
 import { TextField } from "@/components/TextField";
@@ -15,14 +16,15 @@ type Props = {
 };
 
 export function TermSearch({ value, onChangeText, onSubmit, onClear, autoFocus }: Props) {
+	const { t } = useTranslation();
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const inputRef = useRef<TextInputInstance>(null);
 
 	// Like the place field below it: label, icon on the left, clear button on the right
 	return (
 		<TextField
-			label="Suchbegriff"
-			placeholder="Wonach suchst du?"
+			label={t("listings.search.term")}
+			placeholder={t("listings.search.termPlaceholder")}
 			ref={inputRef}
 			autoFocus={autoFocus}
 			value={value}
@@ -47,7 +49,7 @@ export function TermSearch({ value, onChangeText, onSubmit, onClear, autoFocus }
 							inputRef.current?.focus();
 						}}
 						accessibilityRole="button"
-						accessibilityLabel="Suchbegriff löschen"
+						accessibilityLabel={t("listings.search.clearTerm")}
 						hitSlop={8}
 						className="h-10 w-11 items-center justify-center"
 					>

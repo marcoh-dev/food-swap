@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { ChatsView } from "@/components/chat/ChatsView";
-import { pageTitles } from "@/lib/constants/titles.constants";
+import { getT } from "@/lib/i18n.server";
 import { getCurrentUser } from "@/lib/users.service";
 
-export const metadata: Metadata = { title: pageTitles.myChats };
+export async function generateMetadata(): Promise<Metadata> {
+	const { t } = await getT();
+	return { title: t("chats.title") };
+}
 
 export default async function ChatsPage({ searchParams }: PageProps<"/chats">) {
 	const currentUser = await getCurrentUser();

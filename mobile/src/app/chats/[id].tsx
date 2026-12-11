@@ -2,6 +2,7 @@ import { CHAT_LIST_QUERY_KEY } from "@food-swap/shared/chat-cache";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { z } from "zod";
 
@@ -35,6 +36,7 @@ export default function ChatScreen() {
 }
 
 function Conversation() {
+	const { t } = useTranslation();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const queryClient = useQueryClient();
 	const router = useRouter();
@@ -85,8 +87,7 @@ function Conversation() {
 	function removeChat(chatId: string) {
 		deleteChat.mutate(chatId, {
 			onSuccess: () => router.dismissTo("/chats"),
-			onError: () =>
-				Alert.alert("Der Chat konnte nicht gelöscht werden.", "Versuche es nochmal."),
+			onError: () => Alert.alert(t("chats.errors.delete")),
 		});
 	}
 
@@ -116,20 +117,14 @@ function Conversation() {
 	}
 
 	const errorNotice = isOnline && isError && (
-		<ServerErrorNotice
-			message={
-				chat
-					? "Der Chat konnte nicht aktualisiert werden."
-					: "Der Chat konnte nicht geladen werden."
-			}
-		>
+		<ServerErrorNotice message={chat ? t("chats.errors.refresh") : t("chats.errors.load")}>
 			<Button
 				variant="outline"
 				className="self-start"
 				disabled={isFetching}
 				onPress={() => void refetch()}
 			>
-				<Text>Erneut versuchen</Text>
+				<Text>{t("common.retry")}</Text>
 			</Button>
 		</ServerErrorNotice>
 	);
@@ -158,7 +153,7 @@ function Conversation() {
 			<ChatMessages
 				messages={chat.messages}
 				currentUserId={currentUser?.id}
-				otherName={chat.otherName ?? "Gelöschtes Konto"}
+				otherName={chat.otherName ?? t("common.deletedAccount")}
 				onAtNewestChange={setAtNewest}
 			/>
 			{chat.canReply ? (
@@ -167,8 +162,8 @@ function Conversation() {
 				<View className="border-t border-border px-4 pt-4 pb-safe-offset-4">
 					<Notice
 						icon={{ ios: "info.circle", android: "info" }}
-						title="Antworten nicht möglich"
-						message="Die andere Person hat ihr Konto gelöscht. Du kannst nicht mehr antworten."
+						title={t("chats.cannotReply.title")}
+						message={t("chats.cannotReply.text")}
 					/>
 				</View>
 			)}
@@ -178,14 +173,15 @@ function Conversation() {
 }
 
 function ChatNotFound() {
+	const { t } = useTranslation();
 	const router = useRouter();
 
 	return (
 		<StateScreen>
-			<Text variant="h2">Chat nicht gefunden</Text>
-			<Text variant="muted">Diesen Chat gibt es nicht oder nicht mehr.</Text>
+			<Text variant="h2">{t("chats.notFound.title")}</Text>
+			<Text variant="muted">{t("chats.notFound.text")}</Text>
 			<Button className="self-start" onPress={() => router.dismissTo("/chats")}>
-				<Text>Zu den Chats</Text>
+				<Text>{t("chats.notFound.back")}</Text>
 			</Button>
 		</StateScreen>
 	);

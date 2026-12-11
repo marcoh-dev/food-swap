@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "next-i18next/client";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
@@ -12,16 +13,16 @@ import {
 import { subscribeToPush } from "@/lib/webPush";
 
 export function NotificationPermissionPrompt() {
+	const { t } = useT();
 	useEffect(() => {
 		if (!shouldAskForPermission()) return;
 
-		toast("Benachrichtigungen aktivieren?", {
+		toast(t("chats.push.question"), {
 			id: PERMISSION_TOAST_ID,
-			description:
-				"Erfahre sofort, wenn dir jemand schreibt. Du kannst das jederzeit in deinem Profil ändern.",
+			description: t("chats.push.text"),
 			duration: Infinity,
 			action: {
-				label: "Aktivieren",
+				label: t("chats.push.enable"),
 				onClick: async () => {
 					const permission = await Notification.requestPermission();
 					if (permission === "granted") {
@@ -33,11 +34,11 @@ export function NotificationPermissionPrompt() {
 				},
 			},
 			cancel: {
-				label: "Später",
+				label: t("chats.push.later"),
 				onClick: dismissPermissionPrompt,
 			},
 		});
-	}, []);
+	}, [t]);
 
 	return null;
 }
