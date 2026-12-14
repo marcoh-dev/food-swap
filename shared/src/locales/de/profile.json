@@ -10,6 +10,7 @@
 	"settings": {
 		"title": "Einstellungen",
 		"account": "Mein Konto",
+		"device": "Mein Gerät",
 		"personalInfo": "Persönliche Informationen"
 	},
 	"memberSince": "Dabei seit {{year}}",
