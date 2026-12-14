@@ -25,6 +25,8 @@ const mockRouter = {
 jest.mock("expo-router", () => ({
 	useLocalSearchParams: () => ({ id: "35ecf9dd-324a-4a9e-ba22-aed6a682b9a9" }),
 	useRouter: () => mockRouter,
+	// Renders only its child (asChild); the owner's name is wrapped in a link to the profile
+	Link: ({ children }: { children: ReactNode }) => children,
 }));
 jest.mock("react-native-keyboard-controller", () => ({
 	KeyboardAwareScrollView:
@@ -106,6 +108,16 @@ describe("ListingDetail", () => {
 
 		expect(screen.getByText("Owner actions")).toBeOnTheScreen();
 		expect(screen.queryByText("Chat card")).not.toBeOnTheScreen();
+	});
+
+	it("shows the owner's name to the owner and to other users", async () => {
+		setUp({ user: owner });
+		await renderDetail();
+		expect(screen.getByLabelText("Angeboten von Anna")).toBeOnTheScreen();
+
+		setUp({ user: otherUser });
+		await renderDetail();
+		expect(screen.getByLabelText("Angeboten von Anna")).toBeOnTheScreen();
 	});
 
 	it("shows other users the chat, not the actions", async () => {
