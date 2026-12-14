@@ -1,7 +1,7 @@
 import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 
 import { AccountActions } from "@/components/profile/AccountActions";
 import { Text } from "@/components/ui/text";
@@ -26,7 +26,7 @@ export default function Settings() {
 						<Text>{t("profile.settings.personalInfo")}</Text>
 						<SymbolView
 							name={{ ios: "chevron.right", android: "chevron_right" }}
-							size={12}
+							size={Platform.select({ ios: 12, android: 20 })}
 							tintColor={mutedForeground}
 						/>
 					</Pressable>
