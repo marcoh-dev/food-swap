@@ -192,6 +192,8 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 						<Button
 							variant="ghost"
 							size="sm"
+							// The text in line with the line above; the padding stays for the pressed background
+							className="-mr-3"
 							disabled={!isOnline || deleteAccount.isPending}
 							onPress={confirmDeleteAccount}
 						>

@@ -56,7 +56,7 @@ export function SelectTrigger({
 		>
 			<Text
 				className={cn(
-					"flex-1",
+					"flex-1 text-base",
 					selectedLabel ? "text-foreground" : "text-muted-foreground",
 				)}
 			>

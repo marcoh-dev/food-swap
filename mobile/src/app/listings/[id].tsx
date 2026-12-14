@@ -130,9 +130,10 @@ export default function ListingDetail() {
 				.getQueryCache()
 				.findAll({ queryKey: LISTINGS_LIST_QUERY_KEY })
 				.find((query) =>
+					// The map's query has no pages: it lives under the same key to be refreshed with the lists
 					(
 						query.state.data as InfiniteData<PaginatedListingsResponse> | undefined
-					)?.pages.some((page) => page.data.some((item) => item.id === id)),
+					)?.pages?.some((page) => page.data.some((item) => item.id === id)),
 				)?.state.dataUpdatedAt
 		: dataUpdatedAt;
 	const daysLeft = getDaysUntil(listing.endDate);
@@ -180,8 +181,8 @@ export default function ListingDetail() {
 					<ListingPhotos images={listing.images} title={listing.title} />
 
 					{isUnavailable && (
-						<View className="pointer-events-none absolute inset-0 items-center justify-center bg-gray-500/60 p-4">
-							<Text className="text-center font-semibold text-white">
+						<View className="pointer-events-none absolute inset-0 items-center justify-center bg-overlay-muted p-4">
+							<Text className="text-center font-semibold text-overlay-foreground">
 								{t("listings.unavailable")}
 							</Text>
 						</View>

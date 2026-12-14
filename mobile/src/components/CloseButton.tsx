@@ -12,7 +12,9 @@ export function CloseButton() {
 	return (
 		<Pressable
 			onPress={() => router.back()}
-			className={Platform.select({ android: "mr-8" })}
+			// Android: the X in line with the content (p-6); the header's margin is 16 dp and the icon has a
+			// few dp of empty space around the X. Apart from the title on the right
+			className={Platform.select({ android: "mr-8 ml-1" })}
 			accessibilityRole="button"
 			accessibilityLabel={t("common.close")}
 			hitSlop={8}

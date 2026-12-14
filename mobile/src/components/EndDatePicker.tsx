@@ -43,7 +43,7 @@ export function EndDatePicker({ label, value, onChange, error }: Props) {
 					error && "border-destructive",
 				)}
 			>
-				<Text>{formatDay(shownDay)}</Text>
+				<Text className="text-base">{formatDay(shownDay)}</Text>
 			</Pressable>
 		</FormField>
 	);
