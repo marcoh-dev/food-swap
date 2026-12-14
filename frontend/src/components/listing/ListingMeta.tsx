@@ -14,7 +14,9 @@ import {
 	NavigationIcon,
 	RepeatIcon,
 	TimerIcon,
+	UserIcon,
 } from "lucide-react";
+import Link from "next/link";
 
 import { getT } from "@/lib/i18n.server";
 import { formatDistance } from "@/utils/place";
@@ -29,14 +31,19 @@ export default async function ListingMeta({
 	hideType = false,
 	hideEndDate = false,
 	className,
+	showOwner = false,
 }: {
-	listing: Pick<ListingResponse, "place" | "type" | "createdAt" | "endDate" | "distance">;
+	listing: Pick<
+		ListingResponse,
+		"place" | "type" | "createdAt" | "endDate" | "distance" | "owner"
+	>;
 	dateVariant?: "relative" | "full";
 	showDeletionDate?: boolean;
 	compactType?: boolean;
 	hideType?: boolean;
 	hideEndDate?: boolean;
 	className?: string;
+	showOwner?: boolean;
 }) {
 	const { t } = await getT();
 	const TypeIcon = listing.type === "swap" ? RepeatIcon : GiftIcon;
@@ -49,6 +56,15 @@ export default async function ListingMeta({
 				<MapPinIcon className="size-4" aria-hidden="true" />
 				{formatPlace(listing.place)}
 			</span>
+			{showOwner && (
+				<span className="inline-flex items-center gap-1">
+					<UserIcon className="size-4" aria-hidden="true" />
+					<Link href={`/users/${listing.owner.id}`}>
+						<span className="sr-only">{t("listings.detail.offeredBy")} </span>
+						{listing.owner.name ?? listing.owner.username}
+					</Link>
+				</span>
+			)}
 			{listing.distance !== undefined && (
 				<span className="inline-flex items-center gap-1">
 					<NavigationIcon className="size-4" aria-hidden="true" />

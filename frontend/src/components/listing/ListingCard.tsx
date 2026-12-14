@@ -149,6 +149,7 @@ export default async function ListingCard({
 							hideType
 							hideEndDate={!showEndDate}
 							className="gap-y-1.5 text-xs"
+							showOwner={isDetail}
 						/>
 					</CardDescription>
 					<div className="mt-2 flex min-w-0 flex-col items-start gap-3">
