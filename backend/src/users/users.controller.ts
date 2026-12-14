@@ -15,9 +15,9 @@ import {
 
 import { UserResponseDto } from "./dtos/userResponse.dto.ts";
 import { UsersService } from "./users.service.ts";
-import type { AuthenticatedRequest } from "../auth/login.types.ts";
+import type { AuthenticatedRequest, OptionalAuthRequest } from "../auth/login.types.ts";
 import { UpdateUserDto } from "./dtos/updateUser.dto.ts";
-import { Public } from "../common/decorators/public.decorator.ts";
+import { OptionalAuth, Public } from "../common/decorators/public.decorator.ts";
 import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto.ts";
 import { PaginatedListingsResponseDto } from "../listings/dtos/paginatedListingsResponse.dto.ts";
 import { ListingsService } from "../listings/listings.service.ts";
@@ -36,14 +36,16 @@ export class UsersController {
 		return this.usersService.findOne(id);
 	}
 
-	@Public()
+	// Logged in as this user, the owner also sees their deactivated and ended listings
+	@OptionalAuth()
 	@Get(":id/listings")
 	@SerializeOptions({ type: PaginatedListingsResponseDto })
 	findAllListingsByUser(
 		@Param("id", ParseUUIDPipe) userId: string,
 		@Query() query: PaginationQueryDto,
+		@Request() request: OptionalAuthRequest,
 	) {
-		return this.listingsService.findAllByUser(query, userId);
+		return this.listingsService.findAllByUser(query, userId, request.user?.id);
 	}
 
 	@Patch(":id")

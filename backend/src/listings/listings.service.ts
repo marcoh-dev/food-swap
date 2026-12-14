@@ -201,9 +201,14 @@ export class ListingsService implements OnApplicationBootstrap {
 		);
 	}
 
+	/**
+	 * A user's listings. Their owner (`currentUserId` is `userId`) gets all of them, everyone else
+	 * only those the offers list shows too: active or reserved, and not ended.
+	 */
 	async findAllByUser(
 		query: PaginationQueryDto,
 		userId: string,
+		currentUserId?: string,
 	): Promise<{ data: Listing[]; meta: PaginationMetaResponseDto }> {
 		const { page, limit, type, sort } = query;
 
@@ -215,16 +220,17 @@ export class ListingsService implements OnApplicationBootstrap {
 			throw new NotFoundException("User not found");
 		}
 
-		const visibleStatuses = [ListingStatus.ACTIVE, ListingStatus.RESERVED];
+		const where: FindOptionsWhere<Listing> = { owner: { id: userId } };
 
-		const baseFilter: FindOptionsWhere<Listing> = {
-			status: In(visibleStatuses),
-		};
+		if (currentUserId !== userId) {
+			where.status = In([ListingStatus.ACTIVE, ListingStatus.RESERVED]);
+			where.endDate = MoreThan(new Date());
+		}
 
-		if (type) baseFilter.type = type;
+		if (type) where.type = type;
 
 		const [data, total] = await this.listings.findAndCount({
-			where: { owner: { id: userId } },
+			where,
 			order:
 				sort === "endingSoon"
 					? { endDate: "ASC", createdAt: "DESC" }

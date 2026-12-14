@@ -13,3 +13,8 @@ export type Payload = {
 export type AuthenticatedRequest = Request & {
 	user: User;
 };
+
+/** On routes with `@OptionalAuth()`: the user only when a valid token was sent. */
+export type OptionalAuthRequest = Request & {
+	user?: User;
+};
