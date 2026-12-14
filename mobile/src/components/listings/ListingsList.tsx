@@ -1,3 +1,6 @@
+import { getDaysUntil } from "@food-swap/shared/dates";
+import { formatListingCount } from "@food-swap/shared/listing-count";
+import { badgeStatuses } from "@food-swap/shared/listing-status";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
 import { Link, router, useNavigation } from "expo-router";
 import type {
@@ -5,7 +8,8 @@ import type {
 	ParamListBase,
 	TabNavigationState,
 } from "expo-router/react-navigation";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -19,6 +23,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ListingCard from "@/components/ListingCard";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
+import { ListScrollLockContext } from "@/components/listings/ListScrollLock";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { SortingMenu } from "@/components/SortingMenu";
@@ -28,7 +33,7 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
-import { formatListingCount, LISTING_STATUS_LABELS, listingImageUrl } from "@/lib/listing";
+import { listingImageUrl } from "@/lib/listing";
 import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
 import { cn } from "@/lib/utils";
 
@@ -91,6 +96,7 @@ export function ListingsList({
 	showOwnerActions,
 	title,
 }: Props) {
+	const { t } = useTranslation();
 	const [sort, setSort] = useState<SortOption>("newest");
 	const {
 		data,
@@ -115,6 +121,10 @@ export function ListingsList({
 	const [isAtTop, setIsAtTop] = useState(true);
 
 	const listRef = useRef<FlatList<ListingResponse>>(null);
+	// For the map in the header: on the native list, without re-rendering, so it's in time
+	const setScrollLocked = useCallback((isLocked: boolean) => {
+		listRef.current?.setNativeProps({ scrollEnabled: !isLocked });
+	}, []);
 	const insets = useSafeAreaInsets();
 	const navigation = useNavigation<TabNavigation>();
 	// A second tap on the tab scrolls up. The native tabs would do it themselves, but don't find the
@@ -164,8 +174,8 @@ export function ListingsList({
 		<ServerErrorNotice
 			message={
 				data
-					? `Die Angebote konnten nicht aktualisiert werden. Du siehst den Stand von ${formatLoadedAt(dataUpdatedAt)}.`
-					: "Die Angebote konnten nicht geladen werden."
+					? t("listings.refreshError", { time: formatLoadedAt(dataUpdatedAt) })
+					: t("listings.loadError")
 			}
 		>
 			<Button
@@ -174,7 +184,7 @@ export function ListingsList({
 				disabled={isFetching}
 				onPress={() => void reload()}
 			>
-				<Text>Erneut versuchen</Text>
+				<Text>{t("common.retry")}</Text>
 			</Button>
 		</ServerErrorNotice>
 	);
@@ -224,10 +234,10 @@ export function ListingsList({
 		footer = (
 			<>
 				<Text variant="muted" className="text-center">
-					Weitere Angebote konnten nicht geladen werden.
+					{t("listings.loadMoreError")}
 				</Text>
 				<Button variant="outline" onPress={() => void fetchNextPage()}>
-					<Text>Erneut versuchen</Text>
+					<Text>{t("common.retry")}</Text>
 				</Button>
 			</>
 		);
@@ -235,7 +245,7 @@ export function ListingsList({
 		// Offline, loading the next page waits (TanStack pauses it) and continues once back online
 		footer = (
 			<Text variant="muted" className="text-center">
-				Weitere Angebote werden geladen, sobald du wieder online bist.
+				{t("listings.loadMoreOffline")}
 			</Text>
 		);
 	} else if (hasNextPage) {
@@ -300,7 +310,9 @@ export function ListingsList({
 								: "pt-6",
 						)}
 					>
-						{header}
+						<ListScrollLockContext value={setScrollLocked}>
+							{header}
+						</ListScrollLockContext>
 						{title !== undefined && (
 							<View className="mt-6 -mb-2 flex-row items-center justify-between">
 								<Text variant="h2" className="flex-1 font-heading text-section">
@@ -361,51 +373,70 @@ export function ListingsList({
 						progressBackgroundColor={card}
 					/>
 				}
-				renderItem={({ item }) => (
-					<View>
-						<Link href={`/listings/${item.id}`} asChild>
-							<Pressable
-								accessibilityRole="button"
-								accessibilityLabel={item.title}
-								accessibilityHint="Öffnet das Angebot"
-							>
-								{({ pressed }) => (
-									// Dimmed while the previous sort order is shown and the new one loads (or waits
-									// for the connection)
-									<View
-										className={cn(
-											"px-2",
-											isPlaceholderData
-												? "opacity-50"
-												: pressed && "opacity-70",
-										)}
-									>
-										<ListingCard
-											title={item.title}
-											image={
-												item.images[0] && listingImageUrl(item.images[0])
-											}
-											place={item.place}
-											type={item.type}
-											category={item.category}
-											tags={item.tags}
-											createdAt={item.createdAt}
-											endDate={item.endDate}
-											statusLabel={LISTING_STATUS_LABELS[item.status]}
-											now={dataUpdatedAt}
-											onPress={() => router.push(`/listings/${item.id}`)}
-										/>
-									</View>
-								)}
-							</Pressable>
-						</Link>
-						{showOwnerActions && (
-							<View className={cn("px-4 pb-3", isPlaceholderData && "opacity-50")}>
-								<ListingOwnerActions listing={item} />
-							</View>
-						)}
-					</View>
-				)}
+				renderItem={({ item }) => {
+					// Only happens in "Meine Angebote": the other lists show active offers only
+					const unavailable =
+						item.status === "deactivated" ||
+						getDaysUntil(item.endDate, new Date(dataUpdatedAt)) < 0;
+					return (
+						<View>
+							<Link href={`/listings/${item.id}`} asChild>
+								<Pressable
+									accessibilityRole="button"
+									// The grey photo, in words
+									accessibilityLabel={
+										unavailable
+											? `${item.title}. ${t("listings.unavailable")}`
+											: item.title
+									}
+									accessibilityHint={t("listings.openHint")}
+								>
+									{({ pressed }) => (
+										// Dimmed while the previous sort order is shown and the new one loads (or waits
+										// for the connection)
+										<View
+											className={cn(
+												"px-2",
+												isPlaceholderData
+													? "opacity-50"
+													: pressed && "opacity-70",
+											)}
+										>
+											<ListingCard
+												title={item.title}
+												image={
+													item.images[0] &&
+													listingImageUrl(item.images[0])
+												}
+												place={item.place}
+												type={item.type}
+												category={item.category}
+												tags={item.tags}
+												createdAt={item.createdAt}
+												endDate={item.endDate}
+												statusLabel={
+													badgeStatuses.includes(item.status)
+														? t(`listings.status.${item.status}`)
+														: undefined
+												}
+												unavailable={unavailable}
+												now={dataUpdatedAt}
+												onPress={() => router.push(`/listings/${item.id}`)}
+											/>
+										</View>
+									)}
+								</Pressable>
+							</Link>
+							{showOwnerActions && (
+								<View
+									className={cn("px-4 pb-3", isPlaceholderData && "opacity-50")}
+								>
+									<ListingOwnerActions listing={item} />
+								</View>
+							)}
+						</View>
+					);
+				}}
 			/>
 			<OfflineBanner
 				header={hasNativeHeader ? "native" : undefined}

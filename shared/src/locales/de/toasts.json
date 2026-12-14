@@ -1,0 +1,14 @@
+{
+	"registered": "Registrierung erfolgreich! Willkommen bei $t(common.appName).",
+	"loggedOut": "Du wurdest abgemeldet.",
+	"loggedOutEverywhere": "Du wurdest auf allen Geräten abgemeldet.",
+	"logoutEverywhereError": "Abmelden auf allen Geräten hat nicht geklappt. Bitte versuche es nochmal.",
+	"profileSaved": "Profil gespeichert.",
+	"userDeleted": "Dein Konto wurde gelöscht.",
+	"userDeleteError": "Dein Konto konnte nicht gelöscht werden.",
+	"listingCreated": "Angebot erstellt.",
+	"listingPhotoError": "Nicht alle Fotos konnten gespeichert werden.",
+	"listingSaved": "Angebot gespeichert.",
+	"listingDeleted": "Angebot gelöscht.",
+	"listingDeleteError": "Das Angebot konnte nicht gelöscht werden."
+}

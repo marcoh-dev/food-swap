@@ -1,3 +1,4 @@
+import { t } from "@food-swap/shared/i18n";
 import {
 	LISTING_IMAGES_MAX,
 	LISTING_PHOTO_JPEG_QUALITY,
@@ -35,9 +36,9 @@ export function checkChosenFiles(files: File[], spaceLeft: number) {
 	const images = files.filter((file) => PHOTO_TYPES.includes(file.type));
 	const error =
 		images.length < files.length
-			? "Nur JPEG-, PNG- oder WebP-Bilder sind erlaubt."
+			? t("listings.photos.wrongType")
 			: images.length > spaceLeft
-				? `Du kannst maximal ${LISTING_IMAGES_MAX} Fotos hinzufügen.`
+				? t("listings.photos.tooMany", { max: LISTING_IMAGES_MAX })
 				: undefined;
 	return { files: images.slice(0, Math.max(spaceLeft, 0)), error };
 }

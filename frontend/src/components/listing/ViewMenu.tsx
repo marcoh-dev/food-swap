@@ -2,6 +2,7 @@
 
 import { ChevronDown, LayoutGrid, List } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useT } from "next-i18next/client";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,12 +16,13 @@ import { useSelectLikeMenu } from "@/hooks/useSelectLikeMenu";
 
 type View = "grid" | "list";
 
-const VIEW_OPTIONS: Record<View, { label: string; icon: typeof List }> = {
-	list: { label: "Liste", icon: List },
-	grid: { label: "Raster", icon: LayoutGrid },
+const VIEW_ICONS: Record<View, typeof List> = {
+	list: List,
+	grid: LayoutGrid,
 };
 
 export default function ViewMenu({ view }: { view: View }) {
+	const { t } = useT();
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -31,7 +33,8 @@ export default function ViewMenu({ view }: { view: View }) {
 		router.push(`${pathname}?${params.toString()}`, { scroll: false });
 	}
 
-	const CurrentIcon = VIEW_OPTIONS[view].icon;
+	const CurrentIcon = VIEW_ICONS[view];
+	const viewLabel = t(`listings.view.${view}`);
 	const { open, onOpenChange, triggerProps, contentProps } = useSelectLikeMenu();
 
 	return (
@@ -39,9 +42,9 @@ export default function ViewMenu({ view }: { view: View }) {
 			<DropdownMenuTrigger asChild {...triggerProps}>
 				<Button
 					variant="outline"
-					aria-label={`Ansicht wählen, aktuell: ${VIEW_OPTIONS[view].label}`}
+					aria-label={t("listings.view.choose", { view: viewLabel })}
 				>
-					<span className="hidden sm:inline">{VIEW_OPTIONS[view].label}</span>
+					<span className="hidden sm:inline">{viewLabel}</span>
 					<CurrentIcon size={16} strokeWidth={1} />
 					<ChevronDown
 						className={`size-3 transition-transform ${open ? "rotate-180" : ""}`}
@@ -51,12 +54,12 @@ export default function ViewMenu({ view }: { view: View }) {
 			</DropdownMenuTrigger>
 			<DropdownMenuContent className="w-auto min-w-0" {...contentProps}>
 				<DropdownMenuRadioGroup value={view} onValueChange={handleViewChange}>
-					{(Object.keys(VIEW_OPTIONS) as View[]).map((option) => {
-						const Icon = VIEW_OPTIONS[option].icon;
+					{(Object.keys(VIEW_ICONS) as View[]).map((option) => {
+						const Icon = VIEW_ICONS[option];
 						return (
 							<DropdownMenuRadioItem key={option} value={option}>
 								<Icon strokeWidth={1} />
-								{VIEW_OPTIONS[option].label}
+								{t(`listings.view.${option}`)}
 							</DropdownMenuRadioItem>
 						);
 					})}

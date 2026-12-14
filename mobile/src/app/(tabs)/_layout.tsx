@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
+import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 
 import { useAuth } from "@/components/AuthProvider";
@@ -10,6 +11,7 @@ import { useUnreadChatsCount } from "@/hooks/useUnreadChatsCount";
 import type { LoginRedirect } from "@/lib/routes";
 
 export default function TabLayout() {
+	const { t } = useTranslation();
 	const tabActive = useThemeColor("--tab-active");
 	const card = useThemeColor("--card");
 	const accent = useThemeColor("--accent");
@@ -47,7 +49,7 @@ export default function TabLayout() {
 		>
 			<NativeTabs.Trigger name="listings">
 				<NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
-				<NativeTabs.Trigger.Label>Angebote</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Label>{t("nav.tabs.listings")}</NativeTabs.Trigger.Label>
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger
 				name="favorites"
@@ -58,7 +60,7 @@ export default function TabLayout() {
 					src={require("@/assets/images/tabs/tomato.png")}
 					renderingMode="template"
 				/>
-				<NativeTabs.Trigger.Label>Favoriten</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Label>{t("nav.tabs.favorites")}</NativeTabs.Trigger.Label>
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger
 				name="new"
@@ -73,7 +75,7 @@ export default function TabLayout() {
 				}}
 			>
 				<NativeTabs.Trigger.Icon sf="plus" md="add_2" />
-				<NativeTabs.Trigger.Label>Neu</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Label>{t("nav.tabs.new")}</NativeTabs.Trigger.Label>
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger
 				name="chats"
@@ -81,7 +83,7 @@ export default function TabLayout() {
 				listeners={requireLogin("/chats")}
 			>
 				<NativeTabs.Trigger.Icon sf="bubble" md="chat_bubble" />
-				<NativeTabs.Trigger.Label>Chats</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Label>{t("nav.tabs.chats")}</NativeTabs.Trigger.Label>
 				{/* Without text the badge isn't shown; `hidden` alone left a "0" badge visible */}
 				<NativeTabs.Trigger.Badge hidden={!showBadge}>
 					{showBadge ? String(unreadChats) : undefined}
@@ -89,7 +91,7 @@ export default function TabLayout() {
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger name="me" disabled={!isLoggedIn} listeners={requireLogin("/me")}>
 				<NativeTabs.Trigger.Icon sf="person" md="person" />
-				<NativeTabs.Trigger.Label>Profil</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Label>{t("nav.tabs.profile")}</NativeTabs.Trigger.Label>
 			</NativeTabs.Trigger>
 		</NativeTabs>
 	);

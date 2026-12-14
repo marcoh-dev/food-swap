@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { changeNotificationSettings, PUSH_SUPPORTED } from "@/lib/pushNotificati
 
 /** Notifications, logging out and logging out everywhere. */
 export function AccountActions() {
+	const { t } = useTranslation();
 	const logOut = useLogOut();
 	const logoutEverywhere = useLogoutEverywhere();
 	const isOnline = useIsOnline();
@@ -18,7 +20,7 @@ export function AccountActions() {
 		<>
 			{PUSH_SUPPORTED && <NotificationsSetting />}
 			<Button variant="outline" disabled={logOut.isPending} onPress={() => logOut.mutate()}>
-				<Text>Abmelden</Text>
+				<Text>{t("profile.logout")}</Text>
 			</Button>
 			<View className="gap-2">
 				<Button
@@ -26,13 +28,11 @@ export function AccountActions() {
 					disabled={!isOnline || logoutEverywhere.isPending}
 					onPress={() => logoutEverywhere.mutate()}
 				>
-					<Text>Überall abmelden</Text>
+					<Text>{t("profile.logoutEverywhere.button")}</Text>
 				</Button>
-				<Text variant="muted">Auf allen Geräten abmelden.</Text>
+				<Text variant="muted">{t("profile.logoutEverywhere.hint")}</Text>
 				{logoutEverywhere.isError && (
-					<Text className="text-destructive">
-						Abmelden auf allen Geräten hat nicht geklappt. Bitte versuche es nochmal.
-					</Text>
+					<Text className="text-destructive">{t("toasts.logoutEverywhereError")}</Text>
 				)}
 			</View>
 		</>
@@ -40,6 +40,7 @@ export function AccountActions() {
 }
 
 function NotificationsSetting() {
+	const { t } = useTranslation();
 	const { allowed, refresh } = useNotificationsAllowed();
 
 	return (
@@ -52,17 +53,17 @@ function NotificationsSetting() {
 			>
 				<Text>
 					{allowed === undefined
-						? "Benachrichtigungen"
+						? t("profile.notifications.label")
 						: allowed
-							? "Benachrichtigungen deaktivieren"
-							: "Benachrichtigungen aktivieren"}
+							? t("profile.notifications.disable")
+							: t("profile.notifications.enable")}
 				</Text>
 			</Button>
 			{allowed !== undefined && (
 				<Text variant="muted">
 					{allowed
-						? "Aktiviert: Du erfährst sofort von neuen Nachrichten, auch wenn die App geschlossen ist."
-						: "Deaktiviert: Neue Nachrichten siehst du erst, wenn du die App öffnest."}
+						? t("profile.notifications.enabled")
+						: t("profile.notifications.disabled")}
 				</Text>
 			)}
 		</View>

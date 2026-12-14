@@ -1,6 +1,7 @@
 "use client";
 
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { useT } from "next-i18next/client";
 import { useState } from "react";
 
 import {
@@ -17,6 +18,7 @@ type Props = React.ComponentProps<typeof InputGroupInput> & {
 
 /** A password field with a button that shows or hides the password. */
 export default function PasswordInput({ id, name, autoComplete = "off", ...props }: Props) {
+	const { t } = useT();
 	const [isVisible, setIsVisible] = useState(false);
 
 	function handleToggleVisibility() {
@@ -39,7 +41,7 @@ export default function PasswordInput({ id, name, autoComplete = "off", ...props
 					type="button"
 					size="icon-xs"
 					onClick={handleToggleVisibility}
-					aria-label={isVisible ? "Passwort verbergen" : "Passwort anzeigen"}
+					aria-label={isVisible ? t("auth.password.hide") : t("auth.password.show")}
 					aria-pressed={isVisible}
 				>
 					{isVisible ? <EyeOffIcon /> : <EyeIcon />}

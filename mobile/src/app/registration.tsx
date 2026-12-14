@@ -1,8 +1,4 @@
 import {
-	REGISTRATION_RATE_LIMITED_MESSAGE,
-	USERNAME_UNAVAILABLE_MESSAGE,
-} from "@food-swap/shared/messages";
-import {
 	PASSWORD_HINT,
 	registrationSchema,
 	type RegistrationValues,
@@ -10,6 +6,7 @@ import {
 } from "@food-swap/shared/schemas/user";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ScrollView, View } from "react-native";
 import { z } from "zod";
 
@@ -28,21 +25,23 @@ import { isLoginRedirect } from "@/lib/routes";
 
 type FieldErrors = Partial<Record<keyof RegistrationValues, string[]>>;
 
-const LABELS = { username: "Benutzername", password: "Passwort" };
-
 export default function Registration() {
+	const { t } = useTranslation();
 	const router = useRouter();
 	const { redirect } = useLocalSearchParams();
 	const registration = useRegister();
 	const isOnline = useIsOnline();
 	const [values, setValues] = useState<RegistrationValues>({ username: "", password: "" });
 	const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus(LABELS);
+	const { scrollProps, fieldProps, inputRef, focusFirstError } = useFirstErrorFocus({
+		username: t("auth.username.label"),
+		password: t("auth.password.label"),
+	});
 
 	// A taken username belongs to its field; too many attempts get a text below the fields;
 	// anything else shows the server error notice
 	const usernameError = isConflictError(registration.error)
-		? USERNAME_UNAVAILABLE_MESSAGE
+		? t("auth.username.unavailable")
 		: fieldErrors.username?.[0];
 	const rateLimited = isRateLimitedError(registration.error);
 	const serverError =
@@ -50,8 +49,8 @@ export default function Registration() {
 
 	useEffect(() => {
 		if (rateLimited)
-			AccessibilityInfo.announceForAccessibility(REGISTRATION_RATE_LIMITED_MESSAGE);
-	}, [rateLimited]);
+			AccessibilityInfo.announceForAccessibility(t("auth.registration.rateLimited"));
+	}, [rateLimited, t]);
 
 	function update(field: keyof RegistrationValues, value: string) {
 		setValues((previous) => ({ ...previous, [field]: value }));
@@ -84,7 +83,7 @@ export default function Registration() {
 			onError: (error) => {
 				if (isConflictError(error)) {
 					focusFirstError((name) =>
-						name === "username" ? USERNAME_UNAVAILABLE_MESSAGE : undefined,
+						name === "username" ? t("auth.username.unavailable") : undefined,
 					);
 				}
 			},
@@ -100,16 +99,16 @@ export default function Registration() {
 				contentInsetAdjustmentBehavior="automatic"
 				keyboardShouldPersistTaps="handled"
 			>
-				<Text variant="h2">Erstelle ein Konto und tausche deine Ernte.</Text>
+				<Text variant="h2">{t("auth.registration.heading")}</Text>
 				{isOnline && serverError && (
-					<ServerErrorNotice message="Die Registrierung hat nicht geklappt. Bitte versuche es später erneut." />
+					<ServerErrorNotice message={t("auth.registration.serverError")} />
 				)}
 				<View {...fieldProps("username")}>
 					<TextField
 						ref={inputRef("username")}
-						label={LABELS.username}
+						label={t("auth.username.label")}
 						description={USERNAME_HINT}
-						placeholder="Pomodoro"
+						placeholder={t("auth.username.placeholder")}
 						value={values.username}
 						onChangeText={(value) => update("username", value)}
 						error={usernameError}
@@ -122,7 +121,7 @@ export default function Registration() {
 				<View {...fieldProps("password")}>
 					<PasswordField
 						ref={inputRef("password")}
-						label={LABELS.password}
+						label={t("auth.password.label")}
 						description={PASSWORD_HINT}
 						placeholder="********"
 						value={values.password}
@@ -136,15 +135,15 @@ export default function Registration() {
 				</View>
 				{rateLimited && (
 					<Text className="text-destructive" accessibilityRole="alert">
-						{REGISTRATION_RATE_LIMITED_MESSAGE}
+						{t("auth.registration.rateLimited")}
 					</Text>
 				)}
 				<Button disabled={!isOnline || registration.isPending} onPress={handleSubmit}>
-					<Text>Registrieren</Text>
+					<Text>{t("auth.registration.submit")}</Text>
 				</Button>
 				<AuthSwitchLink
-					text="Du hast schon ein Konto? Hier geht's zum"
-					linkText="Login"
+					text={t("auth.registration.toLogin")}
+					linkText={t("auth.registration.toLoginLink")}
 					to="/login"
 				/>
 			</ScrollView>

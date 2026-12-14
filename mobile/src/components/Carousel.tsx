@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FlatList, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
@@ -13,6 +14,7 @@ const GAP = 24;
 const AUTOPLAY_MS = 10000;
 
 export default function Carousel() {
+	const { t } = useTranslation();
 	const [width, setWidth] = useState(0);
 	const [index, setIndex] = useState(0);
 	// All slides as tall as the one with the most text (it grows with larger font sizes). Measured
@@ -70,8 +72,8 @@ export default function Carousel() {
 					slideWidth > 0 ? (
 						<View style={{ width: slideWidth }} className="pt-1 pb-4">
 							<Slide
-								title={item.title}
-								body={item.body}
+								title={t(`about.slides.${item.id}.title`)}
+								body={t(`about.slides.${item.id}.body`)}
 								source={item.source}
 								image={item.image}
 								height={slideHeight ?? INITIAL_SLIDE_HEIGHT}

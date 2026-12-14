@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Keyboard, View } from "react-native";
 
 import { ChatInput } from "@/components/ChatInput";
@@ -21,6 +22,7 @@ type ListingChatCardProps = {
  * user stays on the listing like on the web.
  */
 export function ListingChatCard({ listingId, ownerName }: ListingChatCardProps) {
+	const { t } = useTranslation();
 	const router = useRouter();
 	const { data: status, isError } = useListingChat(listingId);
 	const startChat = useStartChat(listingId);
@@ -35,13 +37,17 @@ export function ListingChatCard({ listingId, ownerName }: ListingChatCardProps) 
 
 	const chatId = status?.chatId ?? null;
 	// Snug lines in case a long name wraps
-	const title = <Text className="font-medium leading-snug">Nachricht an {ownerName}</Text>;
+	const title = (
+		<Text className="font-medium leading-snug">
+			{t("chats.listing.messageTo")} {ownerName}
+		</Text>
+	);
 
 	if (sent) {
 		return (
 			<View className="gap-1 rounded-lg bg-muted p-4">
 				{title}
-				<Text variant="muted">Nachricht gesendet.</Text>
+				<Text variant="muted">{t("chats.listing.sent")}</Text>
 			</View>
 		);
 	}
@@ -49,7 +55,9 @@ export function ListingChatCard({ listingId, ownerName }: ListingChatCardProps) 
 	if (chatId && !status?.hidden) {
 		return (
 			<View className="gap-3 rounded-lg bg-muted p-4">
-				<Text className="font-medium leading-snug">Chat mit {ownerName}</Text>
+				<Text className="font-medium leading-snug">
+					{t("chats.listing.chatWith")} {ownerName}
+				</Text>
 				<Button
 					variant="outline"
 					className="self-start"
@@ -60,7 +68,7 @@ export function ListingChatCard({ listingId, ownerName }: ListingChatCardProps) 
 						router.push(`/chats/${chatId}`);
 					}}
 				>
-					<Text>Zum Chat</Text>
+					<Text>{t("chats.listing.open")}</Text>
 				</Button>
 			</View>
 		);
@@ -83,14 +91,12 @@ export function ListingChatCard({ listingId, ownerName }: ListingChatCardProps) 
 			<View className="gap-1">
 				{title}
 				<Text variant="muted">
-					{chatId
-						? "Setze deinen früheren Chat fort."
-						: "Frag nach dem Angebot oder vereinbare die Übergabe."}
+					{chatId ? t("chats.listing.continue") : t("chats.listing.start")}
 				</Text>
 			</View>
 			{startChat.isError && (
 				<Text className="text-sm text-destructive" accessibilityRole="alert">
-					Die Nachricht konnte nicht gesendet werden. Versuche es nochmal.
+					{t("chats.errors.send")}
 				</Text>
 			)}
 			<ChatInput
@@ -102,7 +108,7 @@ export function ListingChatCard({ listingId, ownerName }: ListingChatCardProps) 
 				}}
 				onSend={send}
 				canSend={canSend}
-				placeholder="Nachricht schreiben…"
+				placeholder={t("chats.input.placeholder")}
 			/>
 		</View>
 	);

@@ -3,6 +3,7 @@ import { formatDayLabel, formatTime, getBerlinDay } from "@food-swap/shared/date
 import type { ChatMessage } from "@food-swap/shared/types";
 import { SymbolView } from "expo-symbols";
 import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FlatList, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function ChatMessages({
 	otherName,
 	onAtNewestChange,
 }: ChatMessagesProps) {
+	const { t } = useTranslation();
 	// An inverted list starts at the bottom, where a chat is read, and new messages appear there
 	const newestFirst = useMemo(() => [...messages].reverse(), [messages]);
 	const listRef = useRef<FlatList<ChatMessage>>(null);
@@ -124,7 +126,7 @@ export function ChatMessages({
 									own ? "items-end self-end" : "items-start self-start",
 								)}
 								accessible
-								accessibilityLabel={`${own ? "Du" : otherName}: ${item.content}, ${time}`}
+								accessibilityLabel={`${own ? t("chats.you") : otherName}: ${item.content}, ${time}`}
 							>
 								<View
 									className={cn(
@@ -168,7 +170,7 @@ export function ChatMessages({
 					size="sm"
 					// The border in the background colour sets it apart from own bubbles below it
 					className="absolute bottom-3 self-center rounded-full border border-background"
-					accessibilityHint="Springt zur neuesten Nachricht"
+					accessibilityHint={t("chats.newMessageHint")}
 					onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
 				>
 					<SymbolView
@@ -176,7 +178,7 @@ export function ChatMessages({
 						size={16}
 						tintColor={primaryForeground}
 					/>
-					<Text>Neue Nachricht</Text>
+					<Text>{t("chats.newMessage")}</Text>
 				</Button>
 			)}
 		</View>

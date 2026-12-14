@@ -9,11 +9,12 @@ import type { ListingResponse } from "@food-swap/shared/types";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { LISTING_TYPE_ICONS, LISTING_TYPE_LABELS } from "@/lib/listing";
+import { LISTING_TYPE_ICONS } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 type ListingCardProps = Pick<
@@ -23,6 +24,8 @@ type ListingCardProps = Pick<
 	/** The cover photo's URL. */
 	image?: string;
 	statusLabel?: string;
+	/** Greys out the photo, for own offers that are deactivated or ended. */
+	unavailable?: boolean;
 	now: number;
 	/** Opens the listing from a tap on the tags, which sit in their own scroll view. */
 	onPress: () => void;
@@ -38,9 +41,11 @@ export default function ListingCard({
 	createdAt,
 	endDate,
 	statusLabel,
+	unavailable = false,
 	now,
 	onPress,
 }: ListingCardProps) {
+	const { t } = useTranslation();
 	const [tagsPressed, setTagsPressed] = useState(false);
 	const daysLeft = getDaysUntil(endDate, new Date(now));
 	const endsSoon = daysLeft >= 0 && daysLeft <= ENDING_SOON_DAYS;
@@ -75,19 +80,29 @@ export default function ListingCard({
 					<ListingImagePlaceholder />
 				)}
 
+				{unavailable && <View className="absolute inset-0 bg-overlay-muted" />}
+
 				<View className="absolute inset-x-2 top-2 flex-row items-start justify-between gap-1">
-					{statusLabel ? (
-						<View className="rounded-full bg-primary px-2 py-0.5">
-							<Text className="font-medium text-xs text-primary-foreground">
-								{statusLabel}
-							</Text>
-						</View>
-					) : (
-						<View />
-					)}
+					{/* Like on the detail screen; ended offers only show in "Meine Angebote" */}
+					<View className="items-start gap-1">
+						{daysLeft < 0 && (
+							<View className="rounded-full border border-border bg-muted px-2 py-0.5">
+								<Text className="font-medium text-xs text-muted-foreground">
+									{t("listings.endDate.expired")}
+								</Text>
+							</View>
+						)}
+						{statusLabel && (
+							<View className="rounded-full bg-primary px-2 py-0.5">
+								<Text className="font-medium text-xs text-primary-foreground">
+									{statusLabel}
+								</Text>
+							</View>
+						)}
+					</View>
 					<View
 						accessible
-						accessibilityLabel={LISTING_TYPE_LABELS[type]}
+						accessibilityLabel={t(`listings.type.${type}`)}
 						className="h-5 flex-row items-center justify-center rounded-full bg-background px-2 shadow-sm"
 					>
 						<SymbolView

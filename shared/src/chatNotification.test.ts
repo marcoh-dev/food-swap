@@ -22,6 +22,12 @@ describe("chatNotification", () => {
 		);
 	});
 
+	it("keeps special characters as they are", () => {
+		expect(chatNotification({ ...input, content: "Tomaten & <Gurken>" }).body).toBe(
+			"Zucchini: Tomaten & <Gurken>",
+		);
+	});
+
 	it("shortens long messages to 100 characters", () => {
 		const { body } = chatNotification({ ...input, content: "a".repeat(150) });
 		const preview = body.slice("Zucchini: ".length);

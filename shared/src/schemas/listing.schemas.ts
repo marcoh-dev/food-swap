@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { validateEndDate } from "../endDate.ts";
-import { MISSING_PLACE_MESSAGE } from "../messages.ts";
+import { t } from "../i18n.ts";
 
 // Limits of a listing; the backend checks the same
 export const TITLE_MAX_LENGTH = 100;
@@ -22,25 +22,19 @@ export function createListingSchema(originalEndDate?: string) {
 		title: z
 			.string()
 			.trim()
-			.min(1, "Bitte gib einen Namen ein.")
-			.max(
-				TITLE_MAX_LENGTH,
-				`Der Name darf höchstens ${TITLE_MAX_LENGTH} Zeichen lang sein.`,
-			),
+			.min(1, t("listings.form.titleRequired"))
+			.max(TITLE_MAX_LENGTH, t("listings.form.titleTooLong", { max: TITLE_MAX_LENGTH })),
 		description: z
 			.string()
 			.trim()
-			.min(1, "Bitte gib eine Beschreibung ein.")
+			.min(1, t("listings.form.descriptionRequired"))
 			.max(
 				DESCRIPTION_MAX_LENGTH,
-				`Die Beschreibung darf höchstens ${DESCRIPTION_MAX_LENGTH} Zeichen lang sein.`,
+				t("listings.form.descriptionTooLong", { max: DESCRIPTION_MAX_LENGTH }),
 			),
-		placeId: z.string().min(1, MISSING_PLACE_MESSAGE),
-		categoryId: z.string().min(1, "Bitte wähle eine Kategorie."),
-		type: z.enum(
-			["swap", "giveaway"],
-			"Bitte wähle, ob du tauschen oder verschenken möchtest.",
-		),
+		placeId: z.string().min(1, t("places.missing")),
+		categoryId: z.string().min(1, t("listings.form.categoryRequired")),
+		type: z.enum(["swap", "giveaway"], t("listings.form.typeRequired")),
 		tagIds: z.array(z.string()),
 		endDate: z.string().superRefine((value, context) => {
 			if (value === originalEndDate) return;

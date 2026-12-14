@@ -8,6 +8,7 @@ import {
 } from "@food-swap/shared/schemas/user";
 import type { Place } from "@food-swap/shared/types";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useT } from "next-i18next/client";
 import { Controller, useForm } from "react-hook-form";
 
 import { updateUserAction } from "@/app/actions";
@@ -27,6 +28,7 @@ export function UserUpdate({
 	currentName?: string;
 	currentPlace?: Place | null;
 }) {
+	const { t } = useT();
 	const form = useForm<ProfileValues>({
 		resolver: zodResolver(profileSchema),
 		defaultValues: {
@@ -64,12 +66,12 @@ export function UserUpdate({
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel htmlFor="name">Profilname</FieldLabel>
+								<FieldLabel htmlFor="name">{t("profile.name.label")}</FieldLabel>
 								<Input
 									{...field}
 									id="name"
 									type="text"
-									placeholder="z. B. Tomato"
+									placeholder={t("profile.name.placeholder")}
 									aria-invalid={fieldState.invalid}
 									aria-describedby={
 										fieldState.invalid ? "name-hint name-error" : "name-hint"
@@ -87,13 +89,13 @@ export function UserUpdate({
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel htmlFor="placeId">Ort</FieldLabel>
+								<FieldLabel htmlFor="placeId">{t("places.label")}</FieldLabel>
 								<PlaceCombobox
 									ref={field.ref}
 									id="placeId"
 									name={field.name}
 									defaultPlace={currentPlace}
-									placeholder="PLZ oder Ort"
+									placeholder={t("places.placeholder")}
 									withPostalCode
 									aria-invalid={fieldState.invalid}
 									aria-describedby={
@@ -105,8 +107,7 @@ export function UserUpdate({
 									onQueryChange={handlePlaceQueryChange}
 								/>
 								<FieldDescription id="placeId-hint">
-									Wird beim Erstellen eines Angebots vorausgefüllt. Nur für dich
-									sichtbar.
+									{t("profile.placeHint")}
 								</FieldDescription>
 								<FieldError id="placeId-error" errors={[fieldState.error]} />
 							</Field>
@@ -121,7 +122,7 @@ export function UserUpdate({
 						type="submit"
 						disabled={!form.formState.isDirty || form.formState.isSubmitting}
 					>
-						Speichern
+						{t("common.save")}
 					</Button>
 					<Button
 						type="button"
@@ -129,7 +130,7 @@ export function UserUpdate({
 						onClick={closeProfileEdit}
 						disabled={form.formState.isSubmitting}
 					>
-						Abbrechen
+						{t("common.cancel")}
 					</Button>
 				</div>
 			</form>

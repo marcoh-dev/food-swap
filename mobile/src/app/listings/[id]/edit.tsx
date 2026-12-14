@@ -1,6 +1,7 @@
 import { getBerlinDay } from "@food-swap/shared/dates";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 import { z } from "zod";
 
@@ -28,6 +29,7 @@ export default function EditListing() {
 }
 
 function EditListingContent() {
+	const { t } = useTranslation();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	// Invalid IDs would get a 400 from the backend, which is retried like a server error
 	const isValidId = z.uuid().safeParse(id).success;
@@ -44,7 +46,7 @@ function EditListingContent() {
 	const mutedForeground = useThemeColor("--muted-foreground");
 
 	if (!isValidId || isNotFoundError(error)) {
-		return <NotEditable message="Dieses Angebot gibt es nicht oder nicht mehr." />;
+		return <NotEditable message={t("listings.notFound.text")} />;
 	}
 
 	// Waits for the listing itself, not the one from the offers list, so the form starts with the
@@ -54,14 +56,14 @@ function EditListingContent() {
 			<View className="flex-1 bg-background">
 				<StateScreen>
 					{isOnline && isError ? (
-						<ServerErrorNotice message="Das Angebot konnte nicht geladen werden.">
+						<ServerErrorNotice message={t("listings.detail.loadError")}>
 							<Button
 								variant="outline"
 								className="self-start"
 								disabled={isFetching}
 								onPress={() => void refetch()}
 							>
-								<Text>Erneut versuchen</Text>
+								<Text>{t("common.retry")}</Text>
 							</Button>
 						</ServerErrorNotice>
 					) : (
@@ -78,9 +80,7 @@ function EditListingContent() {
 	// Normally only owners get here (the button is only shown to them), but the route can also be
 	// opened by a link; the backend would reject the save anyway
 	if (listing.owner.id !== user.id) {
-		return (
-			<NotEditable message="Nur die Person, die das Angebot eingestellt hat, kann es bearbeiten." />
-		);
+		return <NotEditable message={t("listings.form.notOwner")} />;
 	}
 
 	// Mounted only with the loaded listing, so the form starts with its values
@@ -88,6 +88,7 @@ function EditListingContent() {
 }
 
 function EditListingForm({ listing }: { listing: ListingResponse }) {
+	const { t } = useTranslation();
 	const router = useRouter();
 	const updateListing = useUpdateListing();
 	const originalEndDate = getBerlinDay(new Date(listing.endDate));
@@ -110,10 +111,10 @@ function EditListingForm({ listing }: { listing: ListingResponse }) {
 			}))}
 			// The end date may already be in the past; it can stay as long as it isn't changed
 			originalEndDate={originalEndDate}
-			submitLabel="Speichern"
-			discardTitle="Änderungen verwerfen?"
-			discardMessage="Deine Änderungen gehen verloren."
-			errorMessage="Das Angebot konnte nicht gespeichert werden. Bitte versuche es später noch mal."
+			submitLabel={t("common.save")}
+			discardTitle={t("common.discardChanges.title")}
+			discardMessage={t("common.discardChanges.message")}
+			errorMessage={t("listings.form.saveError")}
 			// Resolves once the photos are saved too, so the detail page shows them
 			onSubmit={async (values, photos) => {
 				const input = { id: listing.id, values, originalEndDate, photos };
@@ -128,14 +129,15 @@ function EditListingForm({ listing }: { listing: ListingResponse }) {
 }
 
 function NotEditable({ message }: { message: string }) {
+	const { t } = useTranslation();
 	const router = useRouter();
 
 	return (
 		<StateScreen>
-			<Text variant="h2">Angebot nicht bearbeitbar</Text>
+			<Text variant="h2">{t("listings.form.notEditable")}</Text>
 			<Text variant="muted">{message}</Text>
 			<Button className="self-start" onPress={() => router.back()}>
-				<Text>Schließen</Text>
+				<Text>{t("common.close")}</Text>
 			</Button>
 		</StateScreen>
 	);

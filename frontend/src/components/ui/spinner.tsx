@@ -1,3 +1,4 @@
+import { t } from "@food-swap/shared/i18n";
 import { cn } from "cn";
 import { LoaderCircleIcon } from "lucide-react";
 
@@ -6,7 +7,7 @@ function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
 		<LoaderCircleIcon
 			data-slot="spinner"
 			role="status"
-			aria-label="Wird geladen"
+			aria-label={t("common.loading")}
 			className={cn("size-4 animate-spin", className)}
 			{...props}
 		/>

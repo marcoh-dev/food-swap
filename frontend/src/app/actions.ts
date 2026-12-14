@@ -1,13 +1,8 @@
 "use server";
 
 import { getBerlinDay } from "@food-swap/shared/dates";
+import { t } from "@food-swap/shared/i18n";
 import { toNewListing } from "@food-swap/shared/listing-payload";
-import {
-	LOGIN_FAILED_MESSAGE,
-	LOGIN_RATE_LIMITED_MESSAGE,
-	REGISTRATION_RATE_LIMITED_MESSAGE,
-	USERNAME_UNAVAILABLE_MESSAGE,
-} from "@food-swap/shared/messages";
 import { createListingSchema, type ListingFormValues } from "@food-swap/shared/schemas/listing";
 import {
 	loginSchema,
@@ -58,20 +53,24 @@ export async function registerAction(
 	const result = registrationSchema.safeParse(values);
 	if (!result.success) return { fieldErrors: z.flattenError(result.error).fieldErrors };
 
-	const authData = await registerUser(result.data);
+	let authData;
+	try {
+		authData = await registerUser(result.data);
+	} catch (error) {
+		console.error(error);
+		return { error: t("auth.registration.serverError") };
+	}
 
 	if (authData.statusCode === 429) {
-		return {
-			error: REGISTRATION_RATE_LIMITED_MESSAGE,
-		};
+		return { error: t("auth.registration.rateLimited") };
 	}
 
 	if (authData.statusCode === 409) {
-		return { fieldErrors: { username: [USERNAME_UNAVAILABLE_MESSAGE] } };
+		return { fieldErrors: { username: [t("auth.username.unavailable")] } };
 	}
 
 	if (!authData.access_token || !authData.refresh_token) {
-		return { error: "Registrierung fehlgeschlagen. Bitte prüfe deine Eingaben." };
+		return { error: t("auth.registration.serverError") };
 	}
 
 	setAuthCookies(await cookies(), {
@@ -86,14 +85,25 @@ export async function loginAction(values: LoginValues, redirectTo?: string): Pro
 	const result = loginSchema.safeParse(values);
 	if (!result.success) return { fieldErrors: z.flattenError(result.error).fieldErrors };
 
-	const authData = await loginUser(result.data);
-
-	if (authData.statusCode === 429) {
-		return { error: LOGIN_RATE_LIMITED_MESSAGE };
+	let authData;
+	try {
+		authData = await loginUser(result.data);
+	} catch (error) {
+		console.error(error);
+		return { error: t("auth.login.serverError") };
 	}
 
+	if (authData.statusCode === 429) {
+		return { error: t("auth.login.rateLimited") };
+	}
+
+	if (authData.statusCode === 401) {
+		return { error: t("auth.login.failed") };
+	}
+
+	// Anything else, e.g. a server error, isn't the user's fault
 	if (!authData.access_token) {
-		return { error: LOGIN_FAILED_MESSAGE };
+		return { error: t("auth.login.serverError") };
 	}
 
 	setAuthCookies(await cookies(), authData);
@@ -115,7 +125,7 @@ export async function updateUserAction(values: ProfileValues): Promise<FormState
 	} catch (error) {
 		console.error(error);
 		return {
-			error: "Dein Profil konnte nicht gespeichert werden. Bitte versuche es später noch mal.",
+			error: t("profile.saveError"),
 		};
 	}
 
@@ -150,13 +160,13 @@ export async function savePushSubscriptionAction(
 	subscription: WebPushSubscription,
 ): Promise<ActionResult<null>> {
 	const result = pushSubscriptionSchema.safeParse(subscription);
-	if (!result.success) return { error: "Ungültige Push-Anmeldung." };
+	if (!result.success) return { error: t("profile.notifications.invalidSubscription") };
 
 	try {
 		await savePushSubscription(result.data);
 		return { data: null };
 	} catch {
-		return { error: "Push-Benachrichtigungen konnten nicht eingerichtet werden." };
+		return { error: t("profile.notifications.subscribeError") };
 	}
 }
 
@@ -166,7 +176,7 @@ export async function deletePushSubscriptionAction(endpoint: string): Promise<Ac
 		await deletePushSubscription(endpoint);
 		return { data: null };
 	} catch {
-		return { error: "Push-Benachrichtigungen konnten nicht abgemeldet werden." };
+		return { error: t("profile.notifications.unsubscribeError") };
 	}
 }
 
@@ -234,7 +244,7 @@ export async function searchPlacesAction(
 	try {
 		return { data: await searchPlaces(query, withPostalCode) };
 	} catch {
-		return { error: "Orte konnten nicht geladen werden." };
+		return { error: t("places.loadError") };
 	}
 }
 
@@ -245,7 +255,7 @@ export async function findNearestPlaceAction(
 	try {
 		return { data: await findNearestPlace(lat, lng) };
 	} catch {
-		return { error: "Standort konnte nicht ermittelt werden." };
+		return { error: t("places.locationFailed") };
 	}
 }
 
@@ -265,9 +275,7 @@ export async function createListingAction(
 		listing = await createListing(toNewListing(result.data, result.data.endDate));
 	} catch (error) {
 		console.error(error);
-		return {
-			error: "Das Angebot konnte nicht erstellt werden. Bitte versuche es später noch mal.",
-		};
+		return { error: t("listings.form.createError") };
 	}
 
 	revalidatePath("/listings");
@@ -298,7 +306,7 @@ export async function updateListingAction(
 	} catch (error) {
 		console.error(error);
 		return {
-			error: "Das Angebot konnte nicht gespeichert werden. Bitte versuche es später noch mal.",
+			error: t("listings.form.saveError"),
 		};
 	}
 
@@ -328,7 +336,7 @@ export async function uploadListingPhotoAction(
 	listingId: string,
 	formData: FormData,
 ): Promise<ActionResult<ListingImage>> {
-	if (!(formData.get("image") instanceof File)) return { error: "Das Foto fehlt." };
+	if (!(formData.get("image") instanceof File)) return { error: t("listings.photos.missing") };
 
 	try {
 		const image = await uploadListingPhoto(listingId, formData);
@@ -337,7 +345,7 @@ export async function uploadListingPhotoAction(
 		return { data: image };
 	} catch (error) {
 		console.error(error);
-		return { error: "Das Foto konnte nicht gespeichert werden." };
+		return { error: t("listings.photos.saveError") };
 	}
 }
 
@@ -352,7 +360,7 @@ export async function deleteListingPhotoAction(
 		return { data: null };
 	} catch (error) {
 		console.error(error);
-		return { error: "Das Foto konnte nicht gelöscht werden." };
+		return { error: t("listings.photos.deleteError") };
 	}
 }
 
@@ -367,7 +375,7 @@ export async function reorderListingPhotosAction(
 		return { data: null };
 	} catch (error) {
 		console.error(error);
-		return { error: "Die Reihenfolge der Fotos konnte nicht gespeichert werden." };
+		return { error: t("listings.photos.orderError") };
 	}
 }
 
@@ -375,12 +383,15 @@ export async function updateListingStatusAction(id: string, status: ListingStatu
 	const currentUser = await getCurrentUser();
 	if (!currentUser)
 		return {
-			error: "Du musst eingeloggt sein, um den Status ändern zu können.",
+			error: t("listings.owner.loginRequired"),
 		};
 
-	const result = await updateListingStatus(id, status);
-
-	if (result.error) return { error: result.error };
+	try {
+		await updateListingStatus(id, status);
+	} catch (error) {
+		console.error(error);
+		return { error: t("listings.owner.statusError") };
+	}
 
 	revalidatePath(`/listings/${id}`);
 	revalidatePath("/listings");

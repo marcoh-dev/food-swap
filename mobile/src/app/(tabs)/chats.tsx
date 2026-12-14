@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -35,6 +36,7 @@ export default function Chats() {
 }
 
 function ChatList() {
+	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { data, dataUpdatedAt, isPending, isError, isFetching, refetch } = useChats();
 	const mutedForeground = useThemeColor("--muted-foreground");
@@ -54,13 +56,13 @@ function ChatList() {
 		setIsRefreshing(false);
 	}
 
-	const heading = <Text variant="h1">Chats</Text>;
+	const heading = <Text variant="h1">{t("chats.title")}</Text>;
 	const errorNotice = isOnline && isError && (
 		<ServerErrorNotice
 			message={
 				data
-					? `Deine Chats konnten nicht aktualisiert werden. Du siehst den Stand von ${formatLoadedAt(dataUpdatedAt)}.`
-					: "Deine Chats konnten nicht geladen werden."
+					? t("chats.errors.refreshList", { time: formatLoadedAt(dataUpdatedAt) })
+					: t("chats.errors.loadList")
 			}
 		>
 			<Button
@@ -69,7 +71,7 @@ function ChatList() {
 				disabled={isFetching}
 				onPress={() => void refetch()}
 			>
-				<Text>Erneut versuchen</Text>
+				<Text>{t("common.retry")}</Text>
 			</Button>
 		</ServerErrorNotice>
 	);
@@ -119,9 +121,9 @@ function ChatList() {
 							size={32}
 							tintColor={mutedForeground}
 						/>
-						<Text variant="large">Du hast noch keine Chats</Text>
+						<Text variant="large">{t("chats.empty.title")}</Text>
 						<Text variant="muted" className="text-center">
-							Schreib jemandem über ein Angebot. Der Chat erscheint dann hier.
+							{t("chats.empty.text")}
 						</Text>
 					</View>
 				}
@@ -139,7 +141,7 @@ function ChatList() {
 						<Pressable
 							accessibilityRole="button"
 							accessibilityLabel={chatRowLabel(item)}
-							accessibilityHint="Öffnet den Chat"
+							accessibilityHint={t("chats.openHint")}
 						>
 							{({ pressed }) => (
 								<View className={cn(pressed && "opacity-70")}>

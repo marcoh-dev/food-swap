@@ -1,5 +1,6 @@
 import { CHAT_MESSAGE_MAX_LENGTH } from "@food-swap/shared/chat-messages";
 import { SymbolView } from "expo-symbols";
+import { useTranslation } from "react-i18next";
 import { TextInput, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ type ChatInputProps = {
 
 /** A message field that grows with its text, and a send button next to it. */
 export function ChatInput({ value, onChangeText, onSend, canSend, placeholder }: ChatInputProps) {
+	const { t } = useTranslation();
 	const primaryForeground = useThemeColor("--primary-foreground");
 	const mutedForeground = useThemeColor("--muted-foreground");
 
@@ -30,7 +32,7 @@ export function ChatInput({ value, onChangeText, onSend, canSend, placeholder }:
 					multiline
 					maxLength={CHAT_MESSAGE_MAX_LENGTH}
 					placeholder={placeholder}
-					accessibilityLabel="Nachricht"
+					accessibilityLabel={t("chats.input.label")}
 					value={value}
 					onChangeText={onChangeText}
 				/>
@@ -39,7 +41,7 @@ export function ChatInput({ value, onChangeText, onSend, canSend, placeholder }:
 				size="icon"
 				className="rounded-full"
 				disabled={!canSend}
-				accessibilityLabel="Senden"
+				accessibilityLabel={t("chats.input.send")}
 				onPress={onSend}
 			>
 				<SymbolView

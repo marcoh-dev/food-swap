@@ -1,3 +1,5 @@
+import { t } from "./i18n.ts";
+
 /** Radius steps around a searched place, in km; the backend accepts only these. */
 export const RADIUS_OPTIONS_KM = [5, 10, 20, 50];
 
@@ -12,5 +14,5 @@ export function parseRadius(value: string | undefined): number | undefined {
 
 /** Label of a radius step, e.g. "+5 km". */
 export function radiusLabel(radius: number | undefined): string {
-	return radius ? `+${radius} km` : "Ganzes Gebiet";
+	return radius ? t("places.radius", { radius }) : t("places.wholeArea");
 }

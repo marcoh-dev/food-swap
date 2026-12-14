@@ -3,6 +3,7 @@
 import { RADIUS_STEPS, radiusLabel } from "@food-swap/shared/radius";
 import type { Place } from "@food-swap/shared/types";
 import { cn } from "cn";
+import { useT } from "next-i18next/client";
 import { useState } from "react";
 
 import PlaceCombobox from "@/components/places/PlaceCombobox";
@@ -17,6 +18,7 @@ export default function LocationRadiusSearch({
 	defaultPlace?: Place | null;
 	defaultRadius?: number;
 }) {
+	const { t } = useT();
 	const [place, setPlace] = useState<Place | null>(defaultPlace);
 	const searchPlace = useSearchPlace();
 	const [stepIndex, setStepIndex] = useState(Math.max(RADIUS_STEPS.indexOf(defaultRadius), 0));
@@ -28,7 +30,7 @@ export default function LocationRadiusSearch({
 			<PlaceCombobox
 				name="place"
 				valueKey="slug"
-				label="Ort"
+				label={t("listings.search.place")}
 				defaultPlace={defaultPlace}
 				useFirstSuggestion
 				onPlaceChange={(newPlace) => {
@@ -41,7 +43,7 @@ export default function LocationRadiusSearch({
 				<div className="flex flex-1 flex-col gap-1">
 					<Slider
 						thumbProps={{
-							"aria-label": "Umkreis",
+							"aria-label": t("listings.search.radius"),
 							"aria-valuetext": radiusLabel(radius),
 						}}
 						min={0}

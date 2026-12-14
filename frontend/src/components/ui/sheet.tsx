@@ -1,5 +1,5 @@
 "use client";
-
+import { t } from "@food-swap/shared/i18n";
 import { cn } from "cn";
 import { XIcon } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
@@ -70,7 +70,7 @@ function SheetContent({
 							size="icon-sm"
 						>
 							<XIcon size={30} />
-							<span className="sr-only">Schließen</span>
+							<span className="sr-only">{t("common.close")}</span>
 						</Button>
 					</SheetPrimitive.Close>
 				)}

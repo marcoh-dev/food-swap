@@ -2,6 +2,7 @@
 
 import { CHAT_MESSAGE_MAX_LENGTH } from "@food-swap/shared/chat-messages";
 import { SendHorizontalIcon } from "lucide-react";
+import { useT } from "next-i18next/client";
 import { type KeyboardEvent, type SubmitEvent, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -31,11 +32,8 @@ function useIsBrowser() {
 	);
 }
 
-export function ChatForm({
-	onSend,
-	placeholder = "Nachricht schreiben…",
-	draftKey,
-}: ChatFormProps) {
+export function ChatForm({ onSend, placeholder, draftKey }: ChatFormProps) {
+	const { t } = useT();
 	const isBrowser = useIsBrowser();
 	// What the user typed; until then, the saved draft
 	const [typed, setTyped] = useState<string | null>(null);
@@ -52,7 +50,7 @@ export function ChatForm({
 		const trimmed = content.trim();
 
 		if (!trimmed) {
-			setError("Bitte gib eine Nachricht ein");
+			setError(t("chats.input.required"));
 			return;
 		}
 
@@ -87,8 +85,8 @@ export function ChatForm({
 						if (error) setError(null);
 					}}
 					onKeyDown={handleKeyDown}
-					placeholder={placeholder}
-					aria-label="Nachricht"
+					placeholder={placeholder ?? t("chats.input.placeholder")}
+					aria-label={t("chats.input.label")}
 					aria-invalid={error ? true : undefined}
 					aria-describedby={error ? "chat-form-error" : undefined}
 					maxLength={CHAT_MESSAGE_MAX_LENGTH}
@@ -96,7 +94,12 @@ export function ChatForm({
 					// The same size as the messages; at 16 px, iPhones don't zoom in when typing
 					className="max-h-40 min-h-8 resize-none py-1.5 text-base sm:text-sm md:text-sm"
 				/>
-				<Button type="submit" size="icon" disabled={sending} aria-label="Senden">
+				<Button
+					type="submit"
+					size="icon"
+					disabled={sending}
+					aria-label={t("chats.input.send")}
+				>
 					{sending ? <Spinner /> : <SendHorizontalIcon />}
 				</Button>
 			</div>

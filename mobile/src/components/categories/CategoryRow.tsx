@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { FlatList, View } from "react-native";
 
 import { CategoryIcon } from "@/components/categories/CategoryIcon";
@@ -6,6 +7,7 @@ import { Text } from "@/components/ui/text";
 import { useCategories } from "@/hooks/useCategories";
 
 export function CategoryRow() {
+	const { t } = useTranslation();
 	const router = useRouter();
 	const { data: categories } = useCategories();
 
@@ -14,7 +16,7 @@ export function CategoryRow() {
 	return (
 		<View className="gap-1">
 			<Text variant="h2" className="font-heading text-section">
-				Alle Kategorien
+				{t("listings.filter.allCategories")}
 			</Text>
 			<FlatList
 				className="-mx-6"

@@ -1,8 +1,10 @@
 "use client";
+
 import { createListingSchema, type ListingFormValues } from "@food-swap/shared/schemas/listing";
 import type { Category, Place, Tag } from "@food-swap/shared/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
+import { useT } from "next-i18next/client";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -67,12 +69,13 @@ export default function ListingForm({
 	defaultValues,
 	defaultPhotos = [],
 	defaultPlace,
-	submitLabel = "Erstellen",
+	submitLabel,
 	focusHeading,
 	heading,
 	twoColumns = false,
 	children,
 }: Props) {
+	const { t } = useT();
 	const formRef = useRef<HTMLFormElement>(null);
 	const [photos, setPhotos] = useState(defaultPhotos);
 
@@ -122,12 +125,12 @@ export default function ListingForm({
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel htmlFor="title">Titel</FieldLabel>
+								<FieldLabel htmlFor="title">{t("listings.form.title")}</FieldLabel>
 								<Input
 									{...field}
 									id="title"
 									type="text"
-									placeholder="Tomaten"
+									placeholder={t("listings.form.titlePlaceholder")}
 									required
 									aria-invalid={fieldState.invalid}
 									aria-describedby={
@@ -143,11 +146,13 @@ export default function ListingForm({
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel htmlFor="description">Beschreibung</FieldLabel>
+								<FieldLabel htmlFor="description">
+									{t("listings.form.description")}
+								</FieldLabel>
 								<Textarea
 									{...field}
 									id="description"
-									placeholder="3 Tomaten von meiner Ernte …"
+									placeholder={t("listings.form.descriptionPlaceholder")}
 									rows={5}
 									className={cn(twoColumns && "lg:flex-1")}
 									required
@@ -170,13 +175,12 @@ export default function ListingForm({
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel htmlFor="placeId">Ort</FieldLabel>
+								<FieldLabel htmlFor="placeId">{t("places.label")}</FieldLabel>
 								<PlaceCombobox
 									ref={field.ref}
 									id="placeId"
 									name={field.name}
 									defaultPlace={defaultPlace}
-									placeholder="PLZ oder Ort"
 									withPostalCode
 									aria-invalid={fieldState.invalid}
 									aria-describedby={
@@ -195,7 +199,9 @@ export default function ListingForm({
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel htmlFor="categoryId">Kategorie</FieldLabel>
+								<FieldLabel htmlFor="categoryId">
+									{t("listings.form.category")}
+								</FieldLabel>
 								<Select
 									name={field.name}
 									value={field.value}
@@ -211,7 +217,9 @@ export default function ListingForm({
 											fieldState.invalid ? "categoryId-error" : undefined
 										}
 									>
-										<SelectValue placeholder="Kategorie wählen" />
+										<SelectValue
+											placeholder={t("listings.filter.chooseCategory")}
+										/>
 									</SelectTrigger>
 									<SelectContent>
 										{categories.map((category) => (
@@ -233,7 +241,9 @@ export default function ListingForm({
 						control={form.control}
 						render={({ field }) => (
 							<FieldSet>
-								<FieldLegend variant="label">Tags</FieldLegend>
+								<FieldLegend variant="label">
+									{t("listings.tags.label")}
+								</FieldLegend>
 								<TagSelect
 									tags={tags}
 									value={field.value}
@@ -247,7 +257,7 @@ export default function ListingForm({
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<FieldSet data-invalid={fieldState.invalid}>
-								<FieldLegend variant="label">Ich möchte …</FieldLegend>
+								<FieldLegend variant="label">{t("listings.form.type")}</FieldLegend>
 								<RadioGroup
 									name={field.name}
 									value={field.value ?? ""}
@@ -262,11 +272,15 @@ export default function ListingForm({
 											value="swap"
 											id="type-swap"
 										/>
-										<FieldLabel htmlFor="type-swap">tauschen</FieldLabel>
+										<FieldLabel htmlFor="type-swap">
+											{t("listings.form.typeSwap")}
+										</FieldLabel>
 									</Field>
 									<Field orientation="horizontal">
 										<RadioGroupItem value="giveaway" id="type-giveaway" />
-										<FieldLabel htmlFor="type-giveaway">verschenken</FieldLabel>
+										<FieldLabel htmlFor="type-giveaway">
+											{t("listings.form.typeGiveaway")}
+										</FieldLabel>
 									</Field>
 								</RadioGroup>
 								<FieldError id="type-error" errors={[fieldState.error]} />
@@ -279,7 +293,7 @@ export default function ListingForm({
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid}>
 								<FieldLabel id="endDate-label" htmlFor="endDate">
-									Verfügbar bis
+									{t("listings.form.endDate")}
 								</FieldLabel>
 								<EndDatePicker
 									ref={field.ref}
@@ -305,7 +319,7 @@ export default function ListingForm({
 					type="submit"
 					disabled={form.formState.isSubmitting || form.formState.isSubmitSuccessful}
 				>
-					{submitLabel}
+					{submitLabel ?? t("listings.form.create")}
 				</Button>
 				{children}
 			</div>

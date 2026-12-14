@@ -1,17 +1,18 @@
+import { t } from "@food-swap/shared/i18n";
 import type { MetadataRoute } from "next";
 
 // The light theme's background (shared/theme.css), which the icons use as well
 const BACKGROUND = "#f7f3eb";
 
 /**
- * The web app manifest (/manifest.webmanifest): lets browsers add FoodSwap to the home screen
+ * The web app manifest (/manifest.webmanifest): lets browsers add the site to the home screen
  * like an app. iPhones and iPads only get web push this way.
  */
 export default function manifest(): MetadataRoute.Manifest {
 	return {
-		name: "FoodSwap",
-		short_name: "FoodSwap",
-		description: "Tausche oder verschenke Lebensmittel in deiner Nähe.",
+		name: t("common.appName"),
+		short_name: t("common.appName"),
+		description: t("nav.description"),
 		start_url: "/",
 		display: "standalone",
 		background_color: BACKGROUND,

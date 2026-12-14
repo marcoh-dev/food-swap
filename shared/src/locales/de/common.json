@@ -1,0 +1,57 @@
+{
+	"appName": "FoodSwap",
+	"deletedAccount": "Gelöschtes Konto",
+	"deletedListing": "Gelöschtes Angebot",
+	"dates": {
+		"today": "Heute",
+		"yesterday": "Gestern",
+		"todayAt": "heute, {{time}}",
+		"yesterdayAt": "gestern, {{time}}"
+	},
+	"cancel": "Abbrechen",
+	"retry": "Erneut versuchen",
+	"offline": "Du bist offline. Versuche es noch mal, wenn du wieder online bist.",
+	"somethingWrong": "Etwas ist schiefgelaufen",
+	"save": "Speichern",
+	"close": "Schließen",
+	"openSettings": "Einstellungen öffnen",
+	"edit": "Bearbeiten",
+	"loading": "Wird geladen",
+	"openInNewTab": "(öffnet in neuem Tab)",
+	"discardChanges": {
+		"title": "Änderungen verwerfen?",
+		"message": "Deine Änderungen gehen verloren."
+	},
+	"keepEditing": "Weiter bearbeiten",
+	"discard": "Verwerfen",
+	"serverUnreachable": "Der Server ist nicht erreichbar. Versuche es später nochmal.",
+	"appUnreachable": "$t(common.appName) ist gerade nicht erreichbar",
+	"errorPage": {
+		"title": "Da ist etwas schiefgelaufen.",
+		"text": "Es gibt gerade vorübergehende Probleme. Die Seite sollte in Kürze wieder verfügbar sein.",
+		"autoRetry": "Wir versuchen es automatisch erneut."
+	},
+	"unauthorized": {
+		"title": "401 – Nicht angemeldet",
+		"before": "Bitte",
+		"link": "melde dich an",
+		"after": ", um diese Seite zu sehen."
+	},
+	"pageNotFound": {
+		"title": "Seite nicht gefunden",
+		"text": "Diese Seite gibt es nicht oder nicht mehr."
+	},
+	"offlineBanner": {
+		"short": "Offline",
+		"label": "Du bist offline",
+		"loadedAt": "Stand {{time}}"
+	},
+	"pagination": {
+		"label": "Seitennavigation",
+		"previous": "Zurück",
+		"previousLabel": "Zur vorherigen Seite",
+		"next": "Weiter",
+		"nextLabel": "Zur nächsten Seite",
+		"more": "Weitere Seiten"
+	}
+}

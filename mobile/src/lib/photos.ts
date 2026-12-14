@@ -1,3 +1,4 @@
+import { t } from "@food-swap/shared/i18n";
 import {
 	LISTING_PHOTO_JPEG_QUALITY,
 	LISTING_PHOTO_MAX_SIDE,
@@ -13,8 +14,8 @@ export type PhotoSource = "library" | "camera";
 
 /** The sources in the add sheet's order, with their labels. */
 export const PHOTO_SOURCES: { source: PhotoSource; label: string }[] = [
-	{ source: "library", label: "Aus Galerie" },
-	{ source: "camera", label: "Foto aufnehmen" },
+	{ source: "library", label: t("listings.photos.fromLibrary") },
+	{ source: "camera", label: t("listings.photos.takePhoto") },
 ];
 
 /**

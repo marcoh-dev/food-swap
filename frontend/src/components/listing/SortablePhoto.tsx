@@ -6,6 +6,7 @@ import { type PhotoMove, photoMovesFor } from "@food-swap/shared/photo-moves";
 import { cn } from "cn";
 import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, type LucideIcon, XIcon } from "lucide-react";
 import Image from "next/image";
+import { useT } from "next-i18next/client";
 import { Fragment, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -15,11 +16,11 @@ import type { FormPhoto } from "@/lib/photos";
 
 export const focusClassName = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** The arrow and its label (after "Foto 2 …") for each move in a photo's popover. */
-const ARROWS: Record<PhotoMove, { label: string; Icon: LucideIcon }> = {
-	forward: { label: "nach vorne verschieben", Icon: ArrowLeftIcon },
-	backward: { label: "nach hinten verschieben", Icon: ArrowRightIcon },
-};
+/** The arrow and its label for each move in a photo's popover. */
+const ARROWS = {
+	forward: { label: "listings.photos.moveForward", Icon: ArrowLeftIcon },
+	backward: { label: "listings.photos.moveBackward", Icon: ArrowRightIcon },
+} as const satisfies Record<PhotoMove, { label: string; Icon: LucideIcon }>;
 
 type SortablePhotoProps = {
 	photo: FormPhoto;
@@ -43,6 +44,7 @@ export default function SortablePhoto({
 	onMove,
 	register,
 }: SortablePhotoProps) {
+	const { t } = useT();
 	const {
 		attributes,
 		listeners,
@@ -56,7 +58,7 @@ export default function SortablePhoto({
 	} = useSortable({
 		id: photo.key,
 		disabled: count < 2,
-		attributes: { roleDescription: "verschiebbares Foto" },
+		attributes: { roleDescription: t("listings.photos.roleDescription") },
 	});
 	const [movesOpen, setMovesOpen] = useState(false);
 	const moves = photoMovesFor(index, count);
@@ -95,7 +97,10 @@ export default function SortablePhoto({
 			>
 				<Image
 					src={photo.url}
-					alt={`Foto ${index + 1} von ${count}${index === 0 ? ", Titelbild" : ""}`}
+					alt={t(index === 0 ? "listings.photos.slotCover" : "listings.photos.slot", {
+						index: index + 1,
+						count,
+					})}
 					fill
 					sizes="96px"
 					// New photos are data URLs, already small
@@ -110,7 +115,7 @@ export default function SortablePhoto({
 						aria-hidden="true"
 						className="absolute inset-x-0 bottom-0 bg-overlay py-0.5 text-center text-xs text-overlay-foreground"
 					>
-						Titelbild
+						{t("listings.photos.cover")}
 					</span>
 				)}
 			</div>
@@ -118,7 +123,7 @@ export default function SortablePhoto({
 			{count > 1 && (
 				<Popover open={movesOpen} onOpenChange={setMovesOpen}>
 					<PopoverTrigger
-						aria-label={`Foto ${index + 1} verschieben`}
+						aria-label={t("listings.photos.move", { index: index + 1 })}
 						className={cn(
 							"absolute top-1 left-1 rounded-full bg-overlay p-1 text-overlay-foreground",
 							focusClassName,
@@ -136,8 +141,8 @@ export default function SortablePhoto({
 										type="button"
 										variant="ghost"
 										size="icon-sm"
-										aria-label={`Foto ${index + 1} ${label}`}
-										title={`Foto ${index + 1} ${label}`}
+										aria-label={t(label, { index: index + 1 })}
+										title={t(label, { index: index + 1 })}
 										onClick={() => {
 											onMove(move);
 											// Closing gives the focus back to the photo's "⋯"
@@ -155,7 +160,7 @@ export default function SortablePhoto({
 			<button
 				type="button"
 				onClick={onRemove}
-				aria-label={`Foto ${index + 1} entfernen`}
+				aria-label={t("listings.photos.remove", { index: index + 1 })}
 				className={cn(
 					"absolute top-1 right-1 rounded-full bg-overlay p-1 text-overlay-foreground",
 					focusClassName,

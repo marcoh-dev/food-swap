@@ -4,7 +4,7 @@ import { useColorScheme } from "react-native";
 import { customizeMapStyle, fetchMapStyle, MAP_STYLE_URLS, type MapScheme } from "@/lib/mapStyle";
 
 /**
- * The map's style for the light or dark theme, changed for FoodSwap; undefined while it loads.
+ * The map's style for the light or dark theme, with our changes; undefined while it loads.
  * `isUnavailable`: it couldn't be loaded, or the app is offline before it was loaded (then it
  * loads once back online). Only loads when `enabled`, i.e. after the user agreed (useMapConsent).
  */

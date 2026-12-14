@@ -1,3 +1,4 @@
+import { t } from "./i18n.ts";
 /**
  * Listings end at 23:59 Berlin time on their last day, so days are counted in
  * Berlin time on the server, in every browser and in the app.
@@ -85,15 +86,14 @@ export function formatDate(isoDate: string): string {
 export function formatDayLabel(isoDate: string, now: Date = new Date()): string {
 	const daysAgo = -getDaysUntil(isoDate, now);
 
-	if (daysAgo === 0) return "Heute";
-	if (daysAgo === 1) return "Gestern";
+	if (daysAgo === 0) return t("common.dates.today");
+	if (daysAgo === 1) return t("common.dates.yesterday");
 	return formatDate(isoDate);
 }
 
 /** For the chat list, like messengers: the time today, "Gestern" yesterday, otherwise the date. */
 export function formatChatListTime(isoDate: string, now: Date = new Date()): string {
-	const label = formatDayLabel(isoDate, now);
-	return label === "Heute" ? formatTime(isoDate) : label;
+	return getDaysUntil(isoDate, now) === 0 ? formatTime(isoDate) : formatDayLabel(isoDate, now);
 }
 
 /** "heute, 14:05", "gestern, 14:05" or "18.11." for older dates. */
@@ -111,11 +111,11 @@ export function formatListingDate(
 	const today = getBerlinDay(now);
 
 	if (day === today) {
-		return `heute, ${formatTime(isoDate)}`;
+		return t("common.dates.todayAt", { time: formatTime(isoDate) });
 	}
 
 	if (day === shiftDay(today, { days: -1 })) {
-		return `gestern, ${formatTime(isoDate)}`;
+		return t("common.dates.yesterdayAt", { time: formatTime(isoDate) });
 	}
 
 	return date.toLocaleDateString("de-DE", {
@@ -131,13 +131,12 @@ export function getEndDateLabel(
 	endDate: string,
 	variant: "relative" | "full" = "full",
 ): string {
-	if (daysLeft < 0) return "Abgelaufen";
-	if (daysLeft === 0) return "Läuft heute ab";
-	if (daysLeft === 1) return "Noch 1 Tag";
-	if (daysLeft <= ENDING_SOON_DAYS) return `Noch ${daysLeft} Tage`;
+	if (daysLeft < 0) return t("listings.endDate.expired");
+	if (daysLeft === 0) return t("listings.endDate.endsToday");
+	if (daysLeft <= ENDING_SOON_DAYS) return t("listings.endDate.daysLeft", { count: daysLeft });
 
-	const label = variant === "full" ? formatDate(endDate) : formatListingDate(endDate);
-	return `Bis ${label}`;
+	const date = variant === "full" ? formatDate(endDate) : formatListingDate(endDate);
+	return t("listings.endDate.until", { date });
 }
 
 export function isExpired(isoDate: string, now: Date = new Date()): boolean {
@@ -152,5 +151,5 @@ function getDeletionDay(endDate: string): string {
 export function getDeletionLabel(endDate: string, now: Date = new Date()): string | null {
 	if (!isExpired(endDate, now)) return null;
 
-	return `Wird am ${formatDayWithoutYear(getDeletionDay(endDate))} gelöscht`;
+	return t("listings.endDate.deletedOn", { date: formatDayWithoutYear(getDeletionDay(endDate)) });
 }

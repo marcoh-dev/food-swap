@@ -6,6 +6,7 @@ import type { ListingFormValues } from "@food-swap/shared/schemas/listing";
 import type { Category, ListingResponse, ListingStatus, Tag } from "@food-swap/shared/types";
 import { PencilIcon } from "lucide-react";
 import Link from "next/link";
+import { useT } from "next-i18next/client";
 import { useState } from "react";
 
 import { deleteListingAction, updateListingAction, updateListingStatusAction } from "@/app/actions";
@@ -43,6 +44,7 @@ export default function ListingActions({
 	initialEditing?: boolean;
 	layout?: "list" | "grid";
 }) {
+	const { t } = useT();
 	const [isEditing, setIsEditing] = useState(initialEditing);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -115,8 +117,8 @@ export default function ListingActions({
 					}}
 					defaultPhotos={savedPhotos}
 					defaultPlace={listing.place}
-					submitLabel="Speichern"
-					heading="Angebot bearbeiten"
+					submitLabel={t("common.save")}
+					heading={t("listings.form.editTitle")}
 					focusHeading
 				/>
 
@@ -126,7 +128,7 @@ export default function ListingActions({
 					onClick={handleCancel}
 					className="w-full rounded-lg px-3 py-2"
 				>
-					Abbrechen
+					{t("common.cancel")}
 				</Button>
 			</div>
 		);
@@ -146,14 +148,14 @@ export default function ListingActions({
 										: "sr-only md:not-sr-only"
 								}
 							>
-								Bearbeiten
+								{t("listings.owner.edit")}
 							</span>
 						</Link>
 					</Button>
 				) : (
 					<Button variant="secondary" onClick={() => setIsEditing(true)}>
 						<PencilIcon className="size-4" aria-hidden="true" />
-						Bearbeiten
+						{t("listings.owner.edit")}
 					</Button>
 				)}
 
@@ -173,15 +175,15 @@ export default function ListingActions({
 			<AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Angebot wirklich löschen?</AlertDialogTitle>
+						<AlertDialogTitle>{t("listings.owner.deleteQuestion")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							Dieser Schritt kann nicht rückgängig gemacht werden.
+							{t("listings.owner.deleteText")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Abbrechen</AlertDialogCancel>
+						<AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
 						<AlertDialogAction variant="destructive" onClick={handleDelete}>
-							Endgültig löschen
+							{t("listings.owner.deleteConfirm")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

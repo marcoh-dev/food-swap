@@ -23,6 +23,7 @@ import {
 	CardTitle,
 } from "@/components/ui/card";
 import { env } from "@/env";
+import { getT } from "@/lib/i18n.server";
 import type { ListingOrigin } from "@/lib/types/listing.types";
 
 type ListingCardProps = {
@@ -38,7 +39,7 @@ type ListingCardProps = {
 	className?: string;
 };
 
-export default function ListingCard({
+export default async function ListingCard({
 	listing,
 	variant = "grid",
 	from,
@@ -50,6 +51,7 @@ export default function ListingCard({
 	children,
 	className,
 }: ListingCardProps) {
+	const { t } = await getT();
 	const isList = variant === "list";
 	const isDetail = variant === "detail";
 	const Heading = isDetail ? "h1" : "h2";
@@ -70,14 +72,14 @@ export default function ListingCard({
 	const overlays = (
 		<>
 			{unavailable && (
-				<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-gray-500/60">
+				<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-overlay-muted">
 					<span
 						className={cn(
-							"text-center font-semibold text-white",
+							"text-center font-semibold text-overlay-foreground",
 							isDetail ? "p-4" : "p-2 text-xs sm:text-sm",
 						)}
 					>
-						Dieses Angebot ist nicht mehr verfügbar.
+						{t("listings.unavailable")}
 					</span>
 				</div>
 			)}

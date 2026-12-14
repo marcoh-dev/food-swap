@@ -1,6 +1,7 @@
 import { Button, Host, Menu, RNHostView } from "@expo/ui/swift-ui";
 import { accessibilityLabel } from "@expo/ui/swift-ui/modifiers";
 import { PHOTO_MOVES, type PhotoMove, photoMovesFor } from "@food-swap/shared/photo-moves";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { MOVE_ICONS, PhotoMovesMenuButton } from "@/components/listings/PhotoMovesMenuButton";
@@ -17,6 +18,7 @@ type Props = {
  * the photo.
  */
 export function PhotoMovesMenu({ index, count, onMove }: Props) {
+	const { t } = useTranslation();
 	return (
 		<View className="absolute top-1 left-1">
 			<Host matchContents>
@@ -29,7 +31,9 @@ export function PhotoMovesMenu({ index, count, onMove }: Props) {
 							</View>
 						</RNHostView>
 					}
-					modifiers={[accessibilityLabel(`Foto ${index + 1} verschieben`)]}
+					modifiers={[
+						accessibilityLabel(t("listings.photos.move", { index: index + 1 })),
+					]}
 				>
 					{photoMovesFor(index, count).map((move) => (
 						<Button

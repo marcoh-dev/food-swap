@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { ArrowDownIcon, ArrowLeftIcon, CircleAlertIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
+import { useT } from "next-i18next/client";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -55,6 +56,7 @@ export function ChatConversation({
 	onBack,
 	onDeleted,
 }: ChatConversationProps) {
+	const { t } = useT();
 	const queryClient = useQueryClient();
 	const setOpenChatId = useChatStore((state) => state.setOpenChatId);
 	// Deleted in this or another tab while it's open: not loaded again
@@ -70,7 +72,8 @@ export function ChatConversation({
 	}, [chatId, setOpenChatId]);
 
 	const chat = removed ? null : (data ?? null);
-	const error = removed ? "Dieser Chat wurde gelöscht." : (loadError?.message ?? null);
+	const notFound = !removed && data === null;
+	const error = removed ? t("chats.deleted") : (loadError?.message ?? null);
 	const isLoaded = chat !== null;
 	const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -96,14 +99,14 @@ export function ChatConversation({
 	}, [isLoaded]);
 
 	return (
-		<section aria-label="Unterhaltung" className="flex h-full min-h-0 flex-col">
+		<section aria-label={t("chats.conversation")} className="flex h-full min-h-0 flex-col">
 			<header className="flex items-center gap-2 border-b px-2 py-2 md:px-4">
 				<Button
 					variant="ghost"
 					size="icon-sm"
 					className="md:hidden"
 					onClick={onBack}
-					aria-label="Zurück zur Chat-Übersicht"
+					aria-label={t("chats.back")}
 				>
 					<ArrowLeftIcon />
 				</Button>
@@ -117,7 +120,7 @@ export function ChatConversation({
 							chat && !chat.otherName && "text-muted-foreground",
 						)}
 					>
-						{chat ? (chat.otherName ?? "Gelöschtes Konto") : " "}
+						{chat ? (chat.otherName ?? t("common.deletedAccount")) : " "}
 					</h2>
 					{chat && (
 						<p className="truncate text-xs text-muted-foreground">
@@ -126,7 +129,7 @@ export function ChatConversation({
 									{chat.listingTitle}
 								</Link>
 							) : (
-								"Gelöschtes Angebot"
+								t("common.deletedListing")
 							)}
 						</p>
 					)}
@@ -146,20 +149,22 @@ export function ChatConversation({
 						) : (
 							<Alert>
 								<CircleAlertIcon />
-								<AlertDescription>
-									Die andere Person hat ihr Konto gelöscht. Du kannst nicht mehr
-									antworten.
-								</AlertDescription>
+								<AlertTitle>{t("chats.cannotReply.title")}</AlertTitle>
+								<AlertDescription>{t("chats.cannotReply.text")}</AlertDescription>
 							</Alert>
 						)}
 					</footer>
 				</>
-			) : error ? (
+			) : notFound || error ? (
 				<div className="p-4">
 					<Alert variant="destructive">
 						<CircleAlertIcon />
-						<AlertTitle>Dieser Chat kann nicht angezeigt werden</AlertTitle>
-						<AlertDescription>{error}</AlertDescription>
+						<AlertTitle>
+							{notFound ? t("chats.notFound.title") : t("chats.cannotShow")}
+						</AlertTitle>
+						<AlertDescription>
+							{notFound ? t("chats.notFound.text") : error}
+						</AlertDescription>
 					</Alert>
 				</div>
 			) : (
@@ -172,6 +177,7 @@ export function ChatConversation({
 }
 
 function ChatMessages({ chat, currentUserId }: { chat: ChatDetail; currentUserId: string }) {
+	const { t } = useT();
 	const lastMessage = chat.messages.at(-1);
 	const [initialLastMessageId] = useState(lastMessage?.id);
 	const isNewIncoming =
@@ -182,7 +188,8 @@ function ChatMessages({ chat, currentUserId }: { chat: ChatDetail; currentUserId
 	return (
 		<MessageScrollerProvider autoScroll>
 			<p aria-live="polite" className="sr-only">
-				{isNewIncoming && `${chat.otherName ?? "Gelöschtes Konto"}: ${lastMessage.content}`}
+				{isNewIncoming &&
+					`${chat.otherName ?? t("common.deletedAccount")}: ${lastMessage.content}`}
 			</p>
 			<MessageScroller className="flex-1">
 				<MessagesViewport>
@@ -281,6 +288,7 @@ function ScrollToNewestButton({
 	newest: ChatMessage | undefined;
 	currentUserId: string;
 }) {
+	const { t } = useT();
 	const { end: canScrollToEnd } = useMessageScrollerScrollable();
 	const [scrolledAway, setScrolledAway] = useState(canScrollToEnd);
 	// The newest message when the user scrolled away; anything newer arrived meanwhile
@@ -314,7 +322,7 @@ function ScrollToNewestButton({
 			className="w-auto rounded-full border-background bg-primary px-3 text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground"
 		>
 			<ArrowDownIcon />
-			Neue Nachricht
+			{t("chats.newMessage")}
 		</MessageScrollerButton>
 	);
 }
@@ -360,6 +368,7 @@ function AtNewestReporter() {
 // again on a scroll event at the bottom. An extra wheel tick or key press at the bottom
 // doesn't scroll, so it would stay off; scrolling to the end turns following back on.
 function MessagesViewport({ children }: { children: ReactNode }) {
+	const { t } = useT();
 	const { scrollToEnd } = useMessageScroller();
 
 	function followIfAtBottom(viewport: HTMLDivElement, down: boolean) {
@@ -369,7 +378,7 @@ function MessagesViewport({ children }: { children: ReactNode }) {
 
 	return (
 		<MessageScrollerViewport
-			aria-label="Nachrichten"
+			aria-label={t("chats.messages")}
 			onWheel={(event) => followIfAtBottom(event.currentTarget, event.deltaY > 0)}
 			onKeyDown={(event) =>
 				followIfAtBottom(
@@ -385,6 +394,7 @@ function MessagesViewport({ children }: { children: ReactNode }) {
 }
 
 function DeleteChatButton({ chatId, onDeleted }: { chatId: string; onDeleted: () => void }) {
+	const { t } = useT();
 	const deleteChat = useDeleteChat();
 	const [open, setOpen] = useState(false);
 	const [deleting, setDeleting] = useState(false);
@@ -414,17 +424,14 @@ function DeleteChatButton({ chatId, onDeleted }: { chatId: string; onDeleted: ()
 			}}
 		>
 			<AlertDialogTrigger asChild>
-				<Button variant="ghost" size="icon-sm" aria-label="Chat löschen">
+				<Button variant="ghost" size="icon-sm" aria-label={t("chats.delete.label")}>
 					<Trash2Icon />
 				</Button>
 			</AlertDialogTrigger>
 			<AlertDialogContent size="sm">
 				<AlertDialogHeader>
-					<AlertDialogTitle>Diesen Chat löschen?</AlertDialogTitle>
-					<AlertDialogDescription>
-						Der Chat verschwindet aus deiner Liste. Die andere Person behält ihn, bis
-						sie ihn auch löscht.
-					</AlertDialogDescription>
+					<AlertDialogTitle>{t("chats.delete.question")}</AlertDialogTitle>
+					<AlertDialogDescription>{t("chats.delete.text")}</AlertDialogDescription>
 				</AlertDialogHeader>
 				{error && (
 					<p role="alert" className="text-xs text-destructive">
@@ -432,7 +439,7 @@ function DeleteChatButton({ chatId, onDeleted }: { chatId: string; onDeleted: ()
 					</p>
 				)}
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={deleting}>Abbrechen</AlertDialogCancel>
+					<AlertDialogCancel disabled={deleting}>{t("common.cancel")}</AlertDialogCancel>
 					<AlertDialogAction
 						variant="destructive"
 						disabled={deleting}
@@ -442,7 +449,7 @@ function DeleteChatButton({ chatId, onDeleted }: { chatId: string; onDeleted: ()
 						}}
 					>
 						{deleting && <Spinner />}
-						Löschen
+						{t("chats.delete.confirm")}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

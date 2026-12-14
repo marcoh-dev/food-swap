@@ -21,7 +21,7 @@ import { UserLogoutEverywhere } from "@/components/user/UserLogoutEverywhere";
 import { UserUpdate } from "@/components/user/UserUpdate";
 import { getCategories } from "@/lib/categories.service";
 import { LISTING_VIEW_CLASSES } from "@/lib/constants/listing.constants";
-import { pageTitles } from "@/lib/constants/titles.constants";
+import { getT } from "@/lib/i18n.server";
 import { getUserListings } from "@/lib/listings.service";
 import { getTags } from "@/lib/tags.service";
 import { getCurrentUser, getUserById } from "@/lib/users.service";
@@ -32,12 +32,13 @@ export async function generateMetadata({ params }: PageProps<"/users/[id]">): Pr
 	const [user, currentUser] = await Promise.all([getUserById(id), getCurrentUser()]);
 
 	if (!user) notFound();
+	const { t } = await getT();
 
 	return {
 		title:
 			currentUser?.id === id
-				? pageTitles.myProfile
-				: `Profil von ${user.name ?? user.username}`,
+				? t("nav.myProfile")
+				: t("profile.ofUser", { name: user.name ?? user.username }),
 	};
 }
 
@@ -50,6 +51,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 
 	const currentUser = await getCurrentUser();
 	const isOwner = currentUser?.id === userId;
+	const { t } = await getT();
 
 	const page = parsePage(query.page);
 	const sort = parseSort(query.sort, false);
@@ -73,7 +75,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 		<>
 			{/* matches the listing cards below: (100% - gaps) / columns * span + spanned gaps */}
 			<section
-				aria-label="Profil"
+				aria-label={t("profile.title")}
 				className={cn(
 					"rounded-xl border bg-card p-4",
 					view === "grid"
@@ -88,7 +90,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 								{user.name ?? user.username}
 							</h1>
 							{!user.name && (
-								<FieldDescription>Kein Profilname vergeben.</FieldDescription>
+								<FieldDescription>{t("profile.noName")}</FieldDescription>
 							)}
 						</div>
 						{isOwner && (
@@ -96,7 +98,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 								<Button
 									variant="outline"
 									className="shrink-0"
-									aria-label="Profil bearbeiten"
+									aria-label={t("profile.edit")}
 								>
 									<PencilIcon aria-hidden="true" />
 									{/* same breakpoints as the edit button in the listing cards */}
@@ -107,7 +109,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 												: "sr-only md:not-sr-only"
 										}
 									>
-										Bearbeiten
+										{t("common.edit")}
 									</span>
 								</Button>
 							</CollapsibleTrigger>
@@ -117,19 +119,19 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 					<dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
 						{isOwner && (
 							<>
-								<dt className="text-muted-foreground">Benutzername:</dt>
+								<dt className="text-muted-foreground">{t("profile.username")}</dt>
 								<dd className="text-foreground">{user.username}</dd>
 
-								<dt className="text-muted-foreground">Standort:</dt>
+								<dt className="text-muted-foreground">{t("profile.place")}</dt>
 								<dd className="text-foreground">
 									{currentUser.place
 										? formatPlace(currentUser.place)
-										: "Kein Ort gewählt."}
+										: t("profile.noPlace")}
 								</dd>
 							</>
 						)}
 
-						<dt className="text-muted-foreground">Registriert seit:</dt>
+						<dt className="text-muted-foreground">{t("profile.registeredSince")}</dt>
 						<dd className="text-foreground">{formatDate(user.createdAt)}</dd>
 					</dl>
 
@@ -144,12 +146,14 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 							</div>
 							<div className="flex items-center justify-between gap-4 border-t pt-4">
 								<p className="text-sm text-muted-foreground">
-									Auf allen Geräten abmelden.
+									{t("profile.logoutEverywhere.hint")}
 								</p>
 								<UserLogoutEverywhere />
 							</div>
 							<div className="flex items-center justify-between gap-4 border-t pt-4">
-								<p className="text-sm text-muted-foreground">FoodSwap verlassen?</p>
+								<p className="text-sm text-muted-foreground">
+									{t("profile.delete.leave")}
+								</p>
 								<UserDelete />
 							</div>
 						</CollapsibleContent>
@@ -160,7 +164,9 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 			<>
 				<div className="mt-10 mb-3 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
 					<h2 className="text-h3">
-						{isOwner ? "Meine Angebote" : `Angebote von ${user.name ?? user.username}`}
+						{isOwner
+							? t("profile.listings.mine")
+							: t("profile.listings.ofUser", { name: user.name ?? user.username })}
 					</h2>
 					{listingsData.data.length > 0 && (
 						<div className="ml-auto flex items-center gap-2">
@@ -172,7 +178,9 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 
 				{listingsData.data.length === 0 ? (
 					<p className="py-12 text-center text-gray-500">
-						Diese Person hat gerade keine Angebote.
+						{isOwner
+							? t("profile.listings.emptyMine")
+							: t("profile.listings.emptyOther")}
 					</p>
 				) : (
 					<>

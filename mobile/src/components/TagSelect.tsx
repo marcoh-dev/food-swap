@@ -1,4 +1,5 @@
 import type { Tag } from "@food-swap/shared/types";
+import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/text";
@@ -11,12 +12,13 @@ type Props = {
 };
 
 export function TagSelect({ tags, value, onChange }: Props) {
+	const { t } = useTranslation();
 	function toggle(tagId: string) {
 		onChange(value.includes(tagId) ? value.filter((id) => id !== tagId) : [...value, tagId]);
 	}
 
 	return (
-		<View accessibilityLabel="Tags" className="flex-row flex-wrap gap-2">
+		<View accessibilityLabel={t("listings.tags.label")} className="flex-row flex-wrap gap-2">
 			{tags.map((tag) => {
 				const checked = value.includes(tag.id);
 

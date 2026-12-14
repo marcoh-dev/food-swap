@@ -2,6 +2,7 @@ import { TIME_ZONE } from "@food-swap/shared/dates";
 import type { User } from "@food-swap/shared/types";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 
 import { ListingsList } from "@/components/listings/ListingsList";
@@ -35,17 +36,12 @@ function ProfileContent() {
 	const profile = profileQuery.data;
 	const isOnline = useIsOnline();
 	const mutedForeground = useThemeColor("--muted-foreground");
+	const { t } = useTranslation();
 
 	const hasError = isError || profileQuery.isError;
 
 	const errorNotice = isOnline && hasError && (
-		<ServerErrorNotice
-			message={
-				profile
-					? "Dein Profil konnte nicht aktualisiert werden."
-					: "Dein Profil konnte nicht geladen werden."
-			}
-		>
+		<ServerErrorNotice message={profile ? t("profile.refreshError") : t("profile.loadError")}>
 			<Button
 				variant="outline"
 				className="self-start"
@@ -55,7 +51,7 @@ function ProfileContent() {
 					void profileQuery.refetch();
 				}}
 			>
-				<Text>Erneut versuchen</Text>
+				<Text>{t("common.retry")}</Text>
 			</Button>
 		</ServerErrorNotice>
 	);
@@ -71,9 +67,7 @@ function ProfileContent() {
 						<ActivityIndicator size="large" color={mutedForeground} />
 					</View>
 				) : (
-					<>
-						<SettingsButton />
-					</>
+					<SettingsButton />
 				)}
 				<OfflineBanner />
 			</Screen>
@@ -84,8 +78,8 @@ function ProfileContent() {
 		<ListingsList
 			userId={user.id}
 			showOwnerActions
-			title="Meine Angebote"
-			emptyText="Du hast gerade keine Angebote."
+			title={t("profile.listings.mine")}
+			emptyText={t("profile.listings.emptyMine")}
 			onRefresh={() => Promise.all([refetch(), profileQuery.refetch()])}
 			header={
 				<>
@@ -109,13 +103,14 @@ function ProfileContent() {
 function SettingsButton() {
 	const router = useRouter();
 	const foreground = useThemeColor("--foreground");
+	const { t } = useTranslation();
 
 	return (
 		<Button
 			variant="ghost"
 			size="icon"
 			className="self-end"
-			accessibilityLabel="Einstellungen"
+			accessibilityLabel={t("profile.settings.title")}
 			onPress={() => router.push("/settings")}
 		>
 			<SymbolView
@@ -134,6 +129,7 @@ function ProfileHeader({ profile }: { profile: User }) {
 	});
 	const displayName = profile.name ?? profile.username;
 	const initial = displayName.charAt(0).toUpperCase();
+	const { t } = useTranslation();
 
 	return (
 		<View className="items-center gap-1">
@@ -145,7 +141,7 @@ function ProfileHeader({ profile }: { profile: User }) {
 					<SettingsButton />
 				</View>
 			</View>
-			<Text variant="muted">{`Dabei seit ${year}`}</Text>
+			<Text variant="muted">{t("profile.memberSince", { year })}</Text>
 			<View className="mt-4 size-[86px] items-center justify-center rounded-full bg-secondary">
 				<Text
 					variant="h1"

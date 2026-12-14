@@ -2,6 +2,7 @@ import type { ListingResponse, ListingStatus } from "@food-swap/shared/types";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
 
 import { ListingStatusMenu } from "@/components/listings/ListingStatusMenu";
@@ -13,8 +14,6 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useUpdateListingStatus } from "@/hooks/useUpdateListingStatus";
 
 // Offline, TanStack would pause the request until the app is online again, so it isn't started
-const OFFLINE_MESSAGE = "Du bist offline. Versuche es noch mal, wenn du wieder online bist.";
-
 type Props = {
 	listing: ListingResponse;
 	/** After deleting, e.g. leaving the detail page; in a list, the listing simply disappears */
@@ -26,6 +25,7 @@ type Props = {
  * in the owner's list.
  */
 export function ListingOwnerActions({ listing, onDeleted }: Props) {
+	const { t } = useTranslation();
 	const router = useRouter();
 	const isOnline = useIsOnline();
 	const updateStatus = useUpdateListingStatus();
@@ -35,7 +35,7 @@ export function ListingOwnerActions({ listing, onDeleted }: Props) {
 
 	function changeStatus(status: ListingStatus) {
 		if (!isOnline) {
-			setErrorMessage(OFFLINE_MESSAGE);
+			setErrorMessage(t("common.offline"));
 			return;
 		}
 
@@ -44,35 +44,28 @@ export function ListingOwnerActions({ listing, onDeleted }: Props) {
 		updateStatus.mutate(
 			{ id: listing.id, status },
 			{
-				onError: () =>
-					setErrorMessage(
-						"Der Status konnte nicht geändert werden. Bitte versuche es später noch mal.",
-					),
+				onError: () => setErrorMessage(t("listings.owner.statusError")),
 			},
 		);
 	}
 
 	function confirmDelete() {
-		Alert.alert(
-			"Angebot wirklich löschen?",
-			"Dieser Schritt kann nicht rückgängig gemacht werden.",
-			[
-				{ text: "Abbrechen", style: "cancel" },
-				{ text: "Endgültig löschen", style: "destructive", onPress: remove },
-			],
-		);
+		Alert.alert(t("listings.owner.deleteQuestion"), t("listings.owner.deleteText"), [
+			{ text: t("common.cancel"), style: "cancel" },
+			{ text: t("listings.owner.deleteConfirm"), style: "destructive", onPress: remove },
+		]);
 	}
 
 	function remove() {
 		if (!isOnline) {
-			setErrorMessage(OFFLINE_MESSAGE);
+			setErrorMessage(t("common.offline"));
 			return;
 		}
 
 		setErrorMessage(null);
 		deleteListing.mutate(listing.id, {
 			onSuccess: () => onDeleted?.(),
-			onError: () => setErrorMessage("Das Angebot konnte nicht gelöscht werden."),
+			onError: () => setErrorMessage(t("listings.owner.deleteError")),
 		});
 	}
 
@@ -88,7 +81,7 @@ export function ListingOwnerActions({ listing, onDeleted }: Props) {
 						size={16}
 						tintColor={secondaryForeground}
 					/>
-					<Text>Bearbeiten</Text>
+					<Text>{t("listings.owner.edit")}</Text>
 				</Button>
 				<ListingStatusMenu
 					status={listing.status}

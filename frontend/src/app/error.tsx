@@ -1,5 +1,5 @@
 "use client";
-
+import { useT } from "next-i18next/client";
 import { useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -25,23 +25,21 @@ function DrainingCircle({ onDrained }: { onDrained: () => void }) {
 }
 
 export default function ErrorPage({ retry }: { retry: () => void }) {
+	const { t } = useT();
 	const [isRetrying, startTransition] = useTransition();
 
 	return (
 		<div>
-			<h1 className="text-h2">Da ist etwas schiefgelaufen.</h1>
-			<p>
-				Es gibt gerade vorübergehende Probleme. Die Seite sollte in Kürze wieder verfügbar
-				sein.
-			</p>
+			<h1 className="text-h2">{t("common.errorPage.title")}</h1>
+			<p>{t("common.errorPage.text")}</p>
 			{isRetrying ? (
 				<p className="mt-4 flex items-center gap-2">
-					Wird geladen
+					{t("common.loading")}
 					<Spinner />
 				</p>
 			) : (
 				<p className="mt-4 flex items-center gap-2">
-					Wir versuchen es automatisch erneut.
+					{t("common.errorPage.autoRetry")}
 					<DrainingCircle onDrained={() => startTransition(retry)} />
 				</p>
 			)}
@@ -51,7 +49,7 @@ export default function ErrorPage({ retry }: { retry: () => void }) {
 				onClick={() => startTransition(retry)}
 				disabled={isRetrying}
 			>
-				Erneut versuchen
+				{t("common.retry")}
 			</Button>
 		</div>
 	);

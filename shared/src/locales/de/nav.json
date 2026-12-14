@@ -1,0 +1,26 @@
+{
+	"openMenu": "Menü öffnen",
+	"home": "$t(common.appName) – Startseite",
+	"description": "Tausche oder verschenke Lebensmittel in deiner Nähe.",
+	"allListings": "Alle Angebote",
+	"myChats": "Meine Chats",
+	"myProfile": "Mein Profil",
+	"about": "Über uns",
+	"skipToContent": "Zum Inhalt springen",
+	"skipToResults": "Zu den Angeboten springen",
+	"skipToListing": "Zum Angebot springen",
+	"theme": {
+		"label": "Design",
+		"select": "Design auswählen",
+		"system": "Systemeinstellung",
+		"light": "Helles Design",
+		"dark": "Dunkles Design"
+	},
+	"tabs": {
+		"listings": "Angebote",
+		"favorites": "Favoriten",
+		"new": "Neu",
+		"chats": "Chats",
+		"profile": "Profil"
+	}
+}

@@ -2,6 +2,7 @@ import type { Tag } from "@food-swap/shared/types";
 import { cn } from "cn";
 
 import { Badge } from "@/components/ui/badge";
+import { getT } from "@/lib/i18n.server";
 
 const BREAKPOINTS = ["base", "sm", "md", "lg", "xl"] as const;
 type Breakpoint = (typeof BREAKPOINTS)[number];
@@ -52,7 +53,8 @@ function visibilityClasses(isVisible: (bp: Breakpoint) => boolean) {
 	);
 }
 
-export default function TagList({ tags, max, scrollable = false }: Props) {
+export default async function TagList({ tags, max, scrollable = false }: Props) {
+	const { t } = await getT();
 	if (tags.length === 0) return null;
 
 	const config: ResponsiveMax = typeof max === "number" ? { base: max } : (max ?? {});
@@ -98,13 +100,13 @@ export default function TagList({ tags, max, scrollable = false }: Props) {
 			)}
 		>
 			<span aria-hidden="true">+{count}</span>
-			<span className="sr-only">{count} weitere Tags</span>
+			<span className="sr-only">{t("listings.tags.more", { count })}</span>
 		</Item>
 	));
 
 	if (!rows) {
 		return (
-			<ul className="flex flex-wrap gap-1" aria-label="Tags">
+			<ul className="flex flex-wrap gap-1" aria-label={t("listings.tags.label")}>
 				{items}
 				{counters}
 			</ul>
@@ -116,7 +118,7 @@ export default function TagList({ tags, max, scrollable = false }: Props) {
 	return (
 		<div
 			role="list"
-			aria-label="Tags"
+			aria-label={t("listings.tags.label")}
 			className={cn(
 				"no-scrollbar flex flex-col gap-1 self-stretch overflow-x-auto overscroll-x-contain contain-inline-size",
 				// On phones the row reaches into the card's side padding, so tags that don't fit fade out there

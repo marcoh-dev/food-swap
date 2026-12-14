@@ -1,3 +1,4 @@
+import { t } from "@food-swap/shared/i18n";
 import { cn } from "cn";
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 import Link from "next/link";
@@ -9,7 +10,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
 	return (
 		<nav
 			role="navigation"
-			aria-label="Seitennavigation"
+			aria-label={t("common.pagination.label")}
 			data-slot="pagination"
 			className={cn("mx-auto flex w-full justify-center", className)}
 			{...props}
@@ -56,12 +57,12 @@ function PaginationLink({ className, isActive, size = "icon", ...props }: Pagina
 
 function PaginationPrevious({
 	className,
-	text = "Zurück",
+	text = t("common.pagination.previous"),
 	...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
 	return (
 		<PaginationLink
-			aria-label="Zur vorherigen Seite"
+			aria-label={t("common.pagination.previousLabel")}
 			size="default"
 			className={cn("pl-1.5!", className)}
 			{...props}
@@ -74,12 +75,12 @@ function PaginationPrevious({
 
 function PaginationNext({
 	className,
-	text = "Weiter",
+	text = t("common.pagination.next"),
 	...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
 	return (
 		<PaginationLink
-			aria-label="Zur nächsten Seite"
+			aria-label={t("common.pagination.nextLabel")}
 			size="default"
 			className={cn("pr-1.5!", className)}
 			{...props}
@@ -102,7 +103,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
 			{...props}
 		>
 			<MoreHorizontalIcon />
-			<span className="sr-only">Weitere Seiten</span>
+			<span className="sr-only">{t("common.pagination.more")}</span>
 		</span>
 	);
 }

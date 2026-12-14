@@ -10,27 +10,30 @@ import {
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { getT } from "@/lib/i18n.server";
 
-export function UserDelete() {
+export async function UserDelete() {
+	const { t } = await getT();
+
 	return (
 		<section className="my-2">
 			<AlertDialog>
 				<AlertDialogTrigger asChild>
-					<Button variant="destructive">Konto löschen</Button>
+					<Button variant="destructive">{t("profile.delete.button")}</Button>
 				</AlertDialogTrigger>
 				<AlertDialogContent>
 					{/* The form is the dialog's only child, so it needs the dialog's gap itself */}
 					<form action={deleteUserAction} className="grid gap-4">
 						<AlertDialogHeader>
-							<AlertDialogTitle>Konto wirklich löschen?</AlertDialogTitle>
+							<AlertDialogTitle>{t("profile.delete.title")}</AlertDialogTitle>
 							<AlertDialogDescription>
-								Dieser Schritt kann nicht rückgängig gemacht werden.
+								{t("profile.delete.message")}
 							</AlertDialogDescription>
 						</AlertDialogHeader>
 						<AlertDialogFooter>
-							<AlertDialogCancel>Abbrechen</AlertDialogCancel>
+							<AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
 							<Button type="submit" variant="destructive">
-								Endgültig löschen
+								{t("profile.delete.confirm")}
 							</Button>
 						</AlertDialogFooter>
 					</form>

@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 
-/** The FoodSwap logo on a muted background, shown for listings without an image (like on the web). */
+/** The app logo on a muted background, shown for listings without an image (like on the web). */
 export function ListingImagePlaceholder() {
 	const card = useThemeColor("--card");
 

@@ -1,5 +1,6 @@
 import type { PhotoMove } from "@food-swap/shared/photo-moves";
 import { SymbolView } from "expo-symbols";
+import { useTranslation } from "react-i18next";
 import { Pressable, type PressableProps } from "react-native";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -17,6 +18,7 @@ type Props = PressableProps & {
 
 /** The "⋯" on a photo that opens its moves, the same on iOS and Android. */
 export function PhotoMovesMenuButton({ index, ...props }: Props) {
+	const { t } = useTranslation();
 	const overlayForeground = useThemeColor("--overlay-foreground");
 
 	return (
@@ -25,7 +27,7 @@ export function PhotoMovesMenuButton({ index, ...props }: Props) {
 			{...props}
 			className="rounded-full bg-overlay p-1"
 			accessibilityRole="button"
-			accessibilityLabel={`Foto ${index + 1} verschieben`}
+			accessibilityLabel={t("listings.photos.move", { index: index + 1 })}
 			hitSlop={8}
 		>
 			<SymbolView

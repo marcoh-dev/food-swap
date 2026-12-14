@@ -1,5 +1,5 @@
 "use client";
-
+import { useT } from "next-i18next/client";
 import { useState, useSyncExternalStore } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,6 +16,7 @@ type SettingState = { permission: NotificationPermission; off: boolean };
 const emptySubscribe = () => () => {};
 
 export function NotificationSetting() {
+	const { t } = useT();
 	const [setting, setSetting] = useState<SettingState | null>(() =>
 		notificationsSupported()
 			? { permission: Notification.permission, off: notificationsTurnedOff() }
@@ -59,11 +60,13 @@ export function NotificationSetting() {
 				onCheckedChange={(checked) => void toggle(checked === true)}
 			/>
 			<FieldContent>
-				<FieldLabel htmlFor="notifications">Browser-Benachrichtigungen</FieldLabel>
+				<FieldLabel htmlFor="notifications">
+					{t("profile.notifications.browser")}
+				</FieldLabel>
 				<FieldDescription>
 					{permission === "denied"
-						? "Benachrichtigungen sind in deinem Browser blockiert. Du kannst sie in den Browser-Einstellungen wieder erlauben."
-						: "Keine Benachrichtigungen trotz Aktivierung? Prüfe auch die Mitteilungs-Einstellungen deines Browsers und Betriebssystems (z. B. Banner-Stil, Fokus- oder Nicht-stören-Modus)."}
+						? t("profile.notifications.browserBlocked")
+						: t("profile.notifications.browserHint")}
 				</FieldDescription>
 			</FieldContent>
 		</Field>

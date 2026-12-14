@@ -1,6 +1,6 @@
 "use client";
-
 import type { Tag } from "@food-swap/shared/types";
+import { useT } from "next-i18next/client";
 
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -12,6 +12,7 @@ type Props = {
 };
 
 export default function TagSelect({ tags, value, onChange, valueKey = "id" }: Props) {
+	const { t } = useT();
 	return (
 		<ToggleGroup
 			type="multiple"
@@ -19,7 +20,7 @@ export default function TagSelect({ tags, value, onChange, valueKey = "id" }: Pr
 			value={value}
 			onValueChange={onChange}
 			className="flex-wrap justify-start"
-			aria-label="Tags"
+			aria-label={t("listings.tags.label")}
 		>
 			{tags.map((tag) => (
 				<ToggleGroupItem

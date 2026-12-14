@@ -9,6 +9,7 @@ import {
 	UNREAD_CHATS_COUNT_QUERY_KEY,
 } from "@food-swap/shared/chat-cache";
 import { chatNotification } from "@food-swap/shared/chat-notification";
+import { t } from "@food-swap/shared/i18n";
 import type { ChatListItem, ChatMessage } from "@food-swap/shared/types";
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -49,7 +50,7 @@ async function showNotification(
 		findChat((await getChatsAction()).data);
 
 	const { title, body } = chatNotification({
-		senderName: chat?.otherName ?? "Gelöschtes Konto",
+		senderName: chat?.otherName ?? t("common.deletedAccount"),
 		listingTitle: chat?.listingTitle ?? null,
 		content: message.content,
 	});

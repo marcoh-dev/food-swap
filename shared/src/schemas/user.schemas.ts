@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-import {
-	MISSING_PLACE_MESSAGE,
-	NAME_UNAVAILABLE_MESSAGE,
-	USERNAME_UNAVAILABLE_MESSAGE,
-} from "../messages.ts";
+import { t } from "../i18n.ts";
 import { isReservedName } from "../reservedNames.ts";
 
 /**
@@ -31,64 +27,42 @@ export const PASSWORD_PATTERNS = {
 export const PROFILE_NAME_MAX_LENGTH = 40;
 
 /** Shown below the username field when registering: the rules of `registrationSchema`. */
-export const USERNAME_HINT = `${USERNAME_MIN_LENGTH} bis ${USERNAME_MAX_LENGTH} Zeichen. Erlaubt sind Buchstaben, Ziffern und _ . -`;
+export const USERNAME_HINT = t("auth.username.hint", {
+	min: USERNAME_MIN_LENGTH,
+	max: USERNAME_MAX_LENGTH,
+});
 
 /**
  * Shown below the password field when registering: the rules of `registrationSchema`. The
  * maximum is left out, hardly anyone reaches it, and the error message names it.
  */
-export const PASSWORD_HINT = `Mindestens ${PASSWORD_MIN_LENGTH} Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.`;
+export const PASSWORD_HINT = t("auth.password.hint", { min: PASSWORD_MIN_LENGTH });
 
 /** Shown below the profile name field: it's optional, and what others see without one. */
-export const PROFILE_NAME_HINT =
-	"Für andere User sichtbar. Ohne Profilnamen wird dein Benutzername angezeigt.";
+export const PROFILE_NAME_HINT = t("profile.name.hint");
 
 export const loginSchema = z.object({
-	username: z.string().trim().min(1, "Bitte gib einen Benutzernamen ein."),
-	password: z.string().min(1, "Bitte gib ein Passwort ein."),
+	username: z.string().trim().min(1, t("auth.username.required")),
+	password: z.string().min(1, t("auth.password.required")),
 });
 
 export const registrationSchema = z.object({
 	username: z
 		.string()
 		.trim()
-		.min(1, { error: "Bitte gib einen Benutzernamen ein.", abort: true })
-		.min(
-			USERNAME_MIN_LENGTH,
-			`Der Benutzername muss mindestens ${USERNAME_MIN_LENGTH} Zeichen lang sein.`,
-		)
-		.max(
-			USERNAME_MAX_LENGTH,
-			`Der Benutzername darf höchstens ${USERNAME_MAX_LENGTH} Zeichen lang sein.`,
-		)
-		.regex(
-			USERNAME_PATTERN,
-			"Der Benutzername darf nur Buchstaben, Ziffern und _ . - enthalten.",
-		)
-		.refine((username) => !isReservedName(username), USERNAME_UNAVAILABLE_MESSAGE),
+		.min(1, { error: t("auth.username.required"), abort: true })
+		.min(USERNAME_MIN_LENGTH, t("auth.username.tooShort", { min: USERNAME_MIN_LENGTH }))
+		.max(USERNAME_MAX_LENGTH, t("auth.username.tooLong", { max: USERNAME_MAX_LENGTH }))
+		.regex(USERNAME_PATTERN, t("auth.username.invalidCharacters"))
+		.refine((username) => !isReservedName(username), t("auth.username.unavailable")),
 	password: z
 		.string()
-		.min(
-			PASSWORD_MIN_LENGTH,
-			`Das Passwort muss mindestens ${PASSWORD_MIN_LENGTH} Zeichen lang sein.`,
-		)
-		.max(
-			PASSWORD_MAX_LENGTH,
-			`Das Passwort darf höchstens ${PASSWORD_MAX_LENGTH} Zeichen lang sein.`,
-		)
-		.regex(
-			PASSWORD_PATTERNS.uppercase,
-			"Das Passwort muss mindestens einen Großbuchstaben enthalten.",
-		)
-		.regex(
-			PASSWORD_PATTERNS.lowercase,
-			"Das Passwort muss mindestens einen Kleinbuchstaben enthalten.",
-		)
-		.regex(PASSWORD_PATTERNS.digit, "Das Passwort muss mindestens eine Zahl enthalten.")
-		.regex(
-			PASSWORD_PATTERNS.specialCharacter,
-			"Das Passwort muss mindestens ein Sonderzeichen enthalten.",
-		),
+		.min(PASSWORD_MIN_LENGTH, t("auth.password.tooShort", { min: PASSWORD_MIN_LENGTH }))
+		.max(PASSWORD_MAX_LENGTH, t("auth.password.tooLong", { max: PASSWORD_MAX_LENGTH }))
+		.regex(PASSWORD_PATTERNS.uppercase, t("auth.password.uppercase"))
+		.regex(PASSWORD_PATTERNS.lowercase, t("auth.password.lowercase"))
+		.regex(PASSWORD_PATTERNS.digit, t("auth.password.digit"))
+		.regex(PASSWORD_PATTERNS.specialCharacter, t("auth.password.specialCharacter")),
 });
 
 export const profileSchema = z
@@ -99,14 +73,14 @@ export const profileSchema = z
 			.trim()
 			.max(
 				PROFILE_NAME_MAX_LENGTH,
-				`Der Profilname darf höchstens ${PROFILE_NAME_MAX_LENGTH} Zeichen lang sein.`,
+				t("profile.name.tooLong", { max: PROFILE_NAME_MAX_LENGTH }),
 			)
-			.refine((name) => name === "" || !isReservedName(name), NAME_UNAVAILABLE_MESSAGE),
+			.refine((name) => name === "" || !isReservedName(name), t("profile.name.unavailable")),
 		placeId: z.string(),
 		placeQuery: z.string(),
 	})
 	.refine((values) => values.placeId !== "" || values.placeQuery.trim() === "", {
-		error: MISSING_PLACE_MESSAGE,
+		error: t("places.missing"),
 		path: ["placeId"],
 	});
 

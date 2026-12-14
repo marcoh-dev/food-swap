@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
+import { LISTINGS_MAP_QUERY_KEY } from "@/api/listings";
 import ListingDetail from "@/app/listings/[id]";
 import { useAuth } from "@/components/AuthProvider";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -67,14 +68,17 @@ function setUp({ user }: { user: CurrentUser | null }) {
 	} as ReturnType<typeof useCurrentUser>);
 }
 
-async function renderDetail(listing: ListingResponse = createTestListing({ id: LISTING_ID })) {
+async function renderDetail(
+	listing: ListingResponse = createTestListing({ id: LISTING_ID }),
+	{ isPlaceholderData = false } = {},
+) {
 	jest.mocked(useListing).mockReturnValue({
 		data: listing,
 		dataUpdatedAt: Date.now(),
 		error: null,
 		isError: false,
 		isFetching: false,
-		isPlaceholderData: false,
+		isPlaceholderData,
 		refetch: jest.fn(),
 	} as unknown as ReturnType<typeof useListing>);
 
@@ -82,6 +86,8 @@ async function renderDetail(listing: ListingResponse = createTestListing({ id: L
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false, gcTime: Infinity } },
 	});
+	// The map's offers: a plain list under the same cache key as the offers list's pages
+	queryClient.setQueryData(LISTINGS_MAP_QUERY_KEY, [listing]);
 	const wrapper = ({ children }: { children: ReactNode }) => (
 		<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 	);
@@ -117,6 +123,15 @@ describe("ListingDetail", () => {
 		expect(screen.getByText("Melde dich an, um Anna zu schreiben.")).toBeOnTheScreen();
 		expect(screen.queryByText("Owner actions")).not.toBeOnTheScreen();
 		expect(screen.queryByText("Chat card")).not.toBeOnTheScreen();
+	});
+
+	it("opens while the map's offers are cached and the listing is still the list's copy", async () => {
+		setUp({ user: otherUser });
+		await renderDetail(createTestListing({ id: LISTING_ID, title: "Äpfel" }), {
+			isPlaceholderData: true,
+		});
+
+		expect(screen.getByText("Äpfel")).toBeOnTheScreen();
 	});
 
 	it("goes back after the owner deleted the listing", async () => {

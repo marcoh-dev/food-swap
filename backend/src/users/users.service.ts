@@ -1,3 +1,4 @@
+import { t } from "@food-swap/shared/i18n";
 import { isReservedName } from "@food-swap/shared/reserved-names";
 import {
 	BadRequestException,
@@ -65,7 +66,7 @@ export class UsersService {
 		const { name, username, password } = userPayload;
 		// The same answer for taken and reserved names, so the reserved list can't be found out
 		if (isReservedName(username) || (await this.findByUsername(username))) {
-			throw new ConflictException("Dieser Benutzername ist nicht verfügbar.");
+			throw new ConflictException(t("auth.username.unavailable"));
 		}
 
 		const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
@@ -83,7 +84,7 @@ export class UsersService {
 				error instanceof QueryFailedError &&
 				(error.driverError as { code?: string }).code === "23505"
 			) {
-				throw new ConflictException("Dieser Benutzername ist nicht verfügbar.");
+				throw new ConflictException(t("auth.username.unavailable"));
 			}
 			throw error;
 		}
@@ -110,7 +111,7 @@ export class UsersService {
 		}
 
 		if (userPayload.name && isReservedName(userPayload.name)) {
-			throw new BadRequestException("Dieser Name ist nicht verfügbar.");
+			throw new BadRequestException(t("profile.name.unavailable"));
 		}
 
 		const { password, ...updates } = userPayload;

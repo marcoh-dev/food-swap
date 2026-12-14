@@ -1,8 +1,8 @@
-import { LOCATION_FAILED_MESSAGE } from "@food-swap/shared/messages";
 import { formatPlace } from "@food-swap/shared/places";
 import type { Place } from "@food-swap/shared/types";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	AccessibilityInfo,
 	ActivityIndicator,
@@ -32,9 +32,6 @@ type Props = {
 	ref?: (input: TextInputInstance | null) => void;
 };
 
-const LOCATION_BLOCKED_MESSAGE =
-	"Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.";
-
 function placeRegion(place: Place) {
 	return place.county.startsWith(place.state) ? place.county : `${place.county}, ${place.state}`;
 }
@@ -48,15 +45,16 @@ export function PlacePicker({
 	onSelect,
 	ref,
 }: Props) {
+	const { t } = useTranslation();
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const inputRef = useRef<TextInputInstance | null>(null);
 	const isOnline = useIsOnline();
 	const location = useCurrentPlace(onSelect);
 	const locationError =
 		location.error === "blocked"
-			? LOCATION_BLOCKED_MESSAGE
+			? t("places.locationBlocked")
 			: location.error === "failed"
-				? LOCATION_FAILED_MESSAGE
+				? t("places.locationFailed")
 				: null;
 	const { search, isOutdated, dimResults } = usePlaceSearch(query, { enabled: !selectedPlace });
 	const canSearch = !selectedPlace && query.trim().length >= MIN_PLACE_QUERY_LENGTH;
@@ -74,7 +72,7 @@ export function PlacePicker({
 
 	let results;
 	if (search.isError) {
-		results = <Text variant="muted">Orte konnten nicht geladen werden.</Text>;
+		results = <Text variant="muted">{t("places.loadError")}</Text>;
 	} else if (places.length > 0) {
 		// Results for an earlier text stay visible, so the list doesn't jump while typing; dimmed
 		// when the new ones take a while
@@ -106,20 +104,20 @@ export function PlacePicker({
 		);
 	} else if (search.fetchStatus === "paused") {
 		// Offline, TanStack pauses the search and continues it once back online
-		results = <Text variant="muted">Orte werden gesucht, sobald du wieder online bist.</Text>;
+		results = <Text variant="muted">{t("places.searchOffline")}</Text>;
 	} else if (search.isPending || isOutdated) {
 		// "Nothing found" only for the current text, not for an earlier one
 		results = <ActivityIndicator color={mutedForeground} />;
 	} else {
-		results = <Text variant="muted">Keinen Ort gefunden</Text>;
+		results = <Text variant="muted">{t("places.noneFound")}</Text>;
 	}
 
 	// The results come right below the field, before its description
 	return (
 		<TextField
-			label="Ort"
+			label={t("places.label")}
 			description={canSearch ? undefined : description}
-			placeholder="PLZ oder Ort"
+			placeholder={t("places.placeholder")}
 			ref={(input) => {
 				inputRef.current = input;
 				ref?.(input);
@@ -148,7 +146,7 @@ export function PlacePicker({
 								inputRef.current?.focus();
 							}}
 							accessibilityRole="button"
-							accessibilityLabel="Ort löschen"
+							accessibilityLabel={t("places.clear")}
 							hitSlop={{ top: 8, bottom: 8 }}
 							className="h-10 w-10 items-center justify-center"
 						>
@@ -163,7 +161,7 @@ export function PlacePicker({
 						onPress={() => void location.locate()}
 						disabled={!isOnline || location.isLocating}
 						accessibilityRole="button"
-						accessibilityLabel="Aktuellen Standort verwenden"
+						accessibilityLabel={t("places.useLocation")}
 						accessibilityState={{ disabled: !isOnline, busy: location.isLocating }}
 						hitSlop={{ top: 8, bottom: 8, right: 8 }}
 						className={cn(
@@ -194,7 +192,7 @@ export function PlacePicker({
 							size="sm"
 							onPress={() => void Linking.openSettings()}
 						>
-							<Text>Einstellungen öffnen</Text>
+							<Text>{t("common.openSettings")}</Text>
 						</Button>
 					) : null}
 				</View>

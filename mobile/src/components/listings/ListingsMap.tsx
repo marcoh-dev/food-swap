@@ -3,17 +3,25 @@ import {
 	type CameraRef,
 	type LngLatBounds,
 	Map,
-	Marker,
 	NativeUserLocation,
 } from "@maplibre/maplibre-react-native";
-import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Linking, StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import {
+	AccessibilityInfo,
+	ActivityIndicator,
+	type GestureResponderEvent,
+	Linking,
+	Platform,
+	View,
+} from "react-native";
 
+import { useListScrollLock } from "@/components/listings/ListScrollLock";
 import { MapAttribution } from "@/components/listings/MapAttribution";
 import { MapConsent } from "@/components/listings/MapConsent";
 import { MapMarkerPreview } from "@/components/listings/MapMarkerPreview";
+import { MapTomatoLayer } from "@/components/listings/MapTomatoLayer";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useMapConsent } from "@/hooks/useMapConsent";
@@ -21,7 +29,7 @@ import { useMapListings } from "@/hooks/useMapListings";
 import { useMapStyle } from "@/hooks/useMapStyle";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { getCurrentCoords, type LocationError } from "@/lib/currentPlace";
-import { formatListingCount } from "@/lib/listing";
+import { isInsideBounds } from "@/lib/mapBounds";
 import { zoomToFit } from "@/lib/mapZoom";
 
 // Germany: west, south, east, north
@@ -31,28 +39,16 @@ const GERMANY_PADDING = { top: 8, right: 8, bottom: 8, left: 8 };
 const LOCATED_ZOOM = 11;
 // Germany is taller than wide: a map of 4 by 5 shows it almost across the whole width
 const MAP_ASPECT_RATIO = 4 / 5;
-// The logo's tomato as a marker (134 × 119); the selected one is bigger
-const TOMATO_SIZE = { width: 34, height: 30 };
-const SELECTED_TOMATO_SIZE = { width: 44, height: 39 };
-// How long after a tomato tap the map ignores its own tap
-const MARKER_TAP_MS = 500;
-
-const LOCATION_BLOCKED_MESSAGE =
-	"Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.";
-
-// Not the shared message of the place field: the map has no field to type a place into
-const LOCATION_FAILED_MESSAGE =
-	"Standort konnte nicht ermittelt werden. Prüfe deine Standorteinstellungen und versuche es erneut.";
 
 /**
  * The offers on a map of Germany; "Meinen Standort zeigen" flies to the user's area. A tap on a
  * marker shows its offers at the bottom of the map.
  */
 export function ListingsMap() {
+	const { t } = useTranslation();
 	const foreground = useThemeColor("--foreground");
 	const cameraRef = useRef<CameraRef>(null);
-	// When a tomato was last tapped: the map gets the same tap, and mustn't close the preview then
-	const lastMarkerPressRef = useRef(0);
+	const setScrollLocked = useListScrollLock();
 	// The map's size, for the zoom at which all of Germany fits: zooming out stops there
 	const [mapSize, setMapSize] = useState<{ width: number; height: number }>();
 	const minZoom =
@@ -63,16 +59,13 @@ export function ListingsMap() {
 			mapSize.height - GERMANY_PADDING.top - GERMANY_PADDING.bottom,
 		);
 	const { hasAgreed, agree } = useMapConsent();
-	const { style: mapStyle, isUnavailable: isStyleUnavailable } = useMapStyle(hasAgreed === true);
+	const { style: mapStyle, isUnavailable: isStyleUnavailable } = useMapStyle(hasAgreed);
 	// MapLibre couldn't load the map; a later successful load (e.g. a new style) clears it
 	const [hasMapFailed, setHasMapFailed] = useState(false);
 	const [isMapLoaded, setIsMapLoaded] = useState(false);
 	const { data: markers, isPending: areMarkersPending } = useMapListings();
 	const isLoading =
-		hasAgreed === true &&
-		!isStyleUnavailable &&
-		!hasMapFailed &&
-		(!isMapLoaded || areMarkersPending);
+		hasAgreed && !isStyleUnavailable && !hasMapFailed && (!isMapLoaded || areMarkersPending);
 	const isEmpty = isMapLoaded && markers?.length === 0;
 	// The postal code, not the marker: after reloading, the preview shows the marker's new offers
 	// and closes if it's gone
@@ -82,13 +75,17 @@ export function ListingsMap() {
 	const [isLocating, setIsLocating] = useState(false);
 	// The blue dot only once location access is allowed, so the map doesn't ask by itself
 	const [showsUserLocation, setShowsUserLocation] = useState(false);
-	const [locationError, setLocationError] = useState<LocationError | null>(null);
+	// "outside": the position is outside Germany, where the map doesn't go
+	const [locationError, setLocationError] = useState<LocationError | "outside" | null>(null);
 	const locationErrorText =
 		locationError === "blocked"
-			? LOCATION_BLOCKED_MESSAGE
+			? t("places.locationBlocked")
 			: locationError === "failed"
-				? LOCATION_FAILED_MESSAGE
-				: null;
+				? // Not the place field's message: the map has no field to type a place into
+					t("listings.map.locationFailed")
+				: locationError === "outside"
+					? t("listings.map.locationOutside")
+					: null;
 
 	useEffect(() => {
 		if (locationErrorText) AccessibilityInfo.announceForAccessibility(locationErrorText);
@@ -104,12 +101,31 @@ export function ListingsMap() {
 			setLocationError(result.error);
 			return;
 		}
+		const { longitude, latitude } = result.coords;
+		// The map's centre can't leave Germany (maxBounds): it would stop at the edge, often in a
+		// neighbouring country and without the user's position on screen
+		if (!isInsideBounds(GERMANY_BOUNDS, longitude, latitude)) {
+			setLocationError("outside");
+			return;
+		}
 		setShowsUserLocation(true);
-		cameraRef.current?.flyTo({
-			center: [result.coords.longitude, result.coords.latitude],
-			zoom: LOCATED_ZOOM,
-		});
+		cameraRef.current?.flyTo({ center: [longitude, latitude], zoom: LOCATED_ZOOM });
 	}
+
+	// Android: the list scrolls as soon as a finger moves up or down, even on the map, so the map
+	// and the page both moved and the map hardly zoomed. While touched, the list holds still.
+	// iOS gives the map the gesture by itself.
+	const touchProps =
+		Platform.OS === "android" && setScrollLocked
+			? {
+					onTouchStart: () => setScrollLocked(true),
+					onTouchEnd: ({ nativeEvent }: GestureResponderEvent) => {
+						// Pinching lifts one finger after the other: only the last one ends the touch
+						if (nativeEvent.touches.length === 0) setScrollLocked(false);
+					},
+					onTouchCancel: () => setScrollLocked(false),
+				}
+			: undefined;
 
 	function showGermany() {
 		cameraRef.current?.fitBounds(GERMANY_BOUNDS, { padding: GERMANY_PADDING });
@@ -121,6 +137,7 @@ export function ListingsMap() {
 				// Muted while the map's style loads
 				className="overflow-hidden rounded-xl border border-border bg-muted"
 				style={{ aspectRatio: MAP_ASPECT_RATIO }}
+				{...touchProps}
 				onLayout={({ nativeEvent }) =>
 					setMapSize({
 						width: nativeEvent.layout.width,
@@ -146,10 +163,7 @@ export function ListingsMap() {
 							setIsMapLoaded(true);
 						}}
 						// A tap on the map beside the tomatoes closes the preview
-						onPress={() => {
-							if (Date.now() - lastMarkerPressRef.current < MARKER_TAP_MS) return;
-							setSelectedPostalCode(null);
-						}}
+						onPress={() => setSelectedPostalCode(null)}
 					>
 						<Camera
 							ref={cameraRef}
@@ -158,45 +172,21 @@ export function ListingsMap() {
 							// The map's centre stays in Germany, so it can't be moved to another country
 							maxBounds={GERMANY_BOUNDS}
 						/>
-						{markers?.map((marker) => {
-							const isSelected = marker.postalCode === selectedPostalCode;
-							return (
-								<Marker
-									key={marker.postalCode}
-									id={marker.postalCode}
-									lngLat={[marker.lng, marker.lat]}
-									// A second tap on the same marker closes the preview
-									onPress={() => {
-										lastMarkerPressRef.current = Date.now();
-										setSelectedPostalCode(
-											isSelected ? null : marker.postalCode,
-										);
-									}}
-								>
-									<View
-										accessible
-										accessibilityRole="button"
-										accessibilityLabel={`${formatListingCount(marker.listings.length)} in ${marker.postalCode}`}
-										accessibilityState={{ selected: isSelected }}
-										// The number on the tomato's red body, below the stem
-										className="items-center justify-center pt-[20%]"
-										style={isSelected ? SELECTED_TOMATO_SIZE : TOMATO_SIZE}
-									>
-										<Image
-											source={require("@/assets/images/logo.svg")}
-											contentFit="contain"
-											style={StyleSheet.absoluteFill}
-										/>
-										{/* Like in #179: a number only when several offers share the tomato */}
-										{marker.listings.length > 1 && (
-											<Text className="font-semibold text-xs text-white">
-												{marker.listings.length}
-											</Text>
-										)}
-									</View>
-								</Marker>
-							);
-						})}
+						{markers && (
+							<MapTomatoLayer
+								markers={markers}
+								selectedPostalCode={selectedPostalCode}
+								// A second tap on the same tomato closes the preview
+								onPress={(postalCode) =>
+									setSelectedPostalCode((selected) =>
+										selected === postalCode ? null : postalCode,
+									)
+								}
+								onZoomTo={(center, zoom) =>
+									cameraRef.current?.flyTo({ center, zoom })
+								}
+							/>
+						)}
 						{showsUserLocation && <NativeUserLocation />}
 					</Map>
 				)}
@@ -208,7 +198,7 @@ export function ListingsMap() {
 						<ActivityIndicator
 							size="large"
 							color={foreground}
-							accessibilityLabel="Karte wird geladen"
+							accessibilityLabel={t("listings.map.loading")}
 						/>
 					</View>
 				)}
@@ -216,7 +206,7 @@ export function ListingsMap() {
 					<View pointerEvents="none" className="absolute inset-x-0 bottom-3 items-center">
 						<View className="rounded-full bg-background/90 px-3 py-1 shadow-sm">
 							<Text className="text-body-small text-foreground">
-								Gerade gibt es keine Angebote.
+								{t("listings.empty")}
 							</Text>
 						</View>
 					</View>
@@ -224,11 +214,11 @@ export function ListingsMap() {
 				{(isStyleUnavailable || hasMapFailed) && (
 					<View className="absolute inset-0 items-center justify-center bg-muted p-6">
 						<Text variant="muted" className="text-center">
-							Karte aktuell nicht verfügbar
+							{t("listings.map.unavailable")}
 						</Text>
 					</View>
 				)}
-				{hasAgreed === false && <MapConsent onAgree={agree} />}
+				{!hasAgreed && <MapConsent onAgree={agree} />}
 				{/* The credits and buttons only with the map */}
 				{hasAgreed && (
 					<>
@@ -253,7 +243,7 @@ export function ListingsMap() {
 								variant="outline"
 								size="icon"
 								className="dark:bg-card-button"
-								accessibilityLabel="Meinen Standort zeigen"
+								accessibilityLabel={t("listings.map.showMyLocation")}
 								accessibilityState={{ busy: isLocating }}
 								disabled={isLocating}
 								onPress={() => void showMyArea()}
@@ -273,7 +263,7 @@ export function ListingsMap() {
 								variant="outline"
 								size="icon"
 								className="dark:bg-card-button"
-								accessibilityLabel="Ganz Deutschland zeigen"
+								accessibilityLabel={t("listings.map.showGermany")}
 								onPress={showGermany}
 							>
 								<SymbolView
@@ -296,7 +286,7 @@ export function ListingsMap() {
 							size="sm"
 							onPress={() => void Linking.openSettings()}
 						>
-							<Text>Einstellungen öffnen</Text>
+							<Text>{t("common.openSettings")}</Text>
 						</Button>
 					) : null}
 				</View>

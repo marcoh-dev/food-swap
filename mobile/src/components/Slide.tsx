@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Image, Text, View } from "react-native";
 
 /** The slide's height without text: its padding around the text block (py-2). */
@@ -29,8 +30,15 @@ export default function Slide({
 	position,
 	total,
 }: Props) {
+	const { t } = useTranslation();
 	// One element for screen readers, with the position first, so it's clear there are more cards
-	const label = [`Karte ${position} von ${total}`, title.replace(/\n/g, " "), body, source]
+	const sourceText = source ? t("about.slides.source", { source }) : undefined;
+	const label = [
+		t("about.slides.position", { position, total }),
+		title.replace(/\n/g, " "),
+		body,
+		sourceText,
+	]
 		.filter(Boolean)
 		.join(". ");
 
@@ -62,7 +70,7 @@ export default function Slide({
 					<Text className="text-highlight-foreground">{body}</Text>
 					{source ? (
 						<Text className="text-xs text-highlight-muted-foreground">
-							Quelle: {source}
+							{sourceText}
 						</Text>
 					) : null}
 				</View>

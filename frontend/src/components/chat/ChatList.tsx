@@ -4,6 +4,7 @@ import { formatChatListTime } from "@food-swap/shared/dates";
 import type { ChatListItem } from "@food-swap/shared/types";
 import { cn } from "cn";
 import { CircleAlertIcon, MessagesSquareIcon } from "lucide-react";
+import { useT } from "next-i18next/client";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -25,12 +26,14 @@ type ChatListProps = {
 };
 
 export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: ChatListProps) {
+	const { t } = useT();
+
 	if (!chats && error) {
 		return (
 			<div className="grid gap-3 p-4">
 				<Alert variant="destructive">
 					<CircleAlertIcon />
-					<AlertTitle>Etwas ist schiefgelaufen</AlertTitle>
+					<AlertTitle>{t("common.somethingWrong")}</AlertTitle>
 					<AlertDescription>{error}</AlertDescription>
 				</Alert>
 				<Button
@@ -39,7 +42,7 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 					className="justify-self-start"
 					onClick={onRetry}
 				>
-					Erneut versuchen
+					{t("common.retry")}
 				</Button>
 			</div>
 		);
@@ -54,10 +57,8 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 					<EmptyMedia variant="icon">
 						<MessagesSquareIcon />
 					</EmptyMedia>
-					<EmptyTitle>Du hast noch keine Chats</EmptyTitle>
-					<EmptyDescription>
-						Schreib jemandem über ein Angebot. Der Chat erscheint dann hier.
-					</EmptyDescription>
+					<EmptyTitle>{t("chats.empty.title")}</EmptyTitle>
+					<EmptyDescription>{t("chats.empty.text")}</EmptyDescription>
 				</EmptyHeader>
 			</Empty>
 		);
@@ -86,7 +87,7 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 							>
 								{chat.unread && (
 									<span className="size-2 shrink-0 rounded-full bg-primary">
-										<span className="sr-only">Ungelesen:</span>
+										<span className="sr-only">{t("chats.unread")}:</span>
 									</span>
 								)}
 								<span
@@ -96,7 +97,7 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 										!chat.otherName && "text-muted-foreground",
 									)}
 								>
-									{chat.otherName ?? "Gelöschtes Konto"}
+									{chat.otherName ?? t("common.deletedAccount")}
 								</span>
 							</span>
 							<span className="shrink-0 text-xs text-muted-foreground">
@@ -104,7 +105,7 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 							</span>
 						</span>
 						<span className="truncate text-muted-foreground">
-							{chat.listingTitle ?? "Gelöschtes Angebot"}
+							{chat.listingTitle ?? t("common.deletedListing")}
 						</span>
 						{chat.lastMessage && (
 							<span className={cn("truncate", chat.unread && "font-bold")}>
@@ -119,8 +120,9 @@ export function ChatList({ chats, error, selectedChatId, onSelect, onRetry }: Ch
 }
 
 function ChatListSkeleton() {
+	const { t } = useT();
 	return (
-		<ul aria-busy="true" aria-label="Chats werden geladen">
+		<ul aria-busy="true" aria-label={t("chats.loading")}>
 			{[0, 1, 2].map((index) => (
 				<li key={index} className="grid gap-2 border-b px-4 py-3">
 					<Skeleton className="h-3 w-1/2" />

@@ -1,10 +1,11 @@
 "use client";
 
-import { LOCATION_FAILED_MESSAGE, MISSING_PLACE_MESSAGE } from "@food-swap/shared/messages";
+import { i18n } from "@food-swap/shared/i18n";
 import { formatPlace, roundCoordinate } from "@food-swap/shared/places";
 import type { Place } from "@food-swap/shared/types";
 import { cn } from "cn";
 import { LocateFixedIcon, MapPinIcon, XIcon } from "lucide-react";
+import { useT } from "next-i18next/client";
 import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 
 import { findNearestPlaceAction, searchPlacesAction } from "@/app/actions";
@@ -46,8 +47,8 @@ function optionId(listId: string, place: Place) {
 
 function resultsMessage(count: number, error?: string) {
 	if (error) return error;
-	if (count === 0) return "Keinen Ort gefunden";
-	return count === 1 ? "1 Ort gefunden" : `${count} Orte gefunden`;
+	if (count === 0) return i18n.t("places.noneFound");
+	return i18n.t("places.found", { count });
 }
 
 export default function PlaceCombobox({
@@ -59,7 +60,7 @@ export default function PlaceCombobox({
 	"aria-describedby": ariaDescribedBy,
 	valueKey = "id",
 	defaultPlace = null,
-	placeholder = "Ort oder PLZ",
+	placeholder,
 	withPostalCode = false,
 	useFirstSuggestion = false,
 	required = false,
@@ -67,6 +68,7 @@ export default function PlaceCombobox({
 	onPlaceChange,
 	onQueryChange,
 }: Props) {
+	const { t } = useT();
 	const inputId = useId();
 	const listId = useId();
 	const hintId = useId();
@@ -101,8 +103,8 @@ export default function PlaceCombobox({
 		!selectedPlace && (required || (requireSelection && trimmedQuery !== ""));
 
 	useEffect(() => {
-		inputRef.current?.setCustomValidity(isMissingSelection ? MISSING_PLACE_MESSAGE : "");
-	}, [isMissingSelection]);
+		inputRef.current?.setCustomValidity(isMissingSelection ? t("places.missing") : "");
+	}, [isMissingSelection, t]);
 
 	useEffect(() => {
 		if (!isOpen || !canSearch) return;
@@ -192,13 +194,13 @@ export default function PlaceCombobox({
 
 	function failLocating() {
 		cancelLocating();
-		setLocationError(LOCATION_FAILED_MESSAGE);
+		setLocationError(t("places.locationFailed"));
 	}
 
 	function locateUser() {
 		if (isLocating) return;
 		if (!navigator.geolocation) {
-			setLocationError(LOCATION_FAILED_MESSAGE);
+			setLocationError(t("places.locationFailed"));
 			return;
 		}
 
@@ -218,7 +220,7 @@ export default function PlaceCombobox({
 				if (locationAttemptRef.current !== attempt) return;
 				setIsLocating(false);
 				if (response.data) selectPlace(response.data);
-				else setLocationError(LOCATION_FAILED_MESSAGE);
+				else setLocationError(t("places.locationFailed"));
 			},
 			() => {
 				if (locationAttemptRef.current === attempt) failLocating();
@@ -277,7 +279,7 @@ export default function PlaceCombobox({
 									ariaDescribedBy ? `${hintId} ${ariaDescribedBy}` : hintId
 								}
 								autoComplete="off"
-								placeholder={placeholder}
+								placeholder={placeholder ?? t("places.placeholder")}
 								value={query}
 								onChange={(event) => {
 									changeQuery(event.target.value);
@@ -297,8 +299,8 @@ export default function PlaceCombobox({
 										type="button"
 										size="icon-xs"
 										onClick={clearQuery}
-										aria-label="Ort löschen"
-										title="Ort löschen"
+										aria-label={t("places.clear")}
+										title={t("places.clear")}
 									>
 										<XIcon />
 									</InputGroupButton>
@@ -308,8 +310,8 @@ export default function PlaceCombobox({
 									size="icon-xs"
 									onClick={locateUser}
 									aria-busy={isLocating}
-									aria-label="Aktuellen Standort verwenden"
-									title="Aktuellen Standort verwenden"
+									aria-label={t("places.useLocation")}
+									title={t("places.useLocation")}
 								>
 									{isLocating ? <Spinner /> : <LocateFixedIcon />}
 								</InputGroupButton>
@@ -337,7 +339,7 @@ export default function PlaceCombobox({
 						<ul
 							id={listId}
 							role="listbox"
-							aria-label={label ?? "Orte"}
+							aria-label={label ?? t("places.listLabel")}
 							// Results for an earlier text stay visible, dimmed when the new ones take a while
 							className={cn(
 								"no-scrollbar max-h-72 overflow-y-auto",
@@ -371,7 +373,7 @@ export default function PlaceCombobox({
 				</PopoverContent>
 			</Popover>
 			<span id={hintId} className="sr-only">
-				Mindestens {MIN_QUERY_LENGTH} Zeichen eingeben, dann einen Ort aus der Liste wählen.
+				{t("places.minLength", { min: MIN_QUERY_LENGTH })}
 			</span>
 			<span role="status" className="sr-only">
 				{canSearch && isLoaded ? resultsMessage(result.places.length, result.error) : ""}

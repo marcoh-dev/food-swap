@@ -1,15 +1,24 @@
-"use client";
-
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 
-export default function NotFound() {
+import { getT } from "@/lib/i18n.server";
+
+export async function generateMetadata(): Promise<Metadata> {
+	const { t } = await getT();
+	return { title: t("profile.notFound.title") };
+}
+
+export default async function NotFound() {
+	const { t } = await getT();
+
 	return (
 		<div>
-			<h1>Diesen User scheint es nicht zu geben…</h1>
+			<h1>{t("profile.notFound.title")}</h1>
+			<p>{t("profile.notFound.text")}</p>
 			<Link href="/listings" className="inline-flex items-center gap-1">
-				<ArrowRightIcon className="size-4" />
-				Zur Startseite
+				<ArrowLeftIcon className="size-4" />
+				{t("listings.notFound.back")}
 			</Link>
 		</div>
 	);

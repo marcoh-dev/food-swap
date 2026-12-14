@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Stack, usePreventRemove } from "expo-router";
 import { useState } from "react";
 import { Controller, type DefaultValues, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { Alert, Keyboard, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
@@ -44,15 +45,6 @@ type Props = {
 	isError: boolean;
 };
 
-const LABELS = {
-	title: "Titel",
-	description: "Beschreibung",
-	placeId: "Ort",
-	categoryId: "Kategorie",
-	type: "Ich möchte …",
-	endDate: "Verfügbar bis",
-};
-
 export function ListingForm({
 	defaultValues,
 	defaultPlace,
@@ -67,6 +59,15 @@ export function ListingForm({
 	isSaving,
 	isError,
 }: Props) {
+	const { t } = useTranslation();
+	const labels = {
+		title: t("listings.form.title"),
+		description: t("listings.form.description"),
+		placeId: t("places.label"),
+		categoryId: t("listings.form.category"),
+		type: t("listings.form.type"),
+		endDate: t("listings.form.endDate"),
+	};
 	const isOnline = useIsOnline();
 	const categoriesQuery = useCategories();
 	const tagsQuery = useTags();
@@ -81,7 +82,7 @@ export function ListingForm({
 	const [photos, setPhotos] = useState(initialPhotos);
 
 	const { scrollProps, fieldProps, inputRef, focusFirstError, scrollToTop } =
-		useFirstErrorFocus(LABELS);
+		useFirstErrorFocus(labels);
 	const form = useForm<ListingFormValues>({
 		resolver: zodResolver(createListingSchema(originalEndDate)),
 		defaultValues,
@@ -103,9 +104,9 @@ export function ListingForm({
 	// Closing with X, the iOS swipe or Android back asks first when something was entered
 	const disablePrevention = usePreventRemove(hasChanges && !isLeaving, ({ repeat }) => {
 		Alert.alert(discardTitle, discardMessage, [
-			{ text: "Weiter bearbeiten", style: "cancel" },
+			{ text: t("common.keepEditing"), style: "cancel" },
 			{
-				text: "Verwerfen",
+				text: t("common.discard"),
 				style: "destructive",
 				onPress: () => {
 					photos.forEach(discardPhoto);
@@ -169,14 +170,14 @@ export function ListingForm({
 			>
 				{isOnline && isError && <ServerErrorNotice message={errorMessage} />}
 				{(categoriesQuery.isError || tagsQuery.isError) && (
-					<ServerErrorNotice message="Teile des Formulars konnten nicht geladen werden.">
+					<ServerErrorNotice message={t("listings.form.partsLoadError")}>
 						<Button
 							variant="outline"
 							className="self-start"
 							disabled={categoriesQuery.isFetching || tagsQuery.isFetching}
 							onPress={retryLoading}
 						>
-							<Text>Erneut versuchen</Text>
+							<Text>{t("common.retry")}</Text>
 						</Button>
 					</ServerErrorNotice>
 				)}
@@ -187,8 +188,8 @@ export function ListingForm({
 						render={({ field, fieldState }) => (
 							<TextField
 								ref={inputRef("title")}
-								label={LABELS.title}
-								placeholder="Tomaten"
+								label={labels.title}
+								placeholder={t("listings.form.titlePlaceholder")}
 								value={field.value}
 								onChangeText={field.onChange}
 								onBlur={field.onBlur}
@@ -204,8 +205,8 @@ export function ListingForm({
 						render={({ field, fieldState }) => (
 							<TextField
 								ref={inputRef("description")}
-								label={LABELS.description}
-								placeholder="3 Tomaten von meiner Ernte …"
+								label={labels.description}
+								placeholder={t("listings.form.descriptionPlaceholder")}
 								multiline={true}
 								value={field.value}
 								onChangeText={field.onChange}
@@ -252,17 +253,17 @@ export function ListingForm({
 						render={({ field, fieldState }) =>
 							// Like the tags: a short text instead of an empty select
 							categories.length === 0 ? (
-								<FormField label={LABELS.categoryId}>
+								<FormField label={labels.categoryId}>
 									<Text variant="muted">
 										{categoriesQuery.isError
-											? "Kategorien konnten nicht geladen werden."
-											: "Kategorien werden geladen …"}
+											? t("listings.form.categoriesLoadError")
+											: t("listings.form.categoriesLoading")}
 									</Text>
 								</FormField>
 							) : (
 								<Select
-									label={LABELS.categoryId}
-									placeholder="Kategorie wählen"
+									label={labels.categoryId}
+									placeholder={t("listings.filter.chooseCategory")}
 									options={categories.map((item) => ({
 										value: item.id,
 										label: item.name,
@@ -279,11 +280,11 @@ export function ListingForm({
 					name="tagIds"
 					control={form.control}
 					render={({ field }) => (
-						<FormField label="Tags">
+						<FormField label={t("listings.tags.label")}>
 							{tagsQuery.isPending ? (
-								<Text variant="muted">Tags werden geladen …</Text>
+								<Text variant="muted">{t("listings.form.tagsLoading")}</Text>
 							) : tags.length === 0 && tagsQuery.isError ? (
-								<Text variant="muted">Tags konnten nicht geladen werden.</Text>
+								<Text variant="muted">{t("listings.form.tagsLoadError")}</Text>
 							) : (
 								<TagSelect
 									tags={tags}
@@ -300,10 +301,10 @@ export function ListingForm({
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<RadioGroup
-								label={LABELS.type}
+								label={labels.type}
 								options={[
-									{ value: "swap", label: "tauschen" },
-									{ value: "giveaway", label: "verschenken" },
+									{ value: "swap", label: t("listings.form.typeSwap") },
+									{ value: "giveaway", label: t("listings.form.typeGiveaway") },
 								]}
 								value={field.value ?? ""}
 								onValueChange={field.onChange}
@@ -318,7 +319,7 @@ export function ListingForm({
 						control={form.control}
 						render={({ field, fieldState }) => (
 							<EndDatePicker
-								label={LABELS.endDate}
+								label={labels.endDate}
 								value={field.value}
 								onChange={field.onChange}
 								error={fieldState.error?.message}
