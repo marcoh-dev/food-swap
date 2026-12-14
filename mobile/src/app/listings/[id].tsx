@@ -9,11 +9,11 @@ import { badgeStatuses } from "@food-swap/shared/listing-status";
 import { formatPlace } from "@food-swap/shared/places";
 import type { PaginatedListingsResponse } from "@food-swap/shared/types";
 import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Platform, RefreshControl, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, RefreshControl, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
@@ -36,6 +36,7 @@ import { useListing } from "@/hooks/useListing";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { LISTING_TYPE_ICONS } from "@/lib/listing";
 import { HOME_ROUTE } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 
 export default function ListingDetail() {
 	const { t } = useTranslation();
@@ -233,6 +234,33 @@ export default function ListingDetail() {
 						>
 							{formatPlace(place)}
 						</MetaRow>
+						{isOwner ? (
+							<Link href="/me" asChild>
+								<Pressable
+									accessibilityRole="link"
+									accessibilityLabel={`${t("listings.detail.offeredBy")} ${ownerName}`}
+								>
+									{({ pressed }) => (
+										<View className={cn(pressed && "opacity-70")}>
+											<MetaRow
+												icon={{ ios: "person", android: "person" }}
+												color={mutedForeground}
+											>
+												{ownerName}
+											</MetaRow>
+										</View>
+									)}
+								</Pressable>
+							</Link>
+						) : (
+							<MetaRow
+								icon={{ ios: "person", android: "person" }}
+								color={mutedForeground}
+								accessibilityLabel={`${t("listings.detail.offeredBy")} ${ownerName}`}
+							>
+								{ownerName}
+							</MetaRow>
+						)}
 						<MetaRow
 							icon={{ ios: "calendar", android: "calendar_today" }}
 							color={mutedForeground}
@@ -279,10 +307,6 @@ export default function ListingDetail() {
 
 					<Text>{listing.description}</Text>
 
-					<Text variant="muted">
-						{t("listings.detail.offeredBy")} {ownerName}
-					</Text>
-
 					{isOwner && (
 						<ListingOwnerActions
 							listing={listing}
@@ -321,13 +345,19 @@ function MetaRow({
 	icon,
 	color,
 	children,
+	accessibilityLabel,
 }: {
 	icon: SymbolViewProps["name"];
 	color: string | undefined;
 	children: string;
+	accessibilityLabel?: string;
 }) {
 	return (
-		<View className="flex-row items-center gap-2">
+		<View
+			className="flex-row items-center gap-2"
+			accessible
+			accessibilityLabel={accessibilityLabel ?? children}
+		>
 			<SymbolView name={icon} size={16} tintColor={color} />
 			<Text variant="muted" className="flex-1">
 				{children}
