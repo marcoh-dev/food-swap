@@ -60,6 +60,8 @@ type Props = {
 	onRefresh?: () => Promise<unknown>;
 	/** Shows "Bearbeiten", the status menu and deleting under each listing (the owner's own list) */
 	showOwnerActions?: boolean;
+	/** The list's heading, e.g. "Meine Angebote"; the sorting menu then sits on its right as a symbol */
+	title?: string;
 };
 
 // Room for the spinner, the offline text or the error text with its button
@@ -92,6 +94,7 @@ export function ListingsList({
 	userId,
 	onRefresh,
 	showOwnerActions,
+	title,
 }: Props) {
 	const { t } = useTranslation();
 	const [sort, setSort] = useState<SortOption>("newest");
@@ -310,6 +313,16 @@ export function ListingsList({
 						<ListScrollLockContext value={setScrollLocked}>
 							{header}
 						</ListScrollLockContext>
+						{title !== undefined && (
+							<View className="mt-6 -mb-2 flex-row items-center justify-between">
+								<Text variant="h2" className="flex-1 font-heading text-section">
+									{title}
+								</Text>
+								{data && total !== 0 && (
+									<SortingMenu sort={sort} onSortChange={changeSort} compact />
+								)}
+							</View>
+						)}
 						{errorNotice}
 						{data && (
 							<View
@@ -334,7 +347,7 @@ export function ListingsList({
 									)}
 								>
 									{/* Nothing to sort without listings; the count stays (e.g. "0 Ergebnisse") */}
-									{total !== 0 && (
+									{!title && total !== 0 && (
 										<SortingMenu sort={sort} onSortChange={changeSort} />
 									)}
 								</View>

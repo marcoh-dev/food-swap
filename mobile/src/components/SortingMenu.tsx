@@ -14,9 +14,10 @@ import { Text } from "@/components/ui/text";
 type Props = {
 	sort: SortOption;
 	onSortChange: (sort: SortOption) => void;
+	compact?: boolean;
 };
 
-export function SortingMenu({ sort, onSortChange }: Props) {
+export function SortingMenu({ sort, compact, onSortChange }: Props) {
 	// The radio group only knows strings; its values are the SortOptions below
 	function handleSortChange(value: string) {
 		onSortChange(value as SortOption);
@@ -24,7 +25,7 @@ export function SortingMenu({ sort, onSortChange }: Props) {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<SortingMenuButton sort={sort} />
+				<SortingMenuButton sort={sort} compact={compact} />
 			</DropdownMenuTrigger>
 
 			<DropdownMenuContent align="end">

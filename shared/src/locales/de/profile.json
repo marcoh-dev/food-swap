@@ -7,6 +7,12 @@
 		"placeholder": "z. B. Tomato"
 	},
 	"title": "Profil",
+	"settings": {
+		"title": "Einstellungen",
+		"account": "Mein Konto",
+		"personalInfo": "Persönliche Informationen"
+	},
+	"memberSince": "Dabei seit {{year}}",
 	"ofUser": "Profil von {{name}}",
 	"edit": "Profil bearbeiten",
 	"noName": "Kein Profilname vergeben.",
