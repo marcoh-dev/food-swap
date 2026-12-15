@@ -22,7 +22,8 @@ export class SavedListingsService {
 	/**
 	 * The user's saved listings. Deactivated and expired ones stay (shown greyed out), so a favourite
 	 * doesn't silently disappear; pending ones are left out until they're approved. "newest" means
-	 * newest saved; "endingSoon" puts expired listings last.
+	 * newest saved; "endingSoon" puts the running listings first, soonest end first, then the expired
+	 * ones, most recently ended first.
 	 */
 	async findAll(
 		query: PaginationQueryDto,
@@ -42,9 +43,15 @@ export class SavedListingsService {
 		if (sort === "endingSoon") {
 			builder
 				.addSelect(`"listing"."endDate" <= :now`, "expired")
+				// Only set for running listings, so only they are sorted by it
+				.addSelect(
+					`CASE WHEN "listing"."endDate" > :now THEN "listing"."endDate" END`,
+					"running_end",
+				)
 				.setParameter("now", new Date())
 				.orderBy("expired", "ASC")
-				.addOrderBy("listing.endDate", "ASC");
+				.addOrderBy("running_end", "ASC")
+				.addOrderBy("listing.endDate", "DESC");
 		}
 
 		builder
