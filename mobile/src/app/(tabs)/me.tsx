@@ -5,6 +5,7 @@ import { ActivityIndicator, View } from "react-native";
 
 import { ListingsList } from "@/components/listings/ListingsList";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { RequireLogin } from "@/components/RequireLogin";
 import { Screen } from "@/components/Screen";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
@@ -14,7 +15,6 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useUser } from "@/hooks/useUser";
-import { ProfileHeader } from "@/components/profile/ProfileHeader";
 
 export default function Profile() {
 	return (

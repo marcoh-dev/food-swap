@@ -1,10 +1,11 @@
-import { Text } from "@/components/ui/text";
-import { cn } from "@/lib/utils";
 import { TIME_ZONE } from "@food-swap/shared/dates";
 import type { User } from "@food-swap/shared/types";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+
+import { Text } from "@/components/ui/text";
+import { cn } from "@/lib/utils";
 
 const OPTICAL_OFFSET: Record<string, string> = {
 	J: "-translate-x-[2px]",
