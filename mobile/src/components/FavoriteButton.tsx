@@ -25,7 +25,7 @@ export function FavoriteButton({ listingId, size = 16, className }: Props) {
 	const { mutate } = useToggleFavorite();
 	const foreground = useThemeColor("--foreground");
 	const primary = useThemeColor("--primary");
-	const isFavorite = favoriteIds.has(listingId);
+	const isFavorite = favoriteIds?.has(listingId) ?? false;
 
 	return (
 		<Pressable

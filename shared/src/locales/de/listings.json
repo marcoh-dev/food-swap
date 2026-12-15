@@ -57,7 +57,8 @@
 	"sort": {
 		"newest": "Neueste zuerst",
 		"endingSoon": "Endet bald",
-		"nearest": "Entfernung"
+		"nearest": "Entfernung",
+		"lastSaved": "Zuletzt gemerkt"
 	},
 	"photoMoves": {
 		"forward": "Nach vorne verschieben",
@@ -138,7 +139,8 @@
 		"roleDescription": "verschiebbares Foto"
 	},
 	"favorite": {
-		"label": "Merken"
+		"label": "Merken",
+		"empty": "Noch keine Favoriten. Tippe bei einem Angebot auf die Tomate, um es dir zu merken."
 	},
 	"owner": {
 		"edit": "Bearbeiten",

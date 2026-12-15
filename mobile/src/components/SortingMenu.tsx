@@ -15,9 +15,10 @@ type Props = {
 	sort: SortOption;
 	onSortChange: (sort: SortOption) => void;
 	compact?: boolean;
+	labels?: Record<SortOption, string>;
 };
 
-export function SortingMenu({ sort, compact, onSortChange }: Props) {
+export function SortingMenu({ sort, compact, labels = SORT_LABELS, onSortChange }: Props) {
 	// The radio group only knows strings; its values are the SortOptions below
 	function handleSortChange(value: string) {
 		onSortChange(value as SortOption);
@@ -25,14 +26,14 @@ export function SortingMenu({ sort, compact, onSortChange }: Props) {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<SortingMenuButton sort={sort} compact={compact} />
+				<SortingMenuButton sort={sort} compact={compact} labels={labels} />
 			</DropdownMenuTrigger>
 
 			<DropdownMenuContent align="end">
 				<DropdownMenuRadioGroup value={sort} onValueChange={handleSortChange}>
 					{SORT_OPTIONS.map((option) => (
 						<DropdownMenuRadioItem key={option} value={option}>
-							<Text>{SORT_LABELS[option]}</Text>
+							<Text>{labels[option]}</Text>
 						</DropdownMenuRadioItem>
 					))}
 				</DropdownMenuRadioGroup>

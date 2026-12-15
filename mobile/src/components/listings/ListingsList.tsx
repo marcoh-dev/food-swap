@@ -1,6 +1,7 @@
 import { getDaysUntil } from "@food-swap/shared/dates";
 import { formatListingCount } from "@food-swap/shared/listing-count";
 import { badgeStatuses } from "@food-swap/shared/listing-status";
+import { FAVORITES_SORT_LABELS } from "@food-swap/shared/sorting";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
 import { Link, router, useNavigation } from "expo-router";
 import type {
@@ -32,6 +33,7 @@ import { SortingMenu } from "@/components/SortingMenu";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useFavoriteIds } from "@/hooks/useFavoriteIds";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -59,6 +61,8 @@ type Props = {
 	countAboveSort?: boolean;
 	/** Shows only this user's listings (on the profile), instead of the offers */
 	userId?: string;
+	/** Shows the user's Favoriten instead of the offers, newest saved first */
+	favorites?: boolean;
 	/** Also called on pull to refresh, e.g. to reload the profile above the list */
 	onRefresh?: () => Promise<unknown>;
 	/** Shows "Bearbeiten", the status menu and deleting under each listing (the owner's own list) */
@@ -95,6 +99,7 @@ export function ListingsList({
 	formatCount = formatListingCount,
 	countAboveSort,
 	userId,
+	favorites,
 	onRefresh,
 	showOwnerActions,
 	title,
@@ -108,14 +113,25 @@ export function ListingsList({
 		isError,
 		isFetching,
 		reload,
-		listings,
+		listings: loadedListings,
 		fetchNextPage,
 		hasNextPage,
 		isPlaceholderData,
 		isFetchingNextPage,
 		isFetchNextPageError,
-	} = useListings({ sort, term, place, category, userId });
-	const total = data?.pages[0]?.meta.total;
+	} = useListings({ sort, term, place, category, userId, favorites });
+	const sortLabels = favorites ? FAVORITES_SORT_LABELS : undefined;
+	const favoriteIds = useFavoriteIds();
+	// A listing removed from the Favoriten disappears right away, before the list has reloaded
+	const listings =
+		favorites && favoriteIds
+			? loadedListings.filter(({ id }) => favoriteIds.has(id))
+			: loadedListings;
+	const loadedTotal = data?.pages[0]?.meta.total;
+	const total =
+		loadedTotal === undefined
+			? undefined
+			: loadedTotal - (loadedListings.length - listings.length);
 	const { isLoggedIn } = useAuth();
 	const { data: currentUser } = useCurrentUser({ enabled: isLoggedIn });
 
@@ -324,7 +340,12 @@ export function ListingsList({
 									{title}
 								</Text>
 								{data && total !== 0 && (
-									<SortingMenu sort={sort} onSortChange={changeSort} compact />
+									<SortingMenu
+										sort={sort}
+										labels={sortLabels}
+										onSortChange={changeSort}
+										compact
+									/>
 								)}
 							</View>
 						)}
@@ -353,7 +374,11 @@ export function ListingsList({
 								>
 									{/* Nothing to sort without listings; the count stays (e.g. "0 Ergebnisse") */}
 									{!title && total !== 0 && (
-										<SortingMenu sort={sort} onSortChange={changeSort} />
+										<SortingMenu
+											sort={sort}
+											labels={sortLabels}
+											onSortChange={changeSort}
+										/>
 									)}
 								</View>
 							</View>
@@ -379,7 +404,7 @@ export function ListingsList({
 					/>
 				}
 				renderItem={({ item }) => {
-					// Only happens in "Meine Angebote": the other lists show active offers only
+					// Only in "Meine Angebote" and the Favoriten: the other lists show active offers only
 					const unavailable =
 						item.status === "deactivated" ||
 						getDaysUntil(item.endDate, new Date(dataUpdatedAt)) < 0;

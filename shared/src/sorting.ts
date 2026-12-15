@@ -20,3 +20,9 @@ export function sortOptions(hasPlace: boolean): SortOption[] {
 export function parseSort(value: string | string[] | undefined, hasPlace: boolean): SortOption {
 	return sortOptions(hasPlace).find((option) => option === value) ?? "newest";
 }
+
+/** The labels in the Favoriten, where "newest" means newest saved. */
+export const FAVORITES_SORT_LABELS: Record<SortOption, string> = {
+	...SORT_LABELS,
+	newest: t("listings.sort.lastSaved"),
+};

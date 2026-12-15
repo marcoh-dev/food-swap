@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { FAVORITES_LIST_QUERY_KEY, fetchFavorites } from "@/api/favorites";
 import {
 	fetchListings,
 	fetchUserListings,
@@ -30,19 +31,26 @@ function uniqueById(pages: PaginatedListingsResponse[]): ListingResponse[] {
 }
 
 /**
- * The offers list or a user's listings (`userId`) in the given order, optionally filtered by a
- * search term, a place and a category, loaded page by page. `listings` are all loaded listings
- * without duplicates; `reload` loads the first page again (pull to refresh, try again).
+ * The offers list, a user's listings (`userId`) or the Favoriten (`favorites`) in the given
+ * order, optionally filtered by a search term, a place and a category, loaded page by page.
+ * `listings` are all loaded listings without duplicates; `reload` loads the first page again
+ * (pull to refresh, try again).
  */
 export function useListings(listingsQuery: ListingsQuery) {
 	const queryClient = useQueryClient();
-	const queryKey = [...LISTINGS_LIST_QUERY_KEY, listingsQuery];
+	const queryKey = [
+		...(listingsQuery.favorites ? FAVORITES_LIST_QUERY_KEY : LISTINGS_LIST_QUERY_KEY),
+		listingsQuery,
+	];
 	const query = useInfiniteQuery({
 		queryKey,
-		queryFn: ({ pageParam, signal }) =>
-			listingsQuery.userId
-				? fetchUserListings(listingsQuery.userId, pageParam, listingsQuery, signal)
-				: fetchListings(pageParam, listingsQuery, signal),
+		queryFn: ({ pageParam, signal }) => {
+			if (listingsQuery.favorites) return fetchFavorites(pageParam, listingsQuery, signal);
+			if (listingsQuery.userId) {
+				return fetchUserListings(listingsQuery.userId, pageParam, listingsQuery, signal);
+			}
+			return fetchListings(pageParam, listingsQuery, signal);
+		},
 		initialPageParam: 1,
 		placeholderData: keepPreviousData,
 		getNextPageParam: (lastPage) =>

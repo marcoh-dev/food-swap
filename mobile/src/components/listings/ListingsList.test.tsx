@@ -63,7 +63,7 @@ beforeEach(() => {
 // The fixture's offers end on 2026-12-31
 const LOADED_AT = new Date("2026-12-11T12:00:00Z").getTime();
 
-async function renderList(listings: ListingResponse[]) {
+async function renderList(listings: ListingResponse[], { favorites = false } = {}) {
 	jest.mocked(useListings).mockReturnValue({
 		data: { pages: [{ data: listings, meta: { total: listings.length } }] },
 		dataUpdatedAt: LOADED_AT,
@@ -78,7 +78,7 @@ async function renderList(listings: ListingResponse[]) {
 		isFetchingNextPage: false,
 		isFetchNextPageError: false,
 	} as unknown as ReturnType<typeof useListings>);
-	await render(<ListingsList header={null} emptyText="Keine Angebote" />);
+	await render(<ListingsList header={null} emptyText="Keine Angebote" favorites={favorites} />);
 }
 
 describe("ListingsList", () => {
@@ -149,5 +149,37 @@ describe("ListingsList Favoriten button", () => {
 		await renderList([createTestListing()]);
 
 		expect(screen.queryByRole("button", { name: "Merken" })).not.toBeOnTheScreen();
+	});
+});
+
+describe("ListingsList Favoriten", () => {
+	it("loads the Favoriten and names the newest saved first", async () => {
+		setUp({ user: otherUser, favoriteIds: ["listing-1"] });
+		await renderList([createTestListing({ id: "listing-1" })], { favorites: true });
+
+		expect(useListings).toHaveBeenCalledWith(expect.objectContaining({ favorites: true }));
+		expect(screen.getByLabelText("Sortierung: Zuletzt gemerkt")).toBeOnTheScreen();
+	});
+
+	it("hides a removed favourite right away and counts one less", async () => {
+		// listing-2 was just removed: its ID is gone, the loaded list still has it
+		setUp({ user: otherUser, favoriteIds: ["listing-1"] });
+		await renderList(
+			[
+				createTestListing({ id: "listing-1", title: "Tomaten" }),
+				createTestListing({ id: "listing-2", title: "Äpfel" }),
+			],
+			{ favorites: true },
+		);
+
+		expect(screen.getByText("Tomaten")).toBeOnTheScreen();
+		expect(screen.queryByText("Äpfel")).not.toBeOnTheScreen();
+		expect(screen.getByText("1 Angebot")).toBeOnTheScreen();
+	});
+
+	it("keeps the usual sort names in other lists", async () => {
+		await renderList([createTestListing()]);
+
+		expect(screen.getByLabelText("Sortierung: Neueste zuerst")).toBeOnTheScreen();
 	});
 });

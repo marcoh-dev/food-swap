@@ -15,10 +15,18 @@ type Props = ButtonProps & {
 	sort: SortOption;
 	/** Only the symbol, without the text (e.g. in the row of a heading) */
 	compact?: boolean;
+	/** The options' names; the Favoriten call "newest" "Zuletzt gemerkt" */
+	labels?: Record<SortOption, string>;
 };
 
 /** The button that opens the sorting menu, the same on iOS and Android. */
-export function SortingMenuButton({ sort, compact, className, ...props }: Props) {
+export function SortingMenuButton({
+	sort,
+	compact,
+	labels = SORT_LABELS,
+	className,
+	...props
+}: Props) {
 	const { t } = useTranslation();
 	const foreground = useThemeColor("--foreground");
 	return (
@@ -28,9 +36,9 @@ export function SortingMenuButton({ sort, compact, className, ...props }: Props)
 			variant={compact ? "ghost" : "outline"}
 			size={compact ? "icon" : "default"}
 			className={cn(!compact && "dark:bg-card-button", className)}
-			accessibilityLabel={t("listings.sortLabel", { sort: SORT_LABELS[sort] })}
+			accessibilityLabel={t("listings.sortLabel", { sort: labels[sort] })}
 		>
-			{!compact && <Text>{SORT_LABELS[sort]}</Text>}
+			{!compact && <Text>{labels[sort]}</Text>}
 			<SymbolView
 				name={{ ios: "arrow.up.arrow.down", android: "swap_vert" }}
 				size={compact ? 24 : 16}

@@ -138,7 +138,7 @@ describe("useFavoriteIds", () => {
 
 		const { result } = await renderHook(() => useFavoriteIds(), { wrapper });
 
-		expect(result.current.size).toBe(0);
+		expect(result.current).toBeUndefined();
 		expect(fetchFavoriteIds).not.toHaveBeenCalled();
 	});
 });

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { FAVORITE_IDS_QUERY_KEY, fetchFavoriteIds } from "@/api/favorites";
 import { useAuth } from "@/components/AuthProvider";
 
-/** The IDs of the user's Favoriten; empty while logged out or loading. */
+/** The IDs of the user's Favoriten; undefined while logged out or not loaded yet. */
 export function useFavoriteIds() {
 	const { isLoggedIn } = useAuth();
 	const { data } = useQuery({
@@ -12,5 +12,5 @@ export function useFavoriteIds() {
 		queryFn: ({ signal }) => fetchFavoriteIds(signal),
 		enabled: isLoggedIn,
 	});
-	return useMemo(() => new Set(data), [data]);
+	return useMemo(() => (data ? new Set(data) : undefined), [data]);
 }
