@@ -7,19 +7,23 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useToggleFavorite } from "@/hooks/useToggleFavorite";
 import { cn } from "@/lib/utils";
 
-// The tomato of the Favoriten tab, tinted like a symbol
-const TOMATO = require("@/assets/images/tabs/tomato.png");
+// Tinted with the theme colours below, so the colours in the files don't matter
+const FILLED = require("@food-swap/shared/assets/favorite-filled.svg");
+const OUTLINE = require("@food-swap/shared/assets/favorite-outline.svg");
 
 type Props = {
 	listingId: string;
-	/** The tomato's width and height */
+	/** The tomato's width and height; it fills about three quarters of it */
 	size?: number;
-	/** The button's look around the tomato, e.g. the pill on the card */
+	/** The circle's size, e.g. `size-7` */
 	className?: string;
 };
 
-/** Adds the listing to the Favoriten or removes it; the tomato turns red while it's saved. */
-export function FavoriteButton({ listingId, size = 16, className }: Props) {
+/**
+ * Adds the listing to the Favoriten or removes it. Its circle looks like the "Endet bald" pill;
+ * once saved, the tomato is filled and red.
+ */
+export function FavoriteButton({ listingId, size = 20, className }: Props) {
 	const { t } = useTranslation();
 	const favoriteIds = useFavoriteIds();
 	const { mutate } = useToggleFavorite();
@@ -32,13 +36,16 @@ export function FavoriteButton({ listingId, size = 16, className }: Props) {
 			accessibilityRole="button"
 			accessibilityLabel={t("listings.favorite.label")}
 			accessibilityState={{ selected: isFavorite }}
-			// At least 44 pt to tap, also around the small pill on the card
+			// At least 44 pt to tap, also around the small circle on the card
 			hitSlop={8}
 			onPress={() => mutate({ listingId, isFavorite })}
-			className={cn("items-center justify-center active:opacity-70", className)}
+			className={cn(
+				"items-center justify-center rounded-full bg-background shadow-sm",
+				className,
+			)}
 		>
 			<Image
-				source={TOMATO}
+				source={isFavorite ? FILLED : OUTLINE}
 				style={{ width: size, height: size }}
 				contentFit="contain"
 				tintColor={isFavorite ? primary : foreground}

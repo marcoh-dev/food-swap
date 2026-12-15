@@ -229,11 +229,7 @@ export default function ListingDetail() {
 					{/* Like on the card; own listings can't be saved */}
 					{isLoggedIn && currentUser && !isOwner && (
 						<View className="absolute right-3 bottom-3">
-							<FavoriteButton
-								listingId={listing.id}
-								size={20}
-								className="size-9 rounded-full bg-background shadow-sm"
-							/>
+							<FavoriteButton listingId={listing.id} size={26} className="size-9" />
 						</View>
 					)}
 				</View>

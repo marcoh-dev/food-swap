@@ -459,7 +459,7 @@ export function ListingsList({
 													item.owner.id !== currentUser.id && (
 														<FavoriteButton
 															listingId={item.id}
-															className="size-7 rounded-full bg-background shadow-sm"
+															className="size-7"
 														/>
 													)
 												}
