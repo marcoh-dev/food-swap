@@ -152,14 +152,18 @@ export class ListingsService implements OnApplicationBootstrap {
 			query.getRawMany<{ id: string }>(),
 			query.getCount(),
 		]);
-		const ids = rows.map((row) => row.id);
+		return [await this.findInOrder(rows.map((row) => row.id)), total];
+	}
+
+	/** The listings with these IDs and their relations, in the order of the IDs. */
+	async findInOrder(ids: string[]): Promise<Listing[]> {
 		const listings = await this.listings.find({
 			where: { id: In(ids) },
 			relations: LISTING_RELATIONS,
 		});
 		const listingsById = new Map(listings.map((listing) => [listing.id, listing]));
 
-		return [ids.flatMap((id) => listingsById.get(id) ?? []), total];
+		return ids.flatMap((id) => listingsById.get(id) ?? []);
 	}
 
 	private async withDistance(listings: Listing[], from: Place): Promise<ListingWithDistance[]> {
