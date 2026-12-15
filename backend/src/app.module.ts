@@ -24,6 +24,8 @@ import { Place } from "./places/entities/place.entity.ts";
 import { PlacesModule } from "./places/places.module.ts";
 import { PushSubscription } from "./push/entities/pushSubscription.entity.ts";
 import { PushModule } from "./push/push.module.ts";
+import { SavedListing } from "./saved-listings/entities/savedListing.entity.ts";
+import { SavedListingsModule } from "./saved-listings/savedListings.module.ts";
 import { Tag } from "./tags/entities/tag.entity.ts";
 import { TagsModule } from "./tags/tags.module.ts";
 import { User } from "./users/entities/user.entity.ts";
@@ -50,6 +52,7 @@ import { UsersModule } from "./users/users.module.ts";
 					Place,
 					RefreshToken,
 					PushSubscription,
+					SavedListing,
 				],
 				synchronize: false,
 				logging: false,
@@ -67,6 +70,7 @@ import { UsersModule } from "./users/users.module.ts";
 		TagsModule,
 		PlacesModule,
 		PushModule,
+		SavedListingsModule,
 	],
 	controllers: [AppController],
 	providers: [

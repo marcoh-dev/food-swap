@@ -11,11 +11,12 @@ import { EntityManager } from "typeorm";
 
 import { mockChats } from "./chats.ts";
 import { MockListing, mockListings } from "./listings.ts";
+import { mockSavedListings } from "./savedListings.ts";
 import { MOCK_USERNAME_PREFIX, MockUser, mockUsers } from "./users.ts";
 import { berlinTime, endOfDay } from "../../common/utils/berlin-date.ts";
 import { AppDataSource } from "../../data-source.ts";
 
-// Seeds mock users, listings and chats, or removes them again with --remove.
+// Seeds mock users, listings, chats and saved listings, or removes them again with --remove.
 // Every row gets a fixed id derived from its key, so running the seed twice
 // updates the existing rows and the removal only touches seeded rows.
 
@@ -58,9 +59,10 @@ function registeredAtOf(user: MockUser, now: Date): Date {
 	return berlinTime(resolveDay(user.createdAt, now));
 }
 
-function sentAtOf(listing: MockListing, at: string, now: Date): Date {
+// `+N HH:mm(:ss)` N days after the listing was created: when a message was sent or a listing saved.
+function timeAfterCreation(listing: MockListing, at: string, now: Date): Date {
 	const match = /^\+(\d+) (\d{2}:\d{2})(:\d{2})?$/.exec(at);
-	if (!match) throw new Error(`Invalid message time "${at}"`);
+	if (!match) throw new Error(`Invalid time "${at}" (expected +N HH:mm)`);
 
 	const day = shiftDay(createdAtOf(listing, now).slice(0, 10), { days: Number(match[1]) });
 	const seconds = match[3] ? `${match[3]}.000` : "";
@@ -211,7 +213,7 @@ function validate(now: Date, places: Places, categories: Lookup, tags: Lookup): 
 		let previous = berlinTime(createdAtOf(listing!, now));
 		const listingEnd = endOfDay(endDay(listing!, now));
 		for (const message of chat.messages) {
-			const sentAt = sentAtOf(listing!, message.at, now);
+			const sentAt = timeAfterCreation(listing!, message.at, now);
 			check(
 				message.content.trim() === message.content &&
 					message.content.length > 0 &&
@@ -225,9 +227,28 @@ function validate(now: Date, places: Places, categories: Lookup, tags: Lookup): 
 		}
 		check(
 			user === null ||
-				registeredAtOf(user!, now) < sentAtOf(listing!, chat.messages[0]!.at, now),
+				registeredAtOf(user!, now) < timeAfterCreation(listing!, chat.messages[0]!.at, now),
 			`${where}: user wrote before registering`,
 		);
+	}
+
+	const saved = new Set<string>();
+	for (const entry of mockSavedListings) {
+		const where = `Saved listing ${entry.user}:${entry.listing}`;
+		const user = users.get(entry.user);
+		const listing = listings.get(entry.listing);
+
+		check(user !== undefined, `${where}: unknown user`);
+		check(listing !== undefined, `${where}: unknown listing`);
+		check(listing!.owner !== entry.user, `${where}: own listing`);
+		check(!saved.has(`${entry.user}:${entry.listing}`), `${where}: saved twice`);
+		saved.add(`${entry.user}:${entry.listing}`);
+
+		const savedAt = timeAfterCreation(listing!, entry.at, now);
+		check(savedAt > berlinTime(createdAtOf(listing!, now)), `${where}: saved before created`);
+		check(savedAt > registeredAtOf(user!, now), `${where}: saved before registering`);
+		check(savedAt <= endOfDay(endDay(listing!, now)), `${where}: saved after it ended`);
+		check(savedAt < now, `${where}: saved in the future`);
 	}
 }
 
@@ -339,7 +360,9 @@ async function seed(): Promise<void> {
 			// A deleted account or listing leaves the chat without it, like the foreign keys do
 			const userId = chat.user === null ? null : userIds.get(chat.user);
 			const listingId = chat.listingDeleted ? null : listingIds.get(chat.listing);
-			const sentAt = chat.messages.map((message) => sentAtOf(listing, message.at, now));
+			const sentAt = chat.messages.map((message) =>
+				timeAfterCreation(listing, message.at, now),
+			);
 			const lastMessageAt = sentAt.at(-1);
 			// The sender of the last message has read it; the other person only if not `unread`
 			const lastFromOwner = chat.messages.at(-1)!.from === "owner";
@@ -376,10 +399,26 @@ async function seed(): Promise<void> {
 				);
 			}
 		}
+
+		// Favoriten added or removed in the app are reset as well
+		await manager.query(`DELETE FROM "saved_listings" WHERE "user_id" = ANY($1)`, [
+			[...userIds.values()],
+		]);
+		for (const entry of mockSavedListings) {
+			const listing = mockListings.find(({ key }) => key === entry.listing)!;
+			await manager.query(
+				`INSERT INTO "saved_listings" ("user_id", "listing_id", "createdAt") VALUES ($1, $2, $3)`,
+				[
+					userIds.get(entry.user),
+					listingIds.get(entry.listing),
+					timeAfterCreation(listing, entry.at, now),
+				],
+			);
+		}
 	});
 
 	console.log(
-		`Seeded ${mockUsers.length} users, ${mockListings.length} listings and ${mockChats.length} chats.`,
+		`Seeded ${mockUsers.length} users, ${mockListings.length} listings, ${mockChats.length} chats and ${mockSavedListings.length} saved listings.`,
 	);
 }
 
