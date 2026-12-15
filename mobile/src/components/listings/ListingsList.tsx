@@ -3,6 +3,7 @@ import { formatListingCount } from "@food-swap/shared/listing-count";
 import { badgeStatuses } from "@food-swap/shared/listing-status";
 import { FAVORITES_SORT_LABELS } from "@food-swap/shared/sorting";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, router, useNavigation } from "expo-router";
 import type {
 	NavigationProp,
@@ -22,6 +23,7 @@ import {
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { FAVORITE_IDS_QUERY_KEY } from "@/api/favorites";
 import { useAuth } from "@/components/AuthProvider";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import ListingCard from "@/components/ListingCard";
@@ -122,6 +124,7 @@ export function ListingsList({
 	} = useListings({ sort, term, place, category, userId, favorites });
 	const sortLabels = favorites ? FAVORITES_SORT_LABELS : undefined;
 	const favoriteIds = useFavoriteIds();
+	const queryClient = useQueryClient();
 	// A listing removed from the Favoriten disappears right away, before the list has reloaded
 	const listings =
 		favorites && favoriteIds
@@ -231,6 +234,17 @@ export function ListingsList({
 		setSort(newSort);
 	}
 
+	// The saved tomatoes, e.g. changed on another device: reloaded with the list and with each new
+	// page; logged out, that query doesn't run
+	function reloadFavoriteIds() {
+		return queryClient.invalidateQueries({ queryKey: FAVORITE_IDS_QUERY_KEY });
+	}
+
+	function loadNextPage() {
+		void fetchNextPage();
+		void reloadFavoriteIds();
+	}
+
 	async function refresh() {
 		if (!isOnline) {
 			return;
@@ -238,14 +252,14 @@ export function ListingsList({
 
 		setIsRefreshing(true);
 		// The screen's own content above the list (e.g. the profile) reloads along with it
-		await Promise.all([reload(), onRefresh?.()]);
+		await Promise.all([reload(), onRefresh?.(), reloadFavoriteIds()]);
 		setIsRefreshing(false);
 	}
 
 	function loadMore() {
 		// While the previous sort's list is still shown, its pages don't belong to the new sort
 		if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError && !isPlaceholderData) {
-			void fetchNextPage();
+			loadNextPage();
 		}
 	}
 
@@ -257,7 +271,7 @@ export function ListingsList({
 				<Text variant="muted" className="text-center">
 					{t("listings.loadMoreError")}
 				</Text>
-				<Button variant="outline" onPress={() => void fetchNextPage()}>
+				<Button variant="outline" onPress={loadNextPage}>
 					<Text>{t("common.retry")}</Text>
 				</Button>
 			</>

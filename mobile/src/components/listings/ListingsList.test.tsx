@@ -1,7 +1,10 @@
 import type { CurrentUser, ListingResponse } from "@food-swap/shared/types";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen, userEvent } from "@testing-library/react-native";
+import type { RefreshControlProps } from "react-native";
 
+import { FAVORITE_IDS_QUERY_KEY } from "@/api/favorites";
 import { useAuth } from "@/components/AuthProvider";
 import { ListingsList } from "@/components/listings/ListingsList";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -39,6 +42,7 @@ jest.mock("@/hooks/useToggleFavorite", () => ({ useToggleFavorite: jest.fn() }))
 
 const otherUser: CurrentUser = { id: "user-other", username: "ole", name: "Ole" };
 const toggleFavorite = jest.fn();
+const fetchNextPage = jest.fn();
 
 function setUp({ user, favoriteIds = [] }: { user: CurrentUser | null; favoriteIds?: string[] }) {
 	jest.mocked(useAuth).mockReturnValue({
@@ -63,7 +67,10 @@ beforeEach(() => {
 // The fixture's offers end on 2026-12-31
 const LOADED_AT = new Date("2026-12-11T12:00:00Z").getTime();
 
-async function renderList(listings: ListingResponse[], { favorites = false } = {}) {
+async function renderList(
+	listings: ListingResponse[],
+	{ favorites = false, hasNextPage = false } = {},
+) {
 	jest.mocked(useListings).mockReturnValue({
 		data: { pages: [{ data: listings, meta: { total: listings.length } }] },
 		dataUpdatedAt: LOADED_AT,
@@ -72,13 +79,19 @@ async function renderList(listings: ListingResponse[], { favorites = false } = {
 		isFetching: false,
 		reload: jest.fn(),
 		listings,
-		fetchNextPage: jest.fn(),
-		hasNextPage: false,
+		fetchNextPage,
+		hasNextPage,
 		isPlaceholderData: false,
 		isFetchingNextPage: false,
 		isFetchNextPageError: false,
 	} as unknown as ReturnType<typeof useListings>);
-	await render(<ListingsList header={null} emptyText="Keine Angebote" favorites={favorites} />);
+	const queryClient = new QueryClient();
+	await render(
+		<QueryClientProvider client={queryClient}>
+			<ListingsList header={null} emptyText="Keine Angebote" favorites={favorites} />
+		</QueryClientProvider>,
+	);
+	return queryClient;
 }
 
 describe("ListingsList", () => {
@@ -181,5 +194,46 @@ describe("ListingsList Favoriten", () => {
 		await renderList([createTestListing()]);
 
 		expect(screen.getByLabelText("Sortierung: Neueste zuerst")).toBeOnTheScreen();
+	});
+});
+
+/** The scroll view around the listings, found through a listing. */
+function getScrollView() {
+	let element = screen.getByRole("button", { name: "Tomaten" });
+	while (!element.props.refreshControl && element.parent) element = element.parent;
+	return element;
+}
+
+/** Pulls the list down: calls the scroll view's refresh control. */
+async function pullToRefresh() {
+	const refreshControl = getScrollView().props.refreshControl as { props: RefreshControlProps };
+	await act(async () => {
+		refreshControl.props.onRefresh?.();
+	});
+}
+
+describe("ListingsList saved tomatoes", () => {
+	it("also reloads the saved tomatoes, e.g. changed on another device", async () => {
+		setUp({ user: otherUser });
+		const queryClient = await renderList([createTestListing()]);
+		const invalidate = jest.spyOn(queryClient, "invalidateQueries");
+
+		await pullToRefresh();
+
+		expect(invalidate).toHaveBeenCalledWith({ queryKey: FAVORITE_IDS_QUERY_KEY });
+	});
+
+	it("also reloads them with each new page", async () => {
+		setUp({ user: otherUser });
+		const queryClient = await renderList([createTestListing()], { hasNextPage: true });
+		const invalidate = jest.spyOn(queryClient, "invalidateQueries");
+
+		await act(async () => {
+			const onEndReached = getScrollView().props.onEndReached as () => void;
+			onEndReached();
+		});
+
+		expect(fetchNextPage).toHaveBeenCalled();
+		expect(invalidate).toHaveBeenCalledWith({ queryKey: FAVORITE_IDS_QUERY_KEY });
 	});
 });
