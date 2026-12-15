@@ -20,9 +20,9 @@ export class SavedListingsService {
 	) {}
 
 	/**
-	 * The user's saved listings. Other users' deactivated or pending listings are left out until
-	 * they're active again; expired ones stay until the cleanup deletes them. "newest" means newest
-	 * saved; "endingSoon" puts expired listings last.
+	 * The user's saved listings. Deactivated and expired ones stay (shown greyed out), so a favourite
+	 * doesn't silently disappear; pending ones are left out until they're approved. "newest" means
+	 * newest saved; "endingSoon" puts expired listings last.
 	 */
 	async findAll(
 		query: PaginationQueryDto,
@@ -35,9 +35,7 @@ export class SavedListingsService {
 			.innerJoin("saved.listing", "listing")
 			.select("saved.listingId", "id")
 			.where("saved.userId = :userId", { userId: currentUser.id })
-			.andWhere("listing.status IN (:...statuses)", {
-				statuses: [ListingStatus.ACTIVE, ListingStatus.RESERVED],
-			});
+			.andWhere("listing.status != :pending", { pending: ListingStatus.PENDING });
 
 		if (type) builder.andWhere("listing.type = :type", { type });
 

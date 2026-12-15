@@ -9,7 +9,7 @@ export type MockSavedListing = {
 };
 
 export const mockSavedListings: MockSavedListing[] = [
-	// Jana: running, reserved and expired listings, plus a deactivated one that stays hidden
+	// Jana: running, reserved and expired listings, plus a deactivated one (shown greyed out)
 	{ user: "jana", listing: "mehmet-12", at: "+2 09:40" },
 	{ user: "jana", listing: "lotte-06", at: "+1 21:05" },
 	{ user: "jana", listing: "mehmet-16", at: "+0 20:30" },

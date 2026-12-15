@@ -161,7 +161,7 @@ describe("Saved listings (integration)", () => {
 		]);
 	});
 
-	it("leaves out deactivated and pending listings but keeps reserved ones", async () => {
+	it("leaves out pending listings but keeps reserved and deactivated ones", async () => {
 		const reserved = await createListing("Reserviert", 7, ListingStatus.RESERVED);
 		const deactivated = await createListing("Deaktiviert", 7, ListingStatus.DEACTIVATED);
 		const pending = await createListing("Wartet", 7, ListingStatus.PENDING);
@@ -170,7 +170,7 @@ describe("Saved listings (integration)", () => {
 			await save(listing.id, saverToken).expect(204);
 		}
 
-		expect(await savedTitles(saverToken)).toEqual(["Reserviert"]);
+		expect(await savedTitles(saverToken)).toEqual(["Deaktiviert", "Reserviert"]);
 	});
 
 	it("filters by type", async () => {
