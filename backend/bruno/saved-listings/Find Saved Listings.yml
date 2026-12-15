@@ -1,0 +1,33 @@
+info:
+  name: Find Saved Listings
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseURL}}/saved-listings"
+  params:
+    - name: sort
+      value: endingSoon
+      type: query
+      disabled: true
+    - name: type
+      value: swap
+      type: query
+      disabled: true
+    - name: limit
+      value: "4"
+      type: query
+      disabled: true
+    - name: page
+      value: "2"
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
