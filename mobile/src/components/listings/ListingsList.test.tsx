@@ -1,9 +1,13 @@
-import type { ListingResponse } from "@food-swap/shared/types";
-import { describe, expect, it, jest } from "@jest/globals";
-import { render, screen } from "@testing-library/react-native";
+import type { CurrentUser, ListingResponse } from "@food-swap/shared/types";
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { render, screen, userEvent } from "@testing-library/react-native";
 
+import { useAuth } from "@/components/AuthProvider";
 import { ListingsList } from "@/components/listings/ListingsList";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useFavoriteIds } from "@/hooks/useFavoriteIds";
 import { useListings } from "@/hooks/useListings";
+import { useToggleFavorite } from "@/hooks/useToggleFavorite";
 import { createTestListing } from "@/test/fixtures";
 
 // Only the parts the list uses: Reanimated's own mock doesn't load without the native worklets
@@ -28,6 +32,33 @@ jest.mock("react-native-safe-area-context", () => ({
 jest.mock("@/hooks/useListings", () => ({ useListings: jest.fn() }));
 jest.mock("@/components/OfflineBanner", () => ({ OfflineBanner: () => null }));
 jest.mock("@/components/listings/ListingOwnerActions", () => ({ ListingOwnerActions: () => null }));
+jest.mock("@/components/AuthProvider", () => ({ useAuth: jest.fn() }));
+jest.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: jest.fn() }));
+jest.mock("@/hooks/useFavoriteIds", () => ({ useFavoriteIds: jest.fn() }));
+jest.mock("@/hooks/useToggleFavorite", () => ({ useToggleFavorite: jest.fn() }));
+
+const otherUser: CurrentUser = { id: "user-other", username: "ole", name: "Ole" };
+const toggleFavorite = jest.fn();
+
+function setUp({ user, favoriteIds = [] }: { user: CurrentUser | null; favoriteIds?: string[] }) {
+	jest.mocked(useAuth).mockReturnValue({
+		isLoggedIn: user !== null,
+		logIn: jest.fn(),
+		logOut: jest.fn(),
+	} as unknown as ReturnType<typeof useAuth>);
+	jest.mocked(useCurrentUser).mockReturnValue({
+		data: user ?? undefined,
+	} as ReturnType<typeof useCurrentUser>);
+	jest.mocked(useFavoriteIds).mockReturnValue(new Set(favoriteIds));
+	jest.mocked(useToggleFavorite).mockReturnValue({
+		mutate: toggleFavorite,
+	} as unknown as ReturnType<typeof useToggleFavorite>);
+}
+
+beforeEach(() => {
+	jest.clearAllMocks();
+	setUp({ user: null });
+});
 
 // The fixture's offers end on 2026-12-31
 const LOADED_AT = new Date("2026-12-11T12:00:00Z").getTime();
@@ -84,5 +115,39 @@ describe("ListingsList", () => {
 				name: "Tomaten. Dieses Angebot ist nicht mehr verfügbar.",
 			}),
 		).toBeOnTheScreen();
+	});
+});
+
+describe("ListingsList Favoriten button", () => {
+	it("lets logged-in users save other people's listings", async () => {
+		setUp({ user: otherUser });
+		const user = userEvent.setup();
+		await renderList([createTestListing({ id: "listing-1" })]);
+
+		const button = screen.getByRole("button", { name: "Merken" });
+		expect(button).not.toBeSelected();
+		await user.press(button);
+
+		expect(toggleFavorite).toHaveBeenCalledWith({ listingId: "listing-1", isFavorite: false });
+	});
+
+	it("shows a saved listing as selected", async () => {
+		setUp({ user: otherUser, favoriteIds: ["listing-1"] });
+		await renderList([createTestListing({ id: "listing-1" })]);
+
+		expect(screen.getByRole("button", { name: "Merken" })).toBeSelected();
+	});
+
+	it("isn't shown on own listings", async () => {
+		setUp({ user: { id: "user-owner", username: "anna", name: "Anna" } });
+		await renderList([createTestListing()]);
+
+		expect(screen.queryByRole("button", { name: "Merken" })).not.toBeOnTheScreen();
+	});
+
+	it("isn't shown to logged-out users", async () => {
+		await renderList([createTestListing()]);
+
+		expect(screen.queryByRole("button", { name: "Merken" })).not.toBeOnTheScreen();
 	});
 });

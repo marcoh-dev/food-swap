@@ -137,6 +137,9 @@
 		"dragCancel": "Verschieben abgebrochen, Foto {{index}} bleibt an seinem Platz.",
 		"roleDescription": "verschiebbares Foto"
 	},
+	"favorite": {
+		"label": "Merken"
+	},
 	"owner": {
 		"edit": "Bearbeiten",
 		"delete": "Löschen",

@@ -8,7 +8,7 @@ import { formatPlace } from "@food-swap/shared/places";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -29,6 +29,8 @@ type ListingCardProps = Pick<
 	now: number;
 	/** Opens the listing from a tap on the tags, which sit in their own scroll view. */
 	onPress: () => void;
+	/** The Favoriten button, at the bottom right of the photo. */
+	favoriteButton?: ReactNode;
 };
 
 export default function ListingCard({
@@ -44,6 +46,7 @@ export default function ListingCard({
 	unavailable = false,
 	now,
 	onPress,
+	favoriteButton,
 }: ListingCardProps) {
 	const { t } = useTranslation();
 	const [tagsPressed, setTagsPressed] = useState(false);
@@ -119,6 +122,10 @@ export default function ListingCard({
 							{getEndDateLabel(daysLeft, endDate)}
 						</Text>
 					</View>
+				)}
+
+				{favoriteButton && (
+					<View className="absolute right-2 bottom-2">{favoriteButton}</View>
 				)}
 			</View>
 

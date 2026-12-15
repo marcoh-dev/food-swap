@@ -21,6 +21,8 @@ import {
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useAuth } from "@/components/AuthProvider";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import ListingCard from "@/components/ListingCard";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
 import { ListScrollLockContext } from "@/components/listings/ListScrollLock";
@@ -29,6 +31,7 @@ import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { SortingMenu } from "@/components/SortingMenu";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -113,6 +116,8 @@ export function ListingsList({
 		isFetchNextPageError,
 	} = useListings({ sort, term, place, category, userId });
 	const total = data?.pages[0]?.meta.total;
+	const { isLoggedIn } = useAuth();
+	const { data: currentUser } = useCurrentUser({ enabled: isLoggedIn });
 
 	// A new sort or search brings the listings in a different order; keeping the first visible
 	// listing in place would jump to where it is now, so that's paused until they're shown
@@ -422,6 +427,17 @@ export function ListingsList({
 												unavailable={unavailable}
 												now={dataUpdatedAt}
 												onPress={() => router.push(`/listings/${item.id}`)}
+												favoriteButton={
+													// Own listings can't be saved
+													isLoggedIn &&
+													currentUser &&
+													item.owner.id !== currentUser.id && (
+														<FavoriteButton
+															listingId={item.id}
+															className="size-7 rounded-full bg-background shadow-sm"
+														/>
+													)
+												}
 											/>
 										</View>
 									)}

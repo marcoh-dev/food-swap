@@ -22,6 +22,7 @@ import { listingChatQueryKey } from "@/api/chats";
 import { LISTINGS_LIST_QUERY_KEY } from "@/api/listings";
 import { isNotFoundError } from "@/api/request";
 import { useAuth } from "@/components/AuthProvider";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ListingChatCard } from "@/components/ListingChatCard";
 import { ListingPhotos } from "@/components/ListingPhotos";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
@@ -222,6 +223,17 @@ export default function ListingDetail() {
 							<Text className="font-medium text-xs text-foreground">
 								{getEndDateLabel(daysLeft, listing.endDate)}
 							</Text>
+						</View>
+					)}
+
+					{/* Like on the card; own listings can't be saved */}
+					{isLoggedIn && currentUser && !isOwner && (
+						<View className="absolute right-3 bottom-3">
+							<FavoriteButton
+								listingId={listing.id}
+								size={20}
+								className="size-9 rounded-full bg-background shadow-sm"
+							/>
 						</View>
 					)}
 				</View>
