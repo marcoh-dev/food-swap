@@ -235,33 +235,23 @@ export default function ListingDetail() {
 						>
 							{formatPlace(place)}
 						</MetaRow>
-						{isOwner ? (
-							<Link href="/me" asChild>
-								<Pressable
-									accessibilityRole="link"
-									accessibilityLabel={`${t("listings.detail.offeredBy")} ${ownerName}`}
-								>
-									{({ pressed }) => (
-										<View className={cn(pressed && "opacity-70")}>
-											<MetaRow
-												icon={{ ios: "person", android: "person" }}
-												color={mutedForeground}
-											>
-												{ownerName}
-											</MetaRow>
-										</View>
-									)}
-								</Pressable>
-							</Link>
-						) : (
-							<MetaRow
-								icon={{ ios: "person", android: "person" }}
-								color={mutedForeground}
+						<Link href={isOwner ? "/me" : `/users/${listing.owner.id}`} asChild>
+							<Pressable
+								accessibilityRole="link"
 								accessibilityLabel={`${t("listings.detail.offeredBy")} ${ownerName}`}
 							>
-								{ownerName}
-							</MetaRow>
-						)}
+								{({ pressed }) => (
+									<View className={cn(pressed && "opacity-70")}>
+										<MetaRow
+											icon={{ ios: "person", android: "person" }}
+											color={mutedForeground}
+										>
+											{ownerName}
+										</MetaRow>
+									</View>
+								)}
+							</Pressable>
+						</Link>
 						<MetaRow
 							icon={{ ios: "calendar", android: "calendar_today" }}
 							color={mutedForeground}

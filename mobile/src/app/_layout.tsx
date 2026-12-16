@@ -113,6 +113,14 @@ export default function RootLayout() {
 											}}
 										/>
 										<Stack.Screen
+											name="users/[id]"
+											options={{
+												headerShown: true,
+												title: t("profile.title"),
+												headerBackButtonDisplayMode: "minimal",
+											}}
+										/>
+										<Stack.Screen
 											name="search-results"
 											options={{
 												headerShown: true,
