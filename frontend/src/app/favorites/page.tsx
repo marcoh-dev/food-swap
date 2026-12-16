@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { FavoriteListItem } from "@/components/listing/FavoriteListItem";
+import { FavoritesCount } from "@/components/listing/FavoritesCount";
 import ListingCard from "@/components/listing/ListingCard";
 import ListingsPagination from "@/components/listing/ListingsPagination";
 import { SortingMenu } from "@/components/listing/SortingMenu";
@@ -37,15 +38,19 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/favori
 
 	return (
 		<>
-			<div className="mb-3 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
-				<h1 className="text-h3">{t("nav.tabs.favorites")}</h1>
-				{favorites.data.length > 0 && (
+			<h1 className="mb-3 text-h3">{t("nav.tabs.favorites")}</h1>
+			{favorites.data.length > 0 && (
+				<div className="mb-3 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+					<FavoritesCount
+						total={favorites.meta.total}
+						listingIds={favorites.data.map(({ id }) => id)}
+					/>
 					<div className="ml-auto flex items-center gap-2">
 						<ViewMenu view={view} />
 						<SortingMenu sort={sort} labels={FAVORITES_SORT_LABELS} />
 					</div>
-				)}
-			</div>
+				</div>
+			)}
 
 			{favorites.data.length === 0 ? (
 				<p className="py-12 text-center">{t("listings.favorite.empty")}</p>
