@@ -66,6 +66,8 @@ export default function Carousel() {
 					const next = Math.round(e.nativeEvent.contentOffset.x / interval);
 					if (next !== index) setIndex(next);
 				}}
+				// Without it, every slide change also re-renders all slides
+				strictMode
 				// Only once the width is known: at width 0, the text would wrap after every letter and its
 				// measured height would make all slides far too tall
 				renderItem={({ item, index: slideIndex }) =>
