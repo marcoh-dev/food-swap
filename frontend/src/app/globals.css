@@ -58,6 +58,12 @@
 	a {
 		color: inherit;
 	}
+
+	/* Tailwind v4 no longer shows the pointer on buttons; disabled ones keep the arrow */
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
 }
 
 @keyframes drain {

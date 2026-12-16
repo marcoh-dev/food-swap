@@ -358,7 +358,7 @@ export default function PlaceCombobox({
 									}}
 									onMouseMove={() => setActiveIndex(index)}
 									className={cn(
-										"flex cursor-default flex-col px-2 py-2 text-xs select-none",
+										"flex cursor-pointer flex-col px-2 py-2 text-xs select-none",
 										index === activeIndex && "bg-muted text-foreground",
 									)}
 								>
