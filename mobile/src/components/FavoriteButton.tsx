@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { Pressable } from "react-native";
+import { Pressable, useColorScheme } from "react-native";
 
 import { useFavoriteIds } from "@/hooks/useFavoriteIds";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -21,7 +21,8 @@ type Props = {
 
 /**
  * Adds the listing to the Favoriten or removes it. Its circle looks like the "Endet bald" pill;
- * once saved, the tomato is filled and red.
+ * once saved, the tomato is filled: red in light mode, cream on a red circle in dark mode, where a
+ * red tomato on the dark circle was hard to see.
  */
 export function FavoriteButton({ listingId, size = 20, className }: Props) {
 	const { t } = useTranslation();
@@ -30,6 +31,8 @@ export function FavoriteButton({ listingId, size = 20, className }: Props) {
 	const foreground = useThemeColor("--foreground");
 	const primary = useThemeColor("--primary");
 	const isFavorite = favoriteIds?.has(listingId) ?? false;
+	const isDark = useColorScheme() === "dark";
+	const isSavedInDarkMode = isFavorite && isDark;
 
 	return (
 		<Pressable
@@ -40,7 +43,8 @@ export function FavoriteButton({ listingId, size = 20, className }: Props) {
 			hitSlop={8}
 			onPress={() => mutate({ listingId, isFavorite })}
 			className={cn(
-				"items-center justify-center rounded-full bg-background shadow-sm",
+				"items-center justify-center rounded-full shadow-sm",
+				isSavedInDarkMode ? "bg-primary" : "bg-background",
 				className,
 			)}
 		>
@@ -48,7 +52,7 @@ export function FavoriteButton({ listingId, size = 20, className }: Props) {
 				source={isFavorite ? FILLED : OUTLINE}
 				style={{ width: size, height: size }}
 				contentFit="contain"
-				tintColor={isFavorite ? primary : foreground}
+				tintColor={isFavorite && !isSavedInDarkMode ? primary : foreground}
 			/>
 		</Pressable>
 	);
