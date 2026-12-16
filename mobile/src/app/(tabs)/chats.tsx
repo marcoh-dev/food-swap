@@ -1,19 +1,12 @@
 import { CHATS_QUERY_KEY } from "@food-swap/shared/chat-cache";
+import { getBerlinDay } from "@food-swap/shared/dates";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	ActivityIndicator,
-	FlatList,
-	Platform,
-	Pressable,
-	RefreshControl,
-	View,
-} from "react-native";
+import { ActivityIndicator, FlatList, Platform, RefreshControl, View } from "react-native";
 
-import { ChatRow, chatRowLabel } from "@/components/ChatRow";
+import { ChatRow } from "@/components/ChatRow";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { RequireLogin } from "@/components/RequireLogin";
 import { Screen } from "@/components/Screen";
@@ -91,6 +84,8 @@ function ChatList() {
 		);
 	}
 
+	const today = getBerlinDay(new Date(dataUpdatedAt));
+
 	// The list must be the screen's first child, like on the Angebote tab (iOS tab bar insets).
 	return (
 		<View className="flex-1 bg-background">
@@ -101,7 +96,6 @@ function ChatList() {
 				contentInsetAdjustmentBehavior="automatic"
 				data={data}
 				keyExtractor={({ id }) => id}
-				extraData={dataUpdatedAt}
 				ListHeaderComponent={
 					<View
 						className={cn(
@@ -136,21 +130,9 @@ function ChatList() {
 						progressBackgroundColor={card}
 					/>
 				}
-				renderItem={({ item }) => (
-					<Link href={`/chats/${item.id}`} asChild>
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel={chatRowLabel(item)}
-							accessibilityHint={t("chats.openHint")}
-						>
-							{({ pressed }) => (
-								<View className={cn(pressed && "opacity-70")}>
-									<ChatRow chat={item} />
-								</View>
-							)}
-						</Pressable>
-					</Link>
-				)}
+				// Without it, every re-render of the list also re-renders all rows
+				strictMode
+				renderItem={({ item }) => <ChatRow chat={item} today={today} />}
 			/>
 			<OfflineBanner loadedAt={dataUpdatedAt} />
 		</View>
