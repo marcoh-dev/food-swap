@@ -5,7 +5,7 @@ import outlineImage from "@food-swap/shared/assets/favorite-outline.svg";
 import { cn } from "cn";
 import type { StaticImageData } from "next/image";
 import { useT } from "next-i18next/client";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 
 import { useFavoriteIds, useToggleFavorite } from "@/lib/favoriteQueries";
 import { useChatStore } from "@/store/chat.store";
@@ -30,13 +30,15 @@ type Props = {
  * Adds the listing to the Favoriten or removes it; hidden while logged out, on own listings and
  * until the saved IDs are loaded. Its circle looks like the "Endet bald" pill; once saved, the
  * tomato is filled: red in light mode, cream on a red circle in dark mode, like in the app. On
- * hover, it shows the other shape in the saved colour, so a click always changes what's seen.
+ * hover, it shows the other shape in the saved colour; right after a click it shows the new state
+ * until the pointer leaves.
  */
 export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className }: Props) {
 	const { t } = useT();
 	const userId = useChatStore((state) => state.userId);
 	const favoriteIds = useFavoriteIds();
 	const { mutate } = useToggleFavorite({ refreshOnRemove });
+	const [justClicked, setJustClicked] = useState(false);
 
 	if (!favoriteIds || userId === ownerId) return null;
 
@@ -47,7 +49,11 @@ export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className 
 			type="button"
 			aria-label={t("listings.favorite.label")}
 			aria-pressed={isFavorite}
-			onClick={() => mutate({ listingId, isFavorite })}
+			onClick={() => {
+				mutate({ listingId, isFavorite });
+				setJustClicked(true);
+			}}
+			onPointerLeave={() => setJustClicked(false)}
 			className={cn(
 				"group flex items-center justify-center rounded-full bg-background shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
 				isFavorite && "dark:bg-primary",
@@ -59,8 +65,12 @@ export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className 
 				className={cn(
 					"size-[72%] [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]",
 					isFavorite
-						? "bg-primary [mask-image:var(--filled)] group-hover:[mask-image:var(--outline)] dark:bg-foreground"
-						: "bg-foreground [mask-image:var(--outline)] group-hover:bg-primary group-hover:[mask-image:var(--filled)] dark:group-hover:bg-foreground",
+						? "bg-primary [mask-image:var(--filled)] dark:bg-foreground"
+						: "bg-foreground [mask-image:var(--outline)]",
+					!justClicked &&
+						(isFavorite
+							? "group-hover:[mask-image:var(--outline)]"
+							: "group-hover:bg-primary group-hover:[mask-image:var(--filled)] dark:group-hover:bg-foreground"),
 				)}
 				style={MASKS}
 			/>

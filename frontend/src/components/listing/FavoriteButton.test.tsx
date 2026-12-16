@@ -84,6 +84,18 @@ describe("FavoriteButton", () => {
 		expect(button()).toHaveAttribute("aria-pressed", "false");
 	});
 
+	it("shows the hover look again only after the pointer left", async () => {
+		vi.mocked(addFavoriteAction).mockResolvedValue({ data: null });
+		renderButton();
+		const tomato = () => button()!.firstElementChild!;
+
+		await userEvent.click(button()!);
+		expect(tomato().className).not.toContain("group-hover");
+
+		await userEvent.unhover(button()!);
+		expect(tomato().className).toContain("group-hover");
+	});
+
 	it("changes back and shows a toast when saving fails", async () => {
 		vi.mocked(addFavoriteAction).mockResolvedValue({ error: "failed" });
 		renderButton();
