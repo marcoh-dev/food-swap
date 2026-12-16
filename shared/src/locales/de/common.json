@@ -14,6 +14,12 @@
 	"somethingWrong": "Etwas ist schiefgelaufen",
 	"save": "Speichern",
 	"close": "Schließen",
+	"carousel": {
+		"roleDescription": "Karussell",
+		"slide": "Folie",
+		"previous": "Vorherige Folie",
+		"next": "Nächste Folie"
+	},
 	"openSettings": "Einstellungen öffnen",
 	"edit": "Bearbeiten",
 	"loading": "Wird geladen",

@@ -86,14 +86,14 @@ export default async function ListingCard({
 					</span>
 				</div>
 			)}
-			<div className="absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-1">
+			<div className="pointer-events-none absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-1">
 				<div className="flex min-w-0 flex-col items-start gap-1">
 					{showExpired && <ExpiredBadge listing={listing} />}
 					<StatusBadge listing={listing} />
 				</div>
 				<TypeBadge listing={listing} />
 			</div>
-			<div className="absolute bottom-2 left-2">
+			<div className="pointer-events-none absolute bottom-2 left-2">
 				<EndDateBadge listing={listing} />
 			</div>
 			{isDetail && (
