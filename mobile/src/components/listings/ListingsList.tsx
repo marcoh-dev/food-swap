@@ -1,10 +1,8 @@
-import { getDaysUntil } from "@food-swap/shared/dates";
 import { formatListingCount } from "@food-swap/shared/listing-count";
-import { badgeStatuses } from "@food-swap/shared/listing-status";
 import { FAVORITES_SORT_LABELS } from "@food-swap/shared/sorting";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, router, useNavigation } from "expo-router";
+import { useNavigation } from "expo-router";
 import type {
 	NavigationProp,
 	ParamListBase,
@@ -12,22 +10,13 @@ import type {
 } from "expo-router/react-navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	ActivityIndicator,
-	FlatList,
-	Platform,
-	Pressable,
-	RefreshControl,
-	View,
-} from "react-native";
+import { ActivityIndicator, FlatList, Platform, RefreshControl, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FAVORITE_IDS_QUERY_KEY } from "@/api/favorites";
 import { useAuth } from "@/components/AuthProvider";
-import { FavoriteButton } from "@/components/FavoriteButton";
-import ListingCard from "@/components/ListingCard";
-import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
+import { ListingRow } from "@/components/listings/ListingRow";
 import { ListScrollLockContext } from "@/components/listings/ListScrollLock";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
@@ -40,7 +29,6 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatLoadedAt } from "@/lib/date";
-import { listingImageUrl } from "@/lib/listing";
 import { tabSnapshotScrollProps } from "@/lib/tabSnapshot";
 import { cn } from "@/lib/utils";
 
@@ -420,81 +408,18 @@ export function ListingsList({
 						progressBackgroundColor={card}
 					/>
 				}
-				renderItem={({ item }) => {
-					// Only in "Meine Angebote" and the Favoriten: the other lists show active offers only
-					const unavailable =
-						item.status === "deactivated" ||
-						getDaysUntil(item.endDate, new Date(dataUpdatedAt)) < 0;
-					return (
-						<View>
-							<Link href={`/listings/${item.id}`} asChild>
-								<Pressable
-									accessibilityRole="button"
-									// The grey photo, in words
-									accessibilityLabel={
-										unavailable
-											? `${item.title}. ${t("listings.unavailable")}`
-											: item.title
-									}
-									accessibilityHint={t("listings.openHint")}
-								>
-									{({ pressed }) => (
-										// Dimmed while the previous sort order is shown and the new one loads (or waits
-										// for the connection)
-										<View
-											className={cn(
-												"px-2",
-												isPlaceholderData
-													? "opacity-50"
-													: pressed && "opacity-70",
-											)}
-										>
-											<ListingCard
-												title={item.title}
-												image={
-													item.images[0] &&
-													listingImageUrl(item.images[0])
-												}
-												place={item.place}
-												type={item.type}
-												category={item.category}
-												tags={item.tags}
-												createdAt={item.createdAt}
-												endDate={item.endDate}
-												statusLabel={
-													badgeStatuses.includes(item.status)
-														? t(`listings.status.${item.status}`)
-														: undefined
-												}
-												unavailable={unavailable}
-												now={dataUpdatedAt}
-												onPress={() => router.push(`/listings/${item.id}`)}
-												favoriteButton={
-													// Own listings can't be saved
-													isLoggedIn &&
-													currentUser &&
-													item.owner.id !== currentUser.id && (
-														<FavoriteButton
-															listingId={item.id}
-															className="size-7"
-														/>
-													)
-												}
-											/>
-										</View>
-									)}
-								</Pressable>
-							</Link>
-							{showOwnerActions && (
-								<View
-									className={cn("px-4 pb-3", isPlaceholderData && "opacity-50")}
-								>
-									<ListingOwnerActions listing={item} />
-								</View>
-							)}
-						</View>
-					);
-				}}
+				// Without it, every re-render of the list also re-renders all rows
+				strictMode
+				renderItem={({ item }) => (
+					<ListingRow
+						listing={item}
+						now={dataUpdatedAt}
+						dimmed={isPlaceholderData}
+						// Own listings can't be saved
+						canSave={isLoggedIn && !!currentUser && item.owner.id !== currentUser.id}
+						showOwnerActions={showOwnerActions}
+					/>
+				)}
 			/>
 			<OfflineBanner
 				header={hasNativeHeader ? "native" : undefined}
