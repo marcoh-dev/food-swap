@@ -10,7 +10,7 @@ import {
 	removeFavoriteAction,
 } from "@/app/favorites/actions";
 import { showToast } from "@/components/shared/Toast";
-import { FAVORITE_IDS_QUERY_KEY, useFavoriteIds, useToggleFavorite } from "@/lib/favoriteQueries";
+import { favoriteIdsQueryKey, useFavoriteIds, useToggleFavorite } from "@/lib/favoriteQueries";
 import { useChatStore } from "@/store/chat.store";
 
 vi.mock("@/app/favorites/actions", () => ({
@@ -26,7 +26,9 @@ function wrapper({ children }: { children: ReactNode }) {
 	return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }
 
-const cachedIds = () => queryClient.getQueryData<string[]>(FAVORITE_IDS_QUERY_KEY);
+const KEY = favoriteIdsQueryKey("user-1");
+
+const cachedIds = () => queryClient.getQueryData<string[]>(KEY);
 
 async function toggle(listingId: string, isFavorite: boolean) {
 	const { result } = renderHook(() => useToggleFavorite(), { wrapper });
@@ -38,7 +40,8 @@ async function toggle(listingId: string, isFavorite: boolean) {
 beforeEach(() => {
 	vi.clearAllMocks();
 	queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-	queryClient.setQueryData(FAVORITE_IDS_QUERY_KEY, ["listing-1"]);
+	useChatStore.setState({ userId: "user-1" });
+	queryClient.setQueryData(KEY, ["listing-1"]);
 });
 
 describe("useToggleFavorite", () => {
@@ -96,10 +99,8 @@ describe("useToggleFavorite", () => {
 });
 
 describe("useFavoriteIds", () => {
-	beforeEach(() => queryClient.removeQueries({ queryKey: FAVORITE_IDS_QUERY_KEY }));
-
 	it("loads the IDs when logged in", async () => {
-		useChatStore.setState({ userId: "user-1" });
+		queryClient.removeQueries({ queryKey: KEY });
 		vi.mocked(getFavoriteIdsAction).mockResolvedValue({ data: ["listing-1", "listing-3"] });
 
 		const { result } = renderHook(() => useFavoriteIds(), { wrapper });
@@ -107,7 +108,7 @@ describe("useFavoriteIds", () => {
 		await waitFor(() => expect(result.current).toEqual(new Set(["listing-1", "listing-3"])));
 	});
 
-	it("loads nothing while logged out", () => {
+	it("shows no IDs after logging out", () => {
 		useChatStore.setState({ userId: null });
 
 		const { result } = renderHook(() => useFavoriteIds(), { wrapper });

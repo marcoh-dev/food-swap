@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import CategoryBadge from "@/components/listing/CategoryBadge";
 import EndDateBadge from "@/components/listing/EndDateBadge";
 import ExpiredBadge from "@/components/listing/ExpiredBadge";
+import { FavoriteButton } from "@/components/listing/FavoriteButton";
 import ListingGallery from "@/components/listing/ListingGallery";
 import ListingImagePlaceholder from "@/components/listing/ListingImagePlaceholder";
 import ListingMeta from "@/components/listing/ListingMeta";
@@ -25,6 +26,8 @@ import {
 import { env } from "@/env";
 import { getT } from "@/lib/i18n.server";
 import type { ListingOrigin } from "@/lib/types/listing.types";
+
+const GRID_IMAGE_SIZE = "aspect-square w-full sm:aspect-[4/3] lg:aspect-video";
 
 type ListingCardProps = {
 	listing: ListingResponse;
@@ -67,7 +70,7 @@ export default async function ListingCard({
 		isList
 			? // padding spacer instead of aspect-square, so the image stretches with taller content
 				"row-span-2 before:block before:pt-[100%] md:before:pt-[80%]"
-			: "aspect-square w-full sm:aspect-[4/3] lg:aspect-video",
+			: GRID_IMAGE_SIZE,
 	);
 	const overlays = (
 		<>
@@ -93,6 +96,13 @@ export default async function ListingCard({
 			<div className="absolute bottom-2 left-2">
 				<EndDateBadge listing={listing} />
 			</div>
+			{isDetail && (
+				<FavoriteButton
+					listingId={listing.id}
+					ownerId={listing.owner.id}
+					className="absolute right-2 bottom-2 z-30 size-9"
+				/>
+			)}
 		</>
 	);
 	const body = (
@@ -187,7 +197,7 @@ export default async function ListingCard({
 	return (
 		<Card
 			className={cn(
-				"h-full overflow-hidden has-[>a:focus-visible]:ring-2 has-[>a:focus-visible]:ring-ring",
+				"relative h-full overflow-hidden has-[>a:focus-visible]:ring-2 has-[>a:focus-visible]:ring-ring",
 				isList
 					? "grid grid-cols-[2fr_3fr] grid-rows-[1fr_auto] gap-0 py-0 max-sm:rounded-none"
 					: "pt-0",
@@ -204,6 +214,23 @@ export default async function ListingCard({
 				>
 					{body}
 				</Link>
+			)}
+			{/* Outside the link, so a click saves instead of opening the listing; covers the photo */}
+			{!isDetail && (
+				<div
+					className={cn(
+						"pointer-events-none z-30",
+						isList
+							? "relative col-start-1 row-span-2 row-start-1"
+							: cn("absolute inset-x-0 top-0", GRID_IMAGE_SIZE),
+					)}
+				>
+					<FavoriteButton
+						listingId={listing.id}
+						ownerId={listing.owner.id}
+						className="pointer-events-auto absolute right-2 bottom-2 size-7"
+					/>
+				</div>
 			)}
 			{actions && (
 				<CardFooter
