@@ -23,6 +23,7 @@ export function LogoutSheet({ onLogOut, onLogOutEverywhere, children }: Props) {
 		ActionSheetIOS.showActionSheetWithOptions(
 			{
 				options: [...choices.map(({ label }) => label), t("common.cancel")],
+				destructiveButtonIndex: 0,
 				cancelButtonIndex: choices.length,
 			},
 			(index) => {
