@@ -208,7 +208,7 @@ export default function RootLayout() {
 											options={{
 												presentation: "modal",
 												headerShown: true,
-												title: t("profile.edit"),
+												title: t("profile.settings.personalInfo"),
 												headerLeft: () => <CloseButton />,
 												// Not transparent: on iOS, focusing a field scrolled it under a transparent header
 												headerTransparent: false,
