@@ -140,7 +140,8 @@
 	},
 	"favorite": {
 		"label": "Merken",
-		"empty": "Noch keine Favoriten. Tippe bei einem Angebot auf die Tomate, um es dir zu merken."
+		"empty": "Noch keine Favoriten. Tippe bei einem Angebot auf die Tomate, um es dir zu merken.",
+		"loadError": "Die Favoriten konnten nicht geladen werden."
 	},
 	"owner": {
 		"edit": "Bearbeiten",
