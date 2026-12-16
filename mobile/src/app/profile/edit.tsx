@@ -1,3 +1,4 @@
+import { formatDate } from "@food-swap/shared/dates";
 import { formatPlace } from "@food-swap/shared/places";
 import {
 	PROFILE_NAME_HINT,
@@ -148,6 +149,16 @@ function ProfileEditForm({ user, profile }: { user: CurrentUser; profile: User }
 				{isOnline && updateProfile.isError && (
 					<ServerErrorNotice message={t("profile.saveError")} />
 				)}
+				<View className="flex-row gap-3">
+					<View className="flex-1" accessible>
+						<Text variant="muted">{t("profile.username")}</Text>
+						<Text className="text-body-small">{profile.username}</Text>
+					</View>
+					<View className="flex-1" accessible>
+						<Text variant="muted">{t("profile.registeredSince")}</Text>
+						<Text className="text-body-small">{formatDate(profile.createdAt)}</Text>
+					</View>
+				</View>
 				<View {...fieldProps("name")}>
 					<TextField
 						ref={inputRef("name")}

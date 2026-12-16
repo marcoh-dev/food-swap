@@ -3,6 +3,8 @@ import { clickable } from "@expo/ui/jetpack-compose/modifiers";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useThemeColor } from "@/hooks/useThemeColor";
+
 type Props = {
 	onLogOut: () => void;
 	/** Without it, the sheet doesn't offer "Überall abmelden" (offline, or while it's running) */
@@ -14,6 +16,7 @@ type Props = {
 /** Asks where a new photo comes from, in a native bottom sheet in the system colours. */
 export function LogoutSheet({ onLogOut, onLogOutEverywhere, children }: Props) {
 	const { t } = useTranslation();
+	const destructive = useThemeColor("--destructive");
 	const [isOpen, setIsOpen] = useState(false);
 	const choices = [
 		{ label: t("profile.logout"), action: onLogOut },
@@ -34,7 +37,7 @@ export function LogoutSheet({ onLogOut, onLogOutEverywhere, children }: Props) {
 				// Out of the layout, so the button's row doesn't grow while the sheet is open
 				<Host matchContents style={{ position: "absolute" }}>
 					<ModalBottomSheet onDismissRequest={() => setIsOpen(false)}>
-						{choices.map(({ label, action }) => (
+						{choices.map(({ label, action }, index) => (
 							<ListItem
 								key={label}
 								// Without it, the items get a second grey tone on the sheet
@@ -42,7 +45,9 @@ export function LogoutSheet({ onLogOut, onLogOutEverywhere, children }: Props) {
 								modifiers={[clickable(() => choose(action))]}
 							>
 								<ListItem.HeadlineContent>
-									<Text>{label}</Text>
+									<Text color={index === 0 ? destructive : undefined}>
+										{label}
+									</Text>
 								</ListItem.HeadlineContent>
 							</ListItem>
 						))}
