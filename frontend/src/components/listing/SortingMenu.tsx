@@ -18,7 +18,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSelectLikeMenu } from "@/hooks/useSelectLikeMenu";
 
-export function SortingMenu({ sort, searchFormId }: { sort: SortOption; searchFormId?: string }) {
+type Props = {
+	sort: SortOption;
+	searchFormId?: string;
+	/** The menu texts, e.g. FAVORITES_SORT_LABELS */
+	labels?: Record<SortOption, string>;
+};
+
+export function SortingMenu({ sort, searchFormId, labels = SORT_LABELS }: Props) {
 	const { t } = useT();
 	const router = useRouter();
 	const pathname = usePathname();
@@ -49,9 +56,9 @@ export function SortingMenu({ sort, searchFormId }: { sort: SortOption; searchFo
 				<DropdownMenuTrigger asChild {...triggerProps}>
 					<Button
 						variant="outline"
-						aria-label={t("listings.sortLabel", { sort: SORT_LABELS[sort] })}
+						aria-label={t("listings.sortLabel", { sort: labels[sort] })}
 					>
-						{SORT_LABELS[sort]}
+						{labels[sort]}
 						<ArrowDownUp size={16} strokeWidth={1} aria-hidden="true" />
 					</Button>
 				</DropdownMenuTrigger>
@@ -60,14 +67,14 @@ export function SortingMenu({ sort, searchFormId }: { sort: SortOption; searchFo
 				<DropdownMenuGroup>
 					<DropdownMenuRadioGroup value={sort} onValueChange={handleSortChange}>
 						<DropdownMenuRadioItem value="newest">
-							{SORT_LABELS.newest}
+							{labels.newest}
 						</DropdownMenuRadioItem>
 						<DropdownMenuRadioItem value="endingSoon">
-							{SORT_LABELS.endingSoon}
+							{labels.endingSoon}
 						</DropdownMenuRadioItem>
 						{searchFormId && (
 							<DropdownMenuRadioItem value="nearest" disabled={!searchPlace?.place}>
-								{SORT_LABELS.nearest}
+								{labels.nearest}
 							</DropdownMenuRadioItem>
 						)}
 					</DropdownMenuRadioGroup>

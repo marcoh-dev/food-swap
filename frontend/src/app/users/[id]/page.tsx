@@ -1,4 +1,5 @@
 import { formatDate, isExpired } from "@food-swap/shared/dates";
+import { formatListingCount } from "@food-swap/shared/listing-count";
 import { formatPlace } from "@food-swap/shared/places";
 import { parseSort } from "@food-swap/shared/sorting";
 import { cn } from "cn";
@@ -162,19 +163,20 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 			</section>
 
 			<>
-				<div className="mt-10 mb-3 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
-					<h2 className="text-h3">
-						{isOwner
-							? t("profile.listings.mine")
-							: t("profile.listings.ofUser", { name: user.name ?? user.username })}
-					</h2>
-					{listingsData.data.length > 0 && (
+				<h2 className="mt-10 mb-3 text-h3">
+					{isOwner
+						? t("profile.listings.mine")
+						: t("profile.listings.ofUser", { name: user.name ?? user.username })}
+				</h2>
+				{listingsData.data.length > 0 && (
+					<div className="mb-3 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+						<p>{formatListingCount(listingsData.meta.total)}</p>
 						<div className="ml-auto flex items-center gap-2">
 							<ViewMenu view={view} />
 							<SortingMenu sort={sort} />
 						</div>
-					)}
-				</div>
+					</div>
+				)}
 
 				{listingsData.data.length === 0 ? (
 					<p className="py-12 text-center text-gray-500">

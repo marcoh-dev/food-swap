@@ -63,6 +63,11 @@ export default async function BurgerMenu() {
 									</NavLink>
 								</SheetParts.SheetClose>
 							</li>
+							<li>
+								<SheetParts.SheetClose asChild>
+									<NavLink href="/favorites">{t("nav.tabs.favorites")}</NavLink>
+								</SheetParts.SheetClose>
+							</li>
 						</ul>
 
 						<ul className="flex flex-col gap-2">
