@@ -55,7 +55,7 @@ export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className 
 			}}
 			onPointerLeave={() => setJustClicked(false)}
 			className={cn(
-				"group flex items-center justify-center rounded-full bg-background shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
+				"group flex items-center justify-center rounded-full bg-background shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring focus-visible:outline-solid",
 				isFavorite && "dark:bg-primary",
 				// High contrast: the user's own colours, so the tomato never blends into the circle
 				"forced-colors:border forced-colors:border-[color:CanvasText] forced-colors:bg-[color:Canvas]! forced-colors:forced-color-adjust-none",
