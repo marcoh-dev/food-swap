@@ -313,6 +313,9 @@ export function ListingsList({
 				className="bg-background"
 				contentContainerClassName="gap-3 pb-6"
 				contentInsetAdjustmentBehavior="automatic"
+				// iOS: lets a second tap on the tab scroll to -insets.top (above 0, see the tabPress listener);
+				// React Native would otherwise clamp it to 0, ignoring the automatic status bar inset
+				scrollToOverflowEnabled
 				data={listings}
 				keyExtractor={({ id }) => id}
 				extraData={listExtraData}
