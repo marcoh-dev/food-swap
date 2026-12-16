@@ -1,7 +1,7 @@
 import type { CurrentUser, ListingResponse } from "@food-swap/shared/types";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import { render, screen, userEvent, within } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
 import { LISTINGS_MAP_QUERY_KEY } from "@/api/listings";
@@ -25,8 +25,11 @@ const mockRouter = {
 jest.mock("expo-router", () => ({
 	useLocalSearchParams: () => ({ id: "35ecf9dd-324a-4a9e-ba22-aed6a682b9a9" }),
 	useRouter: () => mockRouter,
-	// Renders only its child (asChild); the owner's name is wrapped in a link to the profile
-	Link: ({ children }: { children: ReactNode }) => children,
+	// Wraps its child (asChild) in a view named after the target, so tests can check where it leads
+	Link: ({ href, children }: { href: string; children: ReactNode }) => {
+		const { View } = jest.requireActual<typeof import("react-native")>("react-native");
+		return <View testID={`link:${href}`}>{children}</View>;
+	},
 }));
 jest.mock("react-native-keyboard-controller", () => ({
 	KeyboardAwareScrollView:
@@ -110,14 +113,27 @@ describe("ListingDetail", () => {
 		expect(screen.queryByText("Chat card")).not.toBeOnTheScreen();
 	});
 
-	it("shows the owner's name to the owner and to other users", async () => {
+	it("links the owner's name to the owner's own profile tab", async () => {
 		setUp({ user: owner });
 		await renderDetail();
-		expect(screen.getByLabelText("Angeboten von Anna")).toBeOnTheScreen();
 
+		const link = screen.getByTestId("link:/me");
+		expect(within(link).getByLabelText("Angeboten von Anna")).toBeOnTheScreen();
+	});
+
+	it("links the owner's name to their public profile for other users", async () => {
 		setUp({ user: otherUser });
 		await renderDetail();
-		expect(screen.getByLabelText("Angeboten von Anna")).toBeOnTheScreen();
+
+		const link = screen.getByTestId("link:/users/user-owner");
+		expect(within(link).getByLabelText("Angeboten von Anna")).toBeOnTheScreen();
+	});
+
+	it("links the owner's name to their public profile for logged-out users", async () => {
+		setUp({ user: null });
+		await renderDetail();
+
+		expect(screen.getByTestId("link:/users/user-owner")).toBeOnTheScreen();
 	});
 
 	it("shows other users the chat, not the actions", async () => {

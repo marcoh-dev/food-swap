@@ -1,5 +1,3 @@
-import { TIME_ZONE } from "@food-swap/shared/dates";
-import type { User } from "@food-swap/shared/types";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
@@ -7,6 +5,7 @@ import { ActivityIndicator, View } from "react-native";
 
 import { ListingsList } from "@/components/listings/ListingsList";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { RequireLogin } from "@/components/RequireLogin";
 import { Screen } from "@/components/Screen";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
@@ -16,11 +15,6 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useUser } from "@/hooks/useUser";
-import { cn } from "@/lib/utils";
-
-const OPTICAL_OFFSET: Record<string, string> = {
-	J: "-translate-x-[2px]",
-};
 
 export default function Profile() {
 	return (
@@ -85,7 +79,7 @@ function ProfileContent() {
 				<>
 					{errorNotice}
 					{profile ? (
-						<ProfileHeader profile={profile} />
+						<ProfileHeader profile={profile} action={<SettingsButton />} />
 					) : (
 						<>
 							<SettingsButton />
@@ -119,37 +113,5 @@ function SettingsButton() {
 				tintColor={foreground}
 			/>
 		</Button>
-	);
-}
-
-function ProfileHeader({ profile }: { profile: User }) {
-	const year = new Date(profile.createdAt).toLocaleDateString("de-DE", {
-		year: "numeric",
-		timeZone: TIME_ZONE,
-	});
-	const displayName = profile.name ?? profile.username;
-	const initial = displayName.charAt(0).toUpperCase();
-	const { t } = useTranslation();
-
-	return (
-		<View className="items-center gap-1">
-			<View className="w-full justify-center">
-				<Text variant="h2" numberOfLines={2} className="mx-14 text-center">
-					{displayName}
-				</Text>
-				<View className="absolute inset-y-0 right-0 justify-center">
-					<SettingsButton />
-				</View>
-			</View>
-			<Text variant="muted">{t("profile.memberSince", { year })}</Text>
-			<View className="mt-4 size-[86px] items-center justify-center rounded-full bg-secondary">
-				<Text
-					variant="h1"
-					className={cn("text-secondary-foreground", OPTICAL_OFFSET[initial])}
-				>
-					{initial}
-				</Text>
-			</View>
-		</View>
 	);
 }
