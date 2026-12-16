@@ -28,6 +28,7 @@ async function renderMessages(messages: ChatMessage[]) {
 			messages={list}
 			currentUserId={ME}
 			otherName="Anna"
+			today="2026-11-20"
 			onAtNewestChange={onAtNewestChange}
 		/>
 	);

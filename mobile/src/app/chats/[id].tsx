@@ -1,4 +1,5 @@
 import { CHAT_LIST_QUERY_KEY } from "@food-swap/shared/chat-cache";
+import { getBerlinDay } from "@food-swap/shared/dates";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -154,6 +155,7 @@ function Conversation() {
 				messages={chat.messages}
 				currentUserId={currentUser?.id}
 				otherName={chat.otherName ?? t("common.deletedAccount")}
+				today={getBerlinDay(new Date(dataUpdatedAt))}
 				onAtNewestChange={setAtNewest}
 			/>
 			{chat.canReply ? (

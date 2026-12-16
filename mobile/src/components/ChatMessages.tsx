@@ -1,20 +1,20 @@
-import { isSameMessageGroup } from "@food-swap/shared/chat-messages";
-import { formatDayLabel, formatTime, getBerlinDay } from "@food-swap/shared/dates";
 import type { ChatMessage } from "@food-swap/shared/types";
 import { SymbolView } from "expo-symbols";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, View } from "react-native";
 
+import { ChatMessageRow } from "@/components/ChatMessageRow";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { cn } from "@/lib/utils";
 
 type ChatMessagesProps = {
 	messages: ChatMessage[];
 	currentUserId: string | undefined;
 	otherName: string;
+	/** The day the chat was loaded ("YYYY-MM-DD"), for "Heute" and "Gestern" */
+	today: string;
 	/** Called when the user scrolls away from the newest message or back to it. */
 	onAtNewestChange: (atNewest: boolean) => void;
 };
@@ -31,6 +31,7 @@ export function ChatMessages({
 	messages,
 	currentUserId,
 	otherName,
+	today,
 	onAtNewestChange,
 }: ChatMessagesProps) {
 	const { t } = useTranslation();
@@ -87,83 +88,18 @@ export function ChatMessages({
 					autoscrollToTopThreshold: AT_NEWEST_THRESHOLD,
 				}}
 				keyExtractor={({ id }) => id}
-				renderItem={({ item, index }) => {
-					const older = newestFirst[index + 1];
-					const newer = newestFirst[index - 1];
-					const own = item.senderId === currentUserId;
-					const newDay =
-						!older ||
-						getBerlinDay(new Date(older.createdAt)) !==
-							getBerlinDay(new Date(item.createdAt));
-					const startsGroup = !older || !isSameMessageGroup(older, item);
-					const showTime = !newer || !isSameMessageGroup(item, newer);
-					const time = formatTime(item.createdAt);
-
-					return (
-						<View
-							className={cn(
-								// Grouped bubbles sit closer together
-								!startsGroup
-									? "pt-0.5"
-									: older && older.senderId !== item.senderId
-										? "pt-5"
-										: "pt-3",
-							)}
-						>
-							{newDay && (
-								// A line on both sides of the day, like on the web
-								<View className="flex-row items-center gap-2 pt-2 pb-3">
-									<View className="h-px flex-1 bg-border" />
-									<Text variant="muted" className="text-xs">
-										{formatDayLabel(item.createdAt)}
-									</Text>
-									<View className="h-px flex-1 bg-border" />
-								</View>
-							)}
-							<View
-								className={cn(
-									"max-w-[80%] gap-1",
-									own ? "items-end self-end" : "items-start self-start",
-								)}
-								accessible
-								accessibilityLabel={`${own ? t("chats.you") : otherName}: ${item.content}, ${time}`}
-							>
-								<View
-									className={cn(
-										"rounded-2xl px-3 py-2",
-										own ? "bg-primary" : "bg-muted",
-										// On the sender's side: the last bubble of a group gets a square bottom corner like on
-										// the web; where bubbles of a group meet, the corners are only slightly rounded
-										own
-											? showTime
-												? "rounded-br-none"
-												: "rounded-br-sm"
-											: showTime
-												? "rounded-bl-none"
-												: "rounded-bl-sm",
-										!startsGroup && (own ? "rounded-tr-sm" : "rounded-tl-sm"),
-									)}
-								>
-									{/* 16 px like common messenger apps, smaller than the app's body text */}
-									<Text
-										className={cn(
-											"text-base",
-											own ? "text-primary-foreground" : "text-foreground",
-										)}
-									>
-										{item.content}
-									</Text>
-								</View>
-								{showTime && (
-									// Indented like the bubble's text, like on the web
-									<Text variant="muted" className="px-3 text-xs">
-										{time}
-									</Text>
-								)}
-							</View>
-						</View>
-					);
-				}}
+				// Without it, every re-render of the list also re-renders all messages
+				strictMode
+				renderItem={({ item, index }) => (
+					<ChatMessageRow
+						message={item}
+						older={newestFirst[index + 1]}
+						newer={newestFirst[index - 1]}
+						own={item.senderId === currentUserId}
+						otherName={otherName}
+						today={today}
+					/>
+				)}
 			/>
 			{showNewMessageButton && (
 				<Button
