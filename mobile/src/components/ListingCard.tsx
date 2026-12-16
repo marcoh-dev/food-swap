@@ -1,9 +1,4 @@
-import {
-	ENDING_SOON_DAYS,
-	getDaysUntil,
-	getEndDateLabel,
-	TIME_ZONE,
-} from "@food-swap/shared/dates";
+import { ENDING_SOON_DAYS, getEndDateLabel, TIME_ZONE } from "@food-swap/shared/dates";
 import { formatPlace } from "@food-swap/shared/places";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { Image } from "expo-image";
@@ -26,7 +21,8 @@ type ListingCardProps = Pick<
 	statusLabel?: string;
 	/** Greys out the photo, for own offers that are deactivated or ended. */
 	unavailable?: boolean;
-	now: number;
+	/** Calendar days until the end date (0 = today, negative = ended). */
+	daysLeft: number;
 	/** Opens the listing from a tap on the tags, which sit in their own scroll view. */
 	onPress: () => void;
 	/** The Favoriten button, at the bottom right of the photo. */
@@ -44,13 +40,12 @@ export default function ListingCard({
 	endDate,
 	statusLabel,
 	unavailable = false,
-	now,
+	daysLeft,
 	onPress,
 	favoriteButton,
 }: ListingCardProps) {
 	const { t } = useTranslation();
 	const [tagsPressed, setTagsPressed] = useState(false);
-	const daysLeft = getDaysUntil(endDate, new Date(now));
 	const endsSoon = daysLeft >= 0 && daysLeft <= ENDING_SOON_DAYS;
 
 	const foreground = useThemeColor("--foreground");

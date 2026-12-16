@@ -1,3 +1,4 @@
+import { getBerlinDay } from "@food-swap/shared/dates";
 import { formatListingCount } from "@food-swap/shared/listing-count";
 import { FAVORITES_SORT_LABELS } from "@food-swap/shared/sorting";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
@@ -8,7 +9,7 @@ import type {
 	ParamListBase,
 	TabNavigationState,
 } from "expo-router/react-navigation";
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Platform, RefreshControl, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -158,11 +159,8 @@ export function ListingsList({
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const card = useThemeColor("--card");
 	const isOnline = useIsOnline();
-	// Re-renders the cards when they get dimmed or undimmed, not only when new data arrives
-	const listExtraData = useMemo(
-		() => ({ dataUpdatedAt, isPlaceholderData }),
-		[dataUpdatedAt, isPlaceholderData],
-	);
+	// Only the day, not the time: loading the next page would otherwise re-render all rows
+	const today = getBerlinDay(new Date(dataUpdatedAt));
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	// While there are more pages, the end of the list keeps a box of the same height for the
 	// spinner and the offline or error text: a quick swipe to the end shows it right away, and the
@@ -306,7 +304,6 @@ export function ListingsList({
 				scrollToOverflowEnabled
 				data={listings}
 				keyExtractor={({ id }) => id}
-				extraData={listExtraData}
 				onEndReached={loadMore}
 				// Loads the next page one screen height before the end (default: half), so a fast swipe
 				// rarely reaches the spinner
@@ -413,7 +410,7 @@ export function ListingsList({
 				renderItem={({ item }) => (
 					<ListingRow
 						listing={item}
-						now={dataUpdatedAt}
+						today={today}
 						dimmed={isPlaceholderData}
 						// Own listings can't be saved
 						canSave={isLoggedIn && !!currentUser && item.owner.id !== currentUser.id}

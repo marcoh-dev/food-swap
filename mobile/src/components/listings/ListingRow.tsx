@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
 
 type Props = {
 	listing: ListingResponse;
-	/** When the list was loaded, for the days left */
-	now: number;
+	/** The day the list was loaded ("YYYY-MM-DD"), for the days left */
+	today: string;
 	/** While the previous sort order is shown and the new one loads (or waits for the connection) */
 	dimmed: boolean;
 	/** Shows the Favoriten button */
@@ -27,11 +27,11 @@ type Props = {
  * A listing in the `ListingsList`. Its own component instead of inline in `renderItem`, so the
  * React Compiler can skip the card when only the row's position in the list changes.
  */
-export function ListingRow({ listing, now, dimmed, canSave, showOwnerActions }: Props) {
+export function ListingRow({ listing, today, dimmed, canSave, showOwnerActions }: Props) {
 	const { t } = useTranslation();
+	const daysLeft = getDaysUntil(listing.endDate, new Date(today));
 	// Only in "Meine Angebote" and the Favoriten: the other lists show active offers only
-	const unavailable =
-		listing.status === "deactivated" || getDaysUntil(listing.endDate, new Date(now)) < 0;
+	const unavailable = listing.status === "deactivated" || daysLeft < 0;
 
 	return (
 		<View>
@@ -65,7 +65,7 @@ export function ListingRow({ listing, now, dimmed, canSave, showOwnerActions }: 
 										: undefined
 								}
 								unavailable={unavailable}
-								now={now}
+								daysLeft={daysLeft}
 								onPress={() => router.push(`/listings/${listing.id}`)}
 								favoriteButton={
 									canSave && (
