@@ -57,6 +57,8 @@ export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className 
 			className={cn(
 				"group flex items-center justify-center rounded-full bg-background shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
 				isFavorite && "dark:bg-primary",
+				// High contrast: the user's own colours, so the tomato never blends into the circle
+				"forced-colors:border forced-colors:border-[color:CanvasText] forced-colors:bg-[color:Canvas]! forced-colors:forced-color-adjust-none",
 				className,
 			)}
 		>
@@ -71,6 +73,7 @@ export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className 
 						(isFavorite
 							? "group-hover:[mask-image:var(--outline)]"
 							: "group-hover:bg-primary group-hover:[mask-image:var(--filled)] dark:group-hover:bg-foreground"),
+					"forced-colors:bg-[color:CanvasText]!",
 				)}
 				style={MASKS}
 			/>
