@@ -31,7 +31,7 @@ export function listingQueryKey(listingId: string) {
 
 /**
  * Everything a listings list is loaded by: its order and, optionally, a search term, place and
- * category, or a user whose listings are shown (on the profile).
+ * category, a user whose listings are shown (on the profile), or the user's Favoriten.
  */
 export type ListingsQuery = {
 	sort: SortOption;
@@ -39,6 +39,7 @@ export type ListingsQuery = {
 	place?: string;
 	category?: string;
 	userId?: string;
+	favorites?: boolean;
 };
 
 export function fetchListings(

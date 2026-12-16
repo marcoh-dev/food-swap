@@ -88,7 +88,7 @@ export function Toaster() {
 				),
 				error: (
 					<SymbolView
-						name={{ ios: "xmark.octagon", android: "dangerous" }}
+						name={{ ios: "exclamationmark.circle", android: "error" }}
 						size={ICON_SIZE}
 						tintColor={foreground}
 					/>

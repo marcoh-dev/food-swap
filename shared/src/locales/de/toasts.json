@@ -10,5 +10,7 @@
 	"listingPhotoError": "Nicht alle Fotos konnten gespeichert werden.",
 	"listingSaved": "Angebot gespeichert.",
 	"listingDeleted": "Angebot gelöscht.",
-	"listingDeleteError": "Das Angebot konnte nicht gelöscht werden."
+	"listingDeleteError": "Das Angebot konnte nicht gelöscht werden.",
+	"favoriteAddError": "Das Angebot konnte nicht gemerkt werden.",
+	"favoriteRemoveError": "Das Angebot konnte nicht aus den Favoriten entfernt werden."
 }

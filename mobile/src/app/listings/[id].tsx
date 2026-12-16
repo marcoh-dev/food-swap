@@ -19,9 +19,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
 
 import { listingChatQueryKey } from "@/api/chats";
+import { FAVORITE_IDS_QUERY_KEY } from "@/api/favorites";
 import { LISTINGS_LIST_QUERY_KEY } from "@/api/listings";
 import { isNotFoundError } from "@/api/request";
 import { useAuth } from "@/components/AuthProvider";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ListingChatCard } from "@/components/ListingChatCard";
 import { ListingPhotos } from "@/components/ListingPhotos";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
@@ -71,10 +73,11 @@ export default function ListingDetail() {
 		}
 
 		setIsRefreshing(true);
-		// Also whether the user has a chat about it (e.g. started or deleted on the web)
+		// Also whether the user has a chat about it and whether it's saved (e.g. changed on the web)
 		await Promise.all([
 			refetch(),
 			queryClient.invalidateQueries({ queryKey: listingChatQueryKey(id) }),
+			queryClient.invalidateQueries({ queryKey: FAVORITE_IDS_QUERY_KEY }),
 		]);
 		setIsRefreshing(false);
 	}
@@ -222,6 +225,13 @@ export default function ListingDetail() {
 							<Text className="font-medium text-xs text-foreground">
 								{getEndDateLabel(daysLeft, listing.endDate)}
 							</Text>
+						</View>
+					)}
+
+					{/* Like on the card; own listings can't be saved */}
+					{isLoggedIn && currentUser && !isOwner && (
+						<View className="absolute right-3 bottom-3">
+							<FavoriteButton listingId={listing.id} size={26} className="size-9" />
 						</View>
 					)}
 				</View>

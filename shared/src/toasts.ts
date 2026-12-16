@@ -52,6 +52,14 @@ export const toastMessages = {
 		type: "error",
 		message: t("toasts.listingDeleteError"),
 	},
+	"favorite-add-error": {
+		type: "error",
+		message: t("toasts.favoriteAddError"),
+	},
+	"favorite-remove-error": {
+		type: "error",
+		message: t("toasts.favoriteRemoveError"),
+	},
 } as const satisfies Record<string, { type: ToastType; message: string }>;
 
 export type ToastKey = keyof typeof toastMessages;

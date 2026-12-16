@@ -58,6 +58,10 @@ jest.mock("@/components/ListingChatCard", () => {
 	return { ListingChatCard: () => <Text>Chat card</Text> };
 });
 jest.mock("@/components/OfflineBanner", () => ({ OfflineBanner: () => null }));
+jest.mock("@/components/FavoriteButton", () => {
+	const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
+	return { FavoriteButton: () => <Text>Favoriten button</Text> };
+});
 
 const owner: CurrentUser = { id: "user-owner", username: "anna", name: "Anna" };
 const otherUser: CurrentUser = { id: "user-other", username: "ole", name: "Ole" };
@@ -151,6 +155,20 @@ describe("ListingDetail", () => {
 		expect(screen.getByText("Melde dich an, um Anna zu schreiben.")).toBeOnTheScreen();
 		expect(screen.queryByText("Owner actions")).not.toBeOnTheScreen();
 		expect(screen.queryByText("Chat card")).not.toBeOnTheScreen();
+	});
+
+	it("shows the Favoriten button on the photo only to other users", async () => {
+		setUp({ user: otherUser });
+		await renderDetail();
+		expect(screen.getByText("Favoriten button")).toBeOnTheScreen();
+
+		setUp({ user: owner });
+		await renderDetail();
+		expect(screen.queryByText("Favoriten button")).not.toBeOnTheScreen();
+
+		setUp({ user: null });
+		await renderDetail();
+		expect(screen.queryByText("Favoriten button")).not.toBeOnTheScreen();
 	});
 
 	it("opens while the map's offers are cached and the listing is still the list's copy", async () => {

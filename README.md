@@ -98,7 +98,7 @@ The **Neu** tab opens the listing form as a modal (`mobile/src/app/listings/new.
 | `@food-swap/shared/places`            | places as text: `formatPlace` shows a place as "PLZ Ort" (e.g. `22765 Hamburg`), or just the name if it has no postal code; `roundCoordinate` rounds a position to ~100 m                                                                     |
 | `@food-swap/shared/radius`            | radius search around a place: the steps (`RADIUS_OPTIONS_KM`, `RADIUS_STEPS`), `parseRadius` for search parameters and `radiusLabel` (e.g. "+5 km")                                                                                           |
 | `@food-swap/shared/listing-count`     | `formatListingCount` ("1 Angebot", "16 Angebote") and `formatResultCount` for search results ("10 Angebote für „Tomate“ in „22301 Hamburg“")                                                                                                  |
-| `@food-swap/shared/sorting`           | sort options: `SORT_LABELS` for the menu (e.g. `endingSoon` → "Endet bald"), `sortOptions` ("Entfernung" only with a place) and `parseSort` for search parameters                                                                             |
+| `@food-swap/shared/sorting`           | sort options: `SORT_LABELS` for the menu (e.g. `endingSoon` → "Endet bald") and `FAVORITES_SORT_LABELS` for the Favoriten ("Zuletzt gemerkt"), `sortOptions` ("Entfernung" only with a place) and `parseSort` for search parameters           |
 | `@food-swap/shared/chat-cache`        | TanStack Query keys and cache updates for chats, the same in the app and on the web                                                                                                                                                           |
 | `@food-swap/shared/chat-messages`     | `CHAT_MESSAGE_MAX_LENGTH` and `isSameMessageGroup` (messages of the same person in the same minute show the time once)                                                                                                                        |
 | `@food-swap/shared/chat-notification` | `chatNotification`: title and text of the notification for a new chat message (web in-tab notification and push), long messages shortened to 100 characters                                                                                   |
@@ -304,7 +304,7 @@ All mock dates are relative to the day the seed runs, so running it again moves 
 
 For testing the chats, `mock_gerda` has no chats, and `mock_jana` has 24: six are unread, one is with a deleted account, one about a deleted listing, one with `mock_friederike` (a very long name and listing title), and the one with `mock_ole` about the basil has 80 messages over several days, often several in the same minute and sometimes several from the same person a few minutes apart. Running the seed again marks the chats as read or unread as in `backend/src/seeds/mock/chats.ts`.
 
-For testing the Favoriten, `mock_jana` has saved 11 listings (`backend/src/seeds/mock/savedListings.ts`): running, reserved and expired ones, plus a deactivated one that the list leaves out. Running the seed again resets them, also ones added or removed in the app.
+For testing the Favoriten, `mock_jana` has saved 11 listings (`backend/src/seeds/mock/savedListings.ts`): running, reserved and expired ones, plus a deactivated one, which shows greyed out. Running the seed again resets them, also ones added or removed in the app.
 
 **Local database** (uses `SEED_PASSWORD` from `backend/.env`):
 

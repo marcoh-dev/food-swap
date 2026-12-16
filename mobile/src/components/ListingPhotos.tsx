@@ -32,6 +32,8 @@ export function ListingPhotos({ images, title }: Props) {
 			<ScrollView
 				horizontal
 				pagingEnabled
+				// A single photo has nothing to swipe to; otherwise iOS lets it bounce sideways
+				scrollEnabled={images.length > 1}
 				showsHorizontalScrollIndicator={false}
 				// Off, so a tap on the iOS status bar scrolls the page, see Carousel
 				scrollsToTop={false}

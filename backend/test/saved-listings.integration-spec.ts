@@ -144,24 +144,26 @@ describe("Saved listings (integration)", () => {
 		]);
 	});
 
-	it("sorts by end date with expired listings last", async () => {
-		const expired = await createListing("Abgelaufen", -3);
+	it("sorts running listings by end date, then expired ones most recently ended first", async () => {
+		const endedLongAgo = await createListing("Lange abgelaufen", -10);
+		const endedRecently = await createListing("Gerade abgelaufen", -3);
 		const later = await createListing("Endet später", 10);
 		const soon = await createListing("Endet bald", 1);
 
-		// Saved in an order that differs from both the result and the plain end date order
-		for (const listing of [soon, expired, later]) {
+		// Saved in an order that differs from the result, the newest saved and the plain end dates
+		for (const listing of [endedRecently, soon, endedLongAgo, later]) {
 			await save(listing.id, saverToken).expect(204);
 		}
 
 		expect(await savedTitles(saverToken, "?sort=endingSoon")).toEqual([
 			"Endet bald",
 			"Endet später",
-			"Abgelaufen",
+			"Gerade abgelaufen",
+			"Lange abgelaufen",
 		]);
 	});
 
-	it("leaves out deactivated and pending listings but keeps reserved ones", async () => {
+	it("leaves out pending listings but keeps reserved and deactivated ones", async () => {
 		const reserved = await createListing("Reserviert", 7, ListingStatus.RESERVED);
 		const deactivated = await createListing("Deaktiviert", 7, ListingStatus.DEACTIVATED);
 		const pending = await createListing("Wartet", 7, ListingStatus.PENDING);
@@ -170,7 +172,7 @@ describe("Saved listings (integration)", () => {
 			await save(listing.id, saverToken).expect(204);
 		}
 
-		expect(await savedTitles(saverToken)).toEqual(["Reserviert"]);
+		expect(await savedTitles(saverToken)).toEqual(["Deaktiviert", "Reserviert"]);
 	});
 
 	it("filters by type", async () => {

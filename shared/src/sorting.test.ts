@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseSort, sortOptions } from "./sorting.ts";
+import { FAVORITES_SORT_LABELS, parseSort, SORT_LABELS, sortOptions } from "./sorting.ts";
 
 describe("sortOptions", () => {
 	it("offers sorting by distance only with a place", () => {
@@ -20,5 +20,12 @@ describe("parseSort", () => {
 		expect(parseSort("oldest", true)).toBe("newest");
 		expect(parseSort(["endingSoon", "nearest"], true)).toBe("newest");
 		expect(parseSort(undefined, true)).toBe("newest");
+	});
+});
+
+describe("FAVORITES_SORT_LABELS", () => {
+	it("calls the newest first the last saved and keeps the other names", () => {
+		expect(FAVORITES_SORT_LABELS.newest).toBe("Zuletzt gemerkt");
+		expect(FAVORITES_SORT_LABELS.endingSoon).toBe(SORT_LABELS.endingSoon);
 	});
 });

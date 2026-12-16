@@ -1,7 +1,9 @@
 import { getDaysUntil } from "@food-swap/shared/dates";
 import { formatListingCount } from "@food-swap/shared/listing-count";
 import { badgeStatuses } from "@food-swap/shared/listing-status";
+import { FAVORITES_SORT_LABELS } from "@food-swap/shared/sorting";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, router, useNavigation } from "expo-router";
 import type {
 	NavigationProp,
@@ -21,6 +23,9 @@ import {
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { FAVORITE_IDS_QUERY_KEY } from "@/api/favorites";
+import { useAuth } from "@/components/AuthProvider";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import ListingCard from "@/components/ListingCard";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
 import { ListScrollLockContext } from "@/components/listings/ListScrollLock";
@@ -29,6 +34,8 @@ import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { SortingMenu } from "@/components/SortingMenu";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useFavoriteIds } from "@/hooks/useFavoriteIds";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListings } from "@/hooks/useListings";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -56,6 +63,8 @@ type Props = {
 	countAboveSort?: boolean;
 	/** Shows only this user's listings (on the profile), instead of the offers */
 	userId?: string;
+	/** Shows the user's Favoriten instead of the offers, newest saved first */
+	favorites?: boolean;
 	/** Also called on pull to refresh, e.g. to reload the profile above the list */
 	onRefresh?: () => Promise<unknown>;
 	/** Shows "Bearbeiten", the status menu and deleting under each listing (the owner's own list) */
@@ -92,6 +101,7 @@ export function ListingsList({
 	formatCount = formatListingCount,
 	countAboveSort,
 	userId,
+	favorites,
 	onRefresh,
 	showOwnerActions,
 	title,
@@ -105,14 +115,28 @@ export function ListingsList({
 		isError,
 		isFetching,
 		reload,
-		listings,
+		listings: loadedListings,
 		fetchNextPage,
 		hasNextPage,
 		isPlaceholderData,
 		isFetchingNextPage,
 		isFetchNextPageError,
-	} = useListings({ sort, term, place, category, userId });
-	const total = data?.pages[0]?.meta.total;
+	} = useListings({ sort, term, place, category, userId, favorites });
+	const sortLabels = favorites ? FAVORITES_SORT_LABELS : undefined;
+	const favoriteIds = useFavoriteIds();
+	const queryClient = useQueryClient();
+	// A listing removed from the Favoriten disappears right away, before the list has reloaded
+	const listings =
+		favorites && favoriteIds
+			? loadedListings.filter(({ id }) => favoriteIds.has(id))
+			: loadedListings;
+	const loadedTotal = data?.pages[0]?.meta.total;
+	const total =
+		loadedTotal === undefined
+			? undefined
+			: loadedTotal - (loadedListings.length - listings.length);
+	const { isLoggedIn } = useAuth();
+	const { data: currentUser } = useCurrentUser({ enabled: isLoggedIn });
 
 	// A new sort or search brings the listings in a different order; keeping the first visible
 	// listing in place would jump to where it is now, so that's paused until they're shown
@@ -210,6 +234,17 @@ export function ListingsList({
 		setSort(newSort);
 	}
 
+	// The saved tomatoes, e.g. changed on another device: reloaded with the list and with each new
+	// page; logged out, that query doesn't run
+	function reloadFavoriteIds() {
+		return queryClient.invalidateQueries({ queryKey: FAVORITE_IDS_QUERY_KEY });
+	}
+
+	function loadNextPage() {
+		void fetchNextPage();
+		void reloadFavoriteIds();
+	}
+
 	async function refresh() {
 		if (!isOnline) {
 			return;
@@ -217,14 +252,14 @@ export function ListingsList({
 
 		setIsRefreshing(true);
 		// The screen's own content above the list (e.g. the profile) reloads along with it
-		await Promise.all([reload(), onRefresh?.()]);
+		await Promise.all([reload(), onRefresh?.(), reloadFavoriteIds()]);
 		setIsRefreshing(false);
 	}
 
 	function loadMore() {
 		// While the previous sort's list is still shown, its pages don't belong to the new sort
 		if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError && !isPlaceholderData) {
-			void fetchNextPage();
+			loadNextPage();
 		}
 	}
 
@@ -236,7 +271,7 @@ export function ListingsList({
 				<Text variant="muted" className="text-center">
 					{t("listings.loadMoreError")}
 				</Text>
-				<Button variant="outline" onPress={() => void fetchNextPage()}>
+				<Button variant="outline" onPress={loadNextPage}>
 					<Text>{t("common.retry")}</Text>
 				</Button>
 			</>
@@ -278,6 +313,9 @@ export function ListingsList({
 				className="bg-background"
 				contentContainerClassName="gap-3 pb-6"
 				contentInsetAdjustmentBehavior="automatic"
+				// iOS: lets a second tap on the tab scroll to -insets.top (above 0, see the tabPress listener);
+				// React Native would otherwise clamp it to 0, ignoring the automatic status bar inset
+				scrollToOverflowEnabled
 				data={listings}
 				keyExtractor={({ id }) => id}
 				extraData={listExtraData}
@@ -319,7 +357,12 @@ export function ListingsList({
 									{title}
 								</Text>
 								{data && total !== 0 && (
-									<SortingMenu sort={sort} onSortChange={changeSort} compact />
+									<SortingMenu
+										sort={sort}
+										labels={sortLabels}
+										onSortChange={changeSort}
+										compact
+									/>
 								)}
 							</View>
 						)}
@@ -348,7 +391,11 @@ export function ListingsList({
 								>
 									{/* Nothing to sort without listings; the count stays (e.g. "0 Ergebnisse") */}
 									{!title && total !== 0 && (
-										<SortingMenu sort={sort} onSortChange={changeSort} />
+										<SortingMenu
+											sort={sort}
+											labels={sortLabels}
+											onSortChange={changeSort}
+										/>
 									)}
 								</View>
 							</View>
@@ -374,7 +421,7 @@ export function ListingsList({
 					/>
 				}
 				renderItem={({ item }) => {
-					// Only happens in "Meine Angebote": the other lists show active offers only
+					// Only in "Meine Angebote" and the Favoriten: the other lists show active offers only
 					const unavailable =
 						item.status === "deactivated" ||
 						getDaysUntil(item.endDate, new Date(dataUpdatedAt)) < 0;
@@ -422,6 +469,17 @@ export function ListingsList({
 												unavailable={unavailable}
 												now={dataUpdatedAt}
 												onPress={() => router.push(`/listings/${item.id}`)}
+												favoriteButton={
+													// Own listings can't be saved
+													isLoggedIn &&
+													currentUser &&
+													item.owner.id !== currentUser.id && (
+														<FavoriteButton
+															listingId={item.id}
+															className="size-7"
+														/>
+													)
+												}
 											/>
 										</View>
 									)}

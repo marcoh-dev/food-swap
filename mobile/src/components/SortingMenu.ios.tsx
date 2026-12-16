@@ -11,10 +11,11 @@ type Props = {
 	sort: SortOption;
 	onSortChange: (sort: SortOption) => void;
 	compact?: boolean;
+	labels?: Record<SortOption, string>;
 };
 
 /** iOS: the native menu, opened by the same button as the dropdown on Android. */
-export function SortingMenu({ sort, compact, onSortChange }: Props) {
+export function SortingMenu({ sort, compact, labels = SORT_LABELS, onSortChange }: Props) {
 	const { t } = useTranslation();
 	return (
 		<Host matchContents>
@@ -23,13 +24,11 @@ export function SortingMenu({ sort, compact, onSortChange }: Props) {
 					<RNHostView matchContents>
 						{/* SwiftUI handles the tap; the button is only the look */}
 						<View pointerEvents="none">
-							<SortingMenuButton sort={sort} compact={compact} />
+							<SortingMenuButton sort={sort} compact={compact} labels={labels} />
 						</View>
 					</RNHostView>
 				}
-				modifiers={[
-					accessibilityLabel(t("listings.sortLabel", { sort: SORT_LABELS[sort] })),
-				]}
+				modifiers={[accessibilityLabel(t("listings.sortLabel", { sort: labels[sort] }))]}
 			>
 				{/* An inline picker shows the options with a checkmark on the selected one */}
 				<Picker
@@ -39,7 +38,7 @@ export function SortingMenu({ sort, compact, onSortChange }: Props) {
 				>
 					{SORT_OPTIONS.map((option) => (
 						<SwiftUIText key={option} modifiers={[tag(option)]}>
-							{SORT_LABELS[option]}
+							{labels[option]}
 						</SwiftUIText>
 					))}
 				</Picker>
