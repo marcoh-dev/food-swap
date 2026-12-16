@@ -1,9 +1,11 @@
+import { useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, View } from "react-native";
+import { FlatList, type HostInstance, useWindowDimensions, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
 import Slide, { INITIAL_SLIDE_HEIGHT, SLIDE_PADDING_HEIGHT } from "@/components/Slide";
+import { useIsAppActive } from "@/hooks/useIsAppActive";
 import { SLIDES } from "@/lib/slides";
 import { cn } from "@/lib/utils";
 
@@ -30,18 +32,31 @@ export default function Carousel() {
 	// Once swiped by hand, the slides stay where the user put them
 	const [isAutoplaying, setIsAutoplaying] = useState(true);
 
-	// A few seconds after each slide change, on to the next one; after the last, back to the first
+	const carouselRef = useRef<HostInstance>(null);
+	const { height: windowHeight } = useWindowDimensions();
+	// Behind another tab or screen, or with the app in the background, the autoplay stops
+	const isFocused = useIsFocused();
+	const isAppActive = useIsAppActive();
+	const isRunning = isAutoplaying && isFocused && isAppActive && !reduceMotion && interval > 0;
+
+	// A few seconds after each slide change, on to the next one; after the last, back to the first.
+	// While the carousel is scrolled out of view, the slide stays and it's checked again later.
 	useEffect(() => {
-		if (!isAutoplaying || reduceMotion || !interval) return;
-		const timeout = setTimeout(() => {
-			const next = (index + 1) % SLIDES.length;
-			listRef.current?.scrollToOffset({ offset: next * interval, animated: true });
+		if (!isRunning) return;
+		const timer = setInterval(() => {
+			carouselRef.current?.measureInWindow((_x, y, _width, height) => {
+				if (y + height <= 0 || y >= windowHeight) return;
+				const next = (index + 1) % SLIDES.length;
+				listRef.current?.scrollToOffset({ offset: next * interval, animated: true });
+			});
 		}, AUTOPLAY_MS);
-		return () => clearTimeout(timeout);
-	}, [index, interval, isAutoplaying, reduceMotion]);
+		return () => clearInterval(timer);
+	}, [index, interval, isRunning, windowHeight]);
+
 	return (
-		<View className="gap-1">
+		<View ref={carouselRef} className="gap-1">
 			<FlatList
+				testID="carousel"
 				className="-mx-4"
 				contentContainerStyle={{ paddingHorizontal: EDGE }}
 				data={SLIDES}
