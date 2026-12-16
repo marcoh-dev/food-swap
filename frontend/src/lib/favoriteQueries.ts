@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import {
@@ -39,10 +40,12 @@ type Toggle = {
 
 /**
  * Adds a listing to the Favoriten or removes it. The tomato changes right away; if the request
- * fails, it changes back and a toast says so.
+ * fails, it changes back and a toast says so. With `refreshOnRemove`, the page loads again after
+ * removing, so the pagination and the next cards catch up.
  */
-export function useToggleFavorite() {
+export function useToggleFavorite({ refreshOnRemove = false } = {}) {
 	const queryClient = useQueryClient();
+	const router = useRouter();
 	const queryKey = favoriteIdsQueryKey(useChatStore((state) => state.userId));
 
 	return useMutation({
@@ -54,6 +57,10 @@ export function useToggleFavorite() {
 			queryClient.setQueryData<string[]>(queryKey, (ids = []) =>
 				isFavorite ? ids.filter((id) => id !== listingId) : [...ids, listingId],
 			);
+		},
+		// Here and not in mutate(), so it also runs after the removed card is gone
+		onSuccess: (_data, { isFavorite }) => {
+			if (isFavorite && refreshOnRemove) router.refresh();
 		},
 		onError: (_error, { listingId, isFavorite }) => {
 			// Only this listing changes back, so quick clicks on other listings stay

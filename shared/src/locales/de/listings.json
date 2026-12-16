@@ -93,6 +93,7 @@
 		"offeredBy": "Angeboten von",
 		"backToProfile": "Zurück zum Profil",
 		"backToListings": "Zurück zu allen Angeboten",
+		"backToFavorites": "Zurück zu den Favoriten",
 		"loginToWrite": "Melde dich an, um {{name}} zu schreiben.",
 		"title": "Angebot"
 	},
@@ -140,7 +141,7 @@
 	},
 	"favorite": {
 		"label": "Merken",
-		"empty": "Noch keine Favoriten. Tippe bei einem Angebot auf die Tomate, um es dir zu merken.",
+		"empty": "Noch keine Favoriten. Wähle bei einem Angebot die Tomate, um es dir zu merken.",
 		"loadError": "Die Favoriten konnten nicht geladen werden."
 	},
 	"owner": {

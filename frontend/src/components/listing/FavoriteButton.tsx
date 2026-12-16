@@ -20,6 +20,8 @@ const MASKS = { "--filled": `url(${FILLED})`, "--outline": `url(${OUTLINE})` } a
 type Props = {
 	listingId: string;
 	ownerId: string;
+	/** Loads the page again after removing, e.g. to fill up the Favoriten page */
+	refreshOnRemove?: boolean;
 	/** The circle's size and position, e.g. `size-7` */
 	className?: string;
 };
@@ -30,11 +32,11 @@ type Props = {
  * tomato is filled: red in light mode, cream on a red circle in dark mode, like in the app. On
  * hover, it shows the other shape in the saved colour, so a click always changes what's seen.
  */
-export function FavoriteButton({ listingId, ownerId, className }: Props) {
+export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className }: Props) {
 	const { t } = useT();
 	const userId = useChatStore((state) => state.userId);
 	const favoriteIds = useFavoriteIds();
-	const { mutate } = useToggleFavorite();
+	const { mutate } = useToggleFavorite({ refreshOnRemove });
 
 	if (!favoriteIds || userId === ownerId) return null;
 

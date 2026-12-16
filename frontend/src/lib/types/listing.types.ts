@@ -1,6 +1,6 @@
 import type { SortOption } from "@food-swap/shared/types";
 
-export type ListingOrigin = "listings" | "profile";
+export type ListingOrigin = "listings" | "profile" | "favorites";
 
 export type GetListingsOptions = {
 	page?: number;

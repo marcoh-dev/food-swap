@@ -19,6 +19,8 @@ vi.mock("@/app/favorites/actions", () => ({
 	removeFavoriteAction: vi.fn(),
 }));
 vi.mock("@/components/shared/Toast", () => ({ showToast: vi.fn() }));
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 let queryClient: QueryClient;
 
@@ -30,8 +32,8 @@ const KEY = favoriteIdsQueryKey("user-1");
 
 const cachedIds = () => queryClient.getQueryData<string[]>(KEY);
 
-async function toggle(listingId: string, isFavorite: boolean) {
-	const { result } = renderHook(() => useToggleFavorite(), { wrapper });
+async function toggle(listingId: string, isFavorite: boolean, refreshOnRemove = false) {
+	const { result } = renderHook(() => useToggleFavorite({ refreshOnRemove }), { wrapper });
 	await act(async () => {
 		await result.current.mutateAsync({ listingId, isFavorite }).catch(() => {});
 	});
@@ -61,6 +63,22 @@ describe("useToggleFavorite", () => {
 
 		expect(removeFavoriteAction).toHaveBeenCalledWith("listing-1");
 		expect(cachedIds()).toEqual([]);
+	});
+
+	it("loads the page again after removing on the Favoriten page", async () => {
+		vi.mocked(removeFavoriteAction).mockResolvedValue({ data: null });
+
+		await toggle("listing-1", true, true);
+
+		expect(refresh).toHaveBeenCalled();
+	});
+
+	it("doesn't load the page again after adding", async () => {
+		vi.mocked(addFavoriteAction).mockResolvedValue({ data: null });
+
+		await toggle("listing-2", false, true);
+
+		expect(refresh).not.toHaveBeenCalled();
 	});
 
 	it("changes the tomato before the answer arrives", async () => {

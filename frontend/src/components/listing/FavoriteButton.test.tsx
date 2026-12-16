@@ -16,6 +16,8 @@ vi.mock("@/app/favorites/actions", () => ({
 	removeFavoriteAction: vi.fn(),
 }));
 vi.mock("@/components/shared/Toast", () => ({ showToast: vi.fn() }));
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 let queryClient: QueryClient;
 

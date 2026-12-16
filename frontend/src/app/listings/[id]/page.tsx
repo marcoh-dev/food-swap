@@ -44,6 +44,7 @@ export default async function ListingDetailPage({
 
 	const isOwner = currentUser?.id === listing.owner.id;
 	const isFromProfile = from === "profile";
+	const isFromFavorites = from === "favorites";
 	const ownerName = listing.owner.name ?? listing.owner.username;
 	const chatStatus: ListingChatStatus | null =
 		currentUser && !isOwner
@@ -67,13 +68,21 @@ export default async function ListingDetailPage({
 				/>
 			</div>
 			<BackButton
-				href={isFromProfile ? `/users/${listing.owner.id}` : "/listings"}
-				label={
-					isFromProfile
-						? t("listings.detail.backToProfile")
-						: t("listings.detail.backToListings")
+				href={
+					isFromFavorites
+						? "/favorites"
+						: isFromProfile
+							? `/users/${listing.owner.id}`
+							: "/listings"
 				}
-				preferHistory={from === "listings" || isFromProfile}
+				label={
+					isFromFavorites
+						? t("listings.detail.backToFavorites")
+						: isFromProfile
+							? t("listings.detail.backToProfile")
+							: t("listings.detail.backToListings")
+				}
+				preferHistory={from === "listings" || isFromProfile || isFromFavorites}
 			/>
 			<ListingCard
 				listing={listing}
