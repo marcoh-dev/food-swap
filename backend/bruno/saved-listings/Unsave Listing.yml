@@ -1,0 +1,20 @@
+info:
+  name: Unsave Listing
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{baseURL}}/saved-listings/:listingId"
+  params:
+    - name: listingId
+      value: 22ba609b-145b-5aba-b924-9659c8e8156c
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
