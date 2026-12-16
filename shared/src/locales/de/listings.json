@@ -106,6 +106,7 @@
 		"photoOf": "Foto {{index}} von {{count}}: {{title}}",
 		"show": "Foto {{index}} von {{count}} anzeigen",
 		"label": "Fotos",
+		"gallery": "Fotogalerie",
 		"hint": "Bis zu {{max}} Fotos, das erste ist das Titelbild.",
 		"dragHint": "Ziehe ein Foto, um es zu verschieben.",
 		"holdHint": "Halte ein Foto gedrückt, um es zu verschieben.",

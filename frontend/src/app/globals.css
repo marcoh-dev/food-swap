@@ -59,6 +59,18 @@
 		color: inherit;
 	}
 
+	/* Browsers draw their own ring for "outline-style: auto"; this one uses the theme colour */
+	:focus-visible {
+		outline: 2px solid var(--color-ring);
+		outline-offset: 2px;
+	}
+
+	/* Links have no corners of their own; the outline follows this radius plus its gap */
+	a:focus-visible {
+		border-radius: 0.125rem;
+		outline-offset: 1px;
+	}
+
 	/* Tailwind v4 no longer shows the pointer on buttons; disabled ones keep the arrow */
 	button:not(:disabled),
 	[role="button"]:not(:disabled) {
