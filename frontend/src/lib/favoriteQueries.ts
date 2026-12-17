@@ -8,16 +8,14 @@ import {
 	removeFavoriteAction,
 } from "@/app/favorites/actions";
 import { showToast } from "@/components/shared/Toast";
+import {
+	favoriteIdsQueryKey,
+	setFavorite,
+	type Toggle,
+	TOGGLE_FAVORITE_MUTATION_KEY,
+} from "@/lib/favoriteCache";
 import { fromAction } from "@/lib/fromAction";
 import { useChatStore } from "@/store/chat.store";
-
-/**
- * The IDs of the user's Favoriten, to show the tomato as saved on every page. Per user, so the
- * next user in this tab never sees them.
- */
-export function favoriteIdsQueryKey(userId: string | null) {
-	return ["favorites", "ids", userId];
-}
 
 /** The IDs of the user's Favoriten; undefined while logged out or not loaded yet. */
 export function useFavoriteIds() {
@@ -32,12 +30,6 @@ export function useFavoriteIds() {
 	return useMemo(() => (data ? new Set(data) : undefined), [data]);
 }
 
-type Toggle = {
-	listingId: string;
-	/** Whether the listing is a favourite now, before the click. */
-	isFavorite: boolean;
-};
-
 /**
  * Adds a listing to the Favoriten or removes it. The tomato changes right away; if the request
  * fails, it changes back and a toast says so. Afterwards the page loads again, for the number of
@@ -46,25 +38,22 @@ type Toggle = {
 export function useToggleFavorite() {
 	const queryClient = useQueryClient();
 	const router = useRouter();
-	const queryKey = favoriteIdsQueryKey(useChatStore((state) => state.userId));
+	const userId = useChatStore((state) => state.userId);
 
 	return useMutation({
+		mutationKey: TOGGLE_FAVORITE_MUTATION_KEY,
 		mutationFn: ({ listingId, isFavorite }: Toggle) =>
 			fromAction(isFavorite ? removeFavoriteAction(listingId) : addFavoriteAction(listingId)),
 		onMutate: async ({ listingId, isFavorite }) => {
 			// A reload still on its way would bring back the IDs from before the click
-			await queryClient.cancelQueries({ queryKey });
-			queryClient.setQueryData<string[]>(queryKey, (ids = []) =>
-				isFavorite ? ids.filter((id) => id !== listingId) : [...ids, listingId],
-			);
+			await queryClient.cancelQueries({ queryKey: favoriteIdsQueryKey(userId) });
+			setFavorite(queryClient, userId, listingId, !isFavorite);
 		},
 		// Here and not in mutate(), so it also runs after the removed card is gone
 		onSuccess: () => router.refresh(),
 		onError: (_error, { listingId, isFavorite }) => {
 			// Only this listing changes back, so quick clicks on other listings stay
-			queryClient.setQueryData<string[]>(queryKey, (ids = []) =>
-				isFavorite ? [...ids, listingId] : ids.filter((id) => id !== listingId),
-			);
+			setFavorite(queryClient, userId, listingId, isFavorite);
 			showToast(isFavorite ? "favorite-remove-error" : "favorite-add-error");
 		},
 	});

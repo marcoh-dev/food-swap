@@ -15,11 +15,17 @@ import { io, type Socket } from "socket.io-client";
 
 import { CURRENT_USER_QUERY_KEY, fetchCurrentUser } from "@/api/auth";
 import { fetchSocketTicket, LISTING_CHATS_QUERY_KEY } from "@/api/chats";
+import { FAVORITES_LIST_QUERY_KEY, TOGGLE_FAVORITE_MUTATION_KEY } from "@/api/favorites";
 import { isUnauthorizedError } from "@/api/request";
 import { getEnv } from "@/env";
+import type { Toggle } from "@/hooks/useToggleFavorite";
+import { setFavorite, updateFavoriteCount } from "@/lib/favoriteCache";
+
+type FavoriteChange = Parameters<ServerToClientEvents["favoriteChanged"]>[0];
 
 /**
- * Connects the chat socket and updates the cached chat queries with its events. The socket is
+ * Connects the chat socket and updates the cached chats, Favoriten and numbers of saves with its
+ * events. The socket is
  * only connected while the app is in the foreground; after every reconnect the chats are
  * reloaded, because events may have been missed meanwhile. Returns a function that disconnects.
  */
@@ -73,6 +79,20 @@ export function connectChatSocket(queryClient: QueryClient, onSessionEnded: () =
 		void queryClient.invalidateQueries({ queryKey: LISTING_CHATS_QUERY_KEY });
 	}
 
+	// Also comes back to the device that changed it. While a tap on this listing is still being saved,
+	// the tomato already shows the newest state, so an earlier tap's event mustn't change it back.
+	function onFavoriteChanged({ listingId, isFavorite }: FavoriteChange) {
+		const isSaving = queryClient.isMutating({
+			mutationKey: TOGGLE_FAVORITE_MUTATION_KEY,
+			predicate: ({ state }) =>
+				(state.variables as Toggle | undefined)?.listingId === listingId,
+		});
+		if (isSaving) return;
+
+		setFavorite(queryClient, listingId, isFavorite);
+		void queryClient.invalidateQueries({ queryKey: FAVORITES_LIST_QUERY_KEY });
+	}
+
 	function onConnect() {
 		if (connectedBefore) void queryClient.invalidateQueries({ queryKey: CHATS_QUERY_KEY });
 		connectedBefore = true;
@@ -106,6 +126,10 @@ export function connectChatSocket(queryClient: QueryClient, onSessionEnded: () =
 	socket.on("newMessage", (message) => void onNewMessage(message));
 	socket.on("chatRead", ({ chatId }) => setUnread(chatId, false));
 	socket.on("chatRemoved", onChatRemoved);
+	socket.on("favoriteChanged", onFavoriteChanged);
+	socket.on("favoriteCountChanged", ({ listingId, favoriteCount }) =>
+		updateFavoriteCount(queryClient, listingId, () => favoriteCount),
+	);
 
 	// Without push notifications (#176), a connection in the background has no use. Only
 	// "background" disconnects: iOS is briefly "inactive", e.g. for Control Center or the app switcher

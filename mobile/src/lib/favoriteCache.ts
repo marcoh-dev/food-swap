@@ -1,9 +1,18 @@
 import type { ListingResponse, PaginatedListingsResponse } from "@food-swap/shared/types";
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 
+import { FAVORITE_IDS_QUERY_KEY } from "@/api/favorites";
 import { listingQueryKey, LISTINGS_LIST_QUERY_KEY } from "@/api/listings";
 
 type LoadedList = InfiniteData<PaginatedListingsResponse>;
+
+/** Adds a listing to the loaded IDs of the Favoriten or removes it, which changes its tomato. */
+export function setFavorite(queryClient: QueryClient, listingId: string, isFavorite: boolean) {
+	queryClient.setQueryData<string[]>(FAVORITE_IDS_QUERY_KEY, (ids = []) => {
+		const others = ids.filter((id) => id !== listingId);
+		return isFavorite ? [...others, listingId] : others;
+	});
+}
 
 /**
  * Changes how many users saved a listing in all loaded lists and on the detail screen. Other

@@ -7,6 +7,7 @@ import type { StaticImageData } from "next/image";
 import { useT } from "next-i18next/client";
 import { type CSSProperties, useState } from "react";
 
+import { useFavoriteCount } from "@/hooks/useFavoriteCount";
 import { useFavoriteIds, useToggleFavorite } from "@/lib/favoriteQueries";
 import { useChatStore } from "@/store/chat.store";
 
@@ -20,7 +21,7 @@ const MASKS = { "--filled": `url(${FILLED})`, "--outline": `url(${OUTLINE})` } a
 type Props = {
 	listingId: string;
 	ownerId: string;
-	/** How many users saved the listing */
+	/** How many users saved the listing when the page was loaded */
 	count: number;
 	/** For the detail page's larger photo */
 	large?: boolean;
@@ -45,20 +46,12 @@ export function FavoriteButton({
 	const { t } = useT();
 	const userId = useChatStore((state) => state.userId);
 	const favoriteIds = useFavoriteIds();
+	const count = useFavoriteCount(listingId, loadedCount);
 	const { mutate } = useToggleFavorite();
 	const [justClicked, setJustClicked] = useState(false);
 
 	const canSave = favoriteIds !== undefined && userId !== ownerId;
 	const isFavorite = canSave && favoriteIds.has(listingId);
-
-	// What the loaded number already counts, to add or subtract the user's own click until the page
-	// has loaded again with the new number
-	const [counted, setCounted] = useState<{ count: number; isFavorite: boolean }>();
-	if (canSave && counted?.count !== loadedCount) {
-		setCounted({ count: loadedCount, isFavorite });
-	}
-	const ownChange = canSave && counted ? Number(isFavorite) - Number(counted.isFavorite) : 0;
-	const count = Math.max(0, loadedCount + ownChange);
 	const countLabel = count > 0 ? t("listings.favorite.count", { count }) : undefined;
 
 	const pillClassName = cn(

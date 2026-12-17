@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
 import { SavedListing } from "./entities/savedListing.entity.ts";
+import { ChatsGateway } from "../chats/chats.gateway.ts";
 import { PaginationMetaResponseDto } from "../common/dtos/paginationMetaResponse.dto.ts";
 import { PaginationQueryDto } from "../common/dtos/paginationQuery.dto.ts";
 import { Listing, ListingStatus } from "../listings/entities/listing.entity.ts";
@@ -17,6 +18,7 @@ export class SavedListingsService {
 		@InjectRepository(Listing)
 		private readonly listings: Repository<Listing>,
 		private readonly listingsService: ListingsService,
+		private readonly chatsGateway: ChatsGateway,
 	) {}
 
 	/**
@@ -92,16 +94,29 @@ export class SavedListingsService {
 			throw new BadRequestException("You can't save your own listing.");
 		}
 
-		await this.savedListings
+		const { raw: savedRows } = (await this.savedListings
 			.createQueryBuilder()
 			.insert()
 			.values({ userId: currentUser.id, listingId })
 			.orIgnore()
-			.execute();
+			.returning("listing_id")
+			.execute()) as { raw: unknown[] };
+
+		if (savedRows.length > 0) await this.notifyChange(listingId, currentUser, true);
 	}
 
 	/** Unsaves a listing; also fine when it wasn't saved. */
 	async remove(listingId: string, currentUser: User): Promise<void> {
-		await this.savedListings.delete({ userId: currentUser.id, listingId });
+		const { affected } = await this.savedListings.delete({ userId: currentUser.id, listingId });
+
+		if (affected) await this.notifyChange(listingId, currentUser, false);
+	}
+
+	private async notifyChange(listingId: string, user: User, isFavorite: boolean) {
+		const favoriteCount = await this.savedListings.countBy({ listingId });
+
+		// The heart first, so the user's other devices don't count the change twice
+		this.chatsGateway.notifyFavoriteChanged(user.id, listingId, isFavorite);
+		this.chatsGateway.notifyFavoriteCountChanged(listingId, favoriteCount);
 	}
 }

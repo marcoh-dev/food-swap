@@ -58,6 +58,16 @@ export class ChatsGateway implements OnGatewayConnection {
 		this.server.to(this.userRoom(userId)).emit("chatRemoved", { chatId });
 	}
 
+	/** Tells the user's own devices that a listing was added to their Favoriten or removed. */
+	notifyFavoriteChanged(userId: string, listingId: string, isFavorite: boolean) {
+		this.server.to(this.userRoom(userId)).emit("favoriteChanged", { listingId, isFavorite });
+	}
+
+	/** Tells everyone connected how many users saved a listing, but not who. */
+	notifyFavoriteCountChanged(listingId: string, favoriteCount: number) {
+		this.server.emit("favoriteCountChanged", { listingId, favoriteCount });
+	}
+
 	private userRoom(userId: string) {
 		return `user:${userId}`;
 	}

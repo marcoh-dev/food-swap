@@ -10,7 +10,8 @@ import {
 	removeFavoriteAction,
 } from "@/app/favorites/actions";
 import { showToast } from "@/components/shared/Toast";
-import { favoriteIdsQueryKey, useFavoriteIds, useToggleFavorite } from "@/lib/favoriteQueries";
+import { applyFavoriteChange, favoriteIdsQueryKey } from "@/lib/favoriteCache";
+import { useFavoriteIds, useToggleFavorite } from "@/lib/favoriteQueries";
 import { useChatStore } from "@/store/chat.store";
 
 vi.mock("@/app/favorites/actions", () => ({
@@ -89,6 +90,31 @@ describe("useToggleFavorite", () => {
 
 		await waitFor(() => expect(cachedIds()).toEqual(["listing-1", "listing-2"]));
 		await act(async () => answer());
+	});
+
+	it("keeps the tomato when an earlier click's event arrives while saving", async () => {
+		let answer = () => {};
+		vi.mocked(removeFavoriteAction).mockReturnValue(
+			new Promise((resolve) => {
+				answer = () => resolve({ data: null });
+			}),
+		);
+		const { result } = renderHook(() => useToggleFavorite(), { wrapper });
+		act(() => result.current.mutate({ listingId: "listing-1", isFavorite: true }));
+		await waitFor(() => expect(cachedIds()).toEqual([]));
+
+		applyFavoriteChange(queryClient, "user-1", { listingId: "listing-1", isFavorite: true });
+		expect(cachedIds()).toEqual([]);
+
+		await act(async () => answer());
+	});
+
+	it("takes over a change from another device", () => {
+		applyFavoriteChange(queryClient, "user-1", { listingId: "listing-2", isFavorite: true });
+		expect(cachedIds()).toEqual(["listing-1", "listing-2"]);
+
+		applyFavoriteChange(queryClient, "user-1", { listingId: "listing-1", isFavorite: false });
+		expect(cachedIds()).toEqual(["listing-2"]);
 	});
 
 	it("changes back and shows a toast when adding fails", async () => {

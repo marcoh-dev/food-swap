@@ -46,4 +46,8 @@ export type ServerToClientEvents = {
 	chatRead: (payload: { chatId: string }) => void;
 	/** The user deleted a chat, possibly on another device. */
 	chatRemoved: (payload: { chatId: string }) => void;
+	/** The user saved a listing or removed it from the Favoriten, possibly on another device. */
+	favoriteChanged: (payload: { listingId: string; isFavorite: boolean }) => void;
+	/** Someone saved or removed a listing; sent to everyone, after `favoriteChanged`. */
+	favoriteCountChanged: (payload: { listingId: string; favoriteCount: number }) => void;
 };
