@@ -16,16 +16,17 @@ import SearchBar from "@/components/search/SearchBar";
 import { SearchPlaceProvider } from "@/components/search/SearchPlaceContext";
 import { Announcement } from "@/components/shared/Announcement";
 import { getCategories } from "@/lib/categories.service";
-import { LISTING_VIEW_CLASSES, SEARCH_FORM_ID } from "@/lib/constants/listing.constants";
+import {
+	EAGER_PHOTOS,
+	LISTING_VIEW_CLASSES,
+	SEARCH_FORM_ID,
+} from "@/lib/constants/listing.constants";
 import { WELCOME_DISMISSED_COOKIE } from "@/lib/constants/welcome.constants";
 import { getT } from "@/lib/i18n.server";
 import { getListings } from "@/lib/listings.service";
 import { getPlaceBySlug } from "@/lib/places.service";
 import { getTags } from "@/lib/tags.service";
 import { parsePage } from "@/utils/pagination";
-
-// The first row on wide screens, the first two on phones
-const EAGER_PHOTOS = 4;
 
 export async function generateMetadata(): Promise<Metadata> {
 	const { t } = await getT();

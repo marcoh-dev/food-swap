@@ -9,7 +9,7 @@ import ListingCard from "@/components/listing/ListingCard";
 import ListingsPagination from "@/components/listing/ListingsPagination";
 import { SortingMenu } from "@/components/listing/SortingMenu";
 import ViewMenu from "@/components/listing/ViewMenu";
-import { LISTING_VIEW_CLASSES } from "@/lib/constants/listing.constants";
+import { EAGER_PHOTOS, LISTING_VIEW_CLASSES } from "@/lib/constants/listing.constants";
 import { getFavorites } from "@/lib/favorites.service";
 import { getT } from "@/lib/i18n.server";
 import { getCurrentUser } from "@/lib/users.service";
@@ -57,12 +57,13 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/favori
 			) : (
 				<>
 					<ul className={LISTING_VIEW_CLASSES[view]}>
-						{favorites.data.map((listing) => (
+						{favorites.data.map((listing, index) => (
 							<FavoriteListItem key={listing.id} listingId={listing.id}>
 								<ListingCard
 									listing={listing}
 									variant={view}
 									from="favorites"
+									eagerPhoto={index < EAGER_PHOTOS}
 									showExpired
 									unavailable={
 										listing.status === "deactivated" ||
