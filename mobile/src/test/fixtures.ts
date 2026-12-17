@@ -28,6 +28,7 @@ export function createTestListing(overrides: Partial<ListingResponse> = {}): Lis
 		},
 		category: { id: "category-1", slug: "gemuese", name: "Gemüse" },
 		tags: [{ id: "tag-1", slug: "bio", name: "Bio" }],
+		favoriteCount: 0,
 		createdAt: "2026-11-20T10:00:00Z",
 		updatedAt: "2026-11-20T10:00:00Z",
 		endDate: "2026-12-31T22:59:00Z",
