@@ -8,6 +8,7 @@ import { DataSource, IsNull, Not, Repository } from "typeorm";
 
 import { AppModule } from "../src/app.module.ts";
 import { resetRateLimits } from "./setup/rate-limits.ts";
+import { ChatsGateway } from "../src/chats/chats.gateway.ts";
 import { endOfDay } from "../src/common/utils/berlin-date.ts";
 import { configureApp } from "../src/configureApp.ts";
 import { Listing, ListingStatus, ListingType } from "../src/listings/entities/listing.entity.ts";
@@ -58,6 +59,21 @@ describe("Saved listings (integration)", () => {
 			.set("Authorization", `Bearer ${token}`)
 			.expect(200);
 		return (response.body as PaginatedListingsResponse).data.map((listing) => listing.title);
+	};
+
+	/** Records the socket's events from now on as [receiver, event, payload] */
+	const recordSocketEvents = () => {
+		const events: unknown[][] = [];
+		const { server } = app.get(ChatsGateway);
+		const recordFor = (receiver: string) => (event: string, payload: unknown) =>
+			events.push([receiver, event, payload]) > 0;
+
+		vi.spyOn(server, "emit").mockImplementation(recordFor("everyone"));
+		vi.spyOn(server, "to").mockImplementation(
+			(room) =>
+				({ emit: recordFor(String(room)) }) as unknown as ReturnType<typeof server.to>,
+		);
+		return events;
 	};
 
 	/** The number in every place a listing is loaded from: detail, list, search by distance, Favoriten, profile */
@@ -118,6 +134,10 @@ describe("Saved listings (integration)", () => {
 		ownerToken = await register("anna_owner");
 		saverToken = await register("bernd_saver");
 		owner = await dataSource.getRepository(User).findOneByOrFail({ username: "anna_owner" });
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
 	});
 
 	afterAll(async () => {
@@ -240,6 +260,36 @@ describe("Saved listings (integration)", () => {
 			.send({ status: "reserved" })
 			.expect(200);
 		expect((changed.body as ListingResponse).favoriteCount).toBe(1);
+	});
+
+	it("tells the user's devices about the heart, then everyone about the number", async () => {
+		const listing = await createListing("Tomaten");
+		const saver = await dataSource
+			.getRepository(User)
+			.findOneByOrFail({ username: "bernd_saver" });
+		const events = recordSocketEvents();
+
+		await save(listing.id, saverToken).expect(204);
+		await unsave(listing.id, saverToken).expect(204);
+
+		const listingId = listing.id;
+		expect(events).toEqual([
+			[`user:${saver.id}`, "favoriteChanged", { listingId, isFavorite: true }],
+			["everyone", "favoriteCountChanged", { listingId, favoriteCount: 1 }],
+			[`user:${saver.id}`, "favoriteChanged", { listingId, isFavorite: false }],
+			["everyone", "favoriteCountChanged", { listingId, favoriteCount: 0 }],
+		]);
+	});
+
+	it("sends nothing when saving or removing changes nothing", async () => {
+		const listing = await createListing("Tomaten");
+		await save(listing.id, saverToken).expect(204);
+		const events = recordSocketEvents();
+
+		await save(listing.id, saverToken).expect(204);
+		await unsave(listing.id, ownerToken).expect(204);
+
+		expect(events).toEqual([]);
 	});
 
 	it("removes saved entries with the listing or the user", async () => {
