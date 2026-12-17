@@ -15,14 +15,13 @@ type Props = {
 	listingId: string;
 	/** The tomato's width and height; it fills about three quarters of it */
 	size?: number;
-	/** The circle's size, e.g. `size-7` */
+	/** The size of the circle or pill around it, e.g. `h-7 w-10` */
 	className?: string;
 };
 
 /**
- * Adds the listing to the Favoriten or removes it. Its circle looks like the "Endet bald" pill;
- * once saved, the tomato is filled: red in light mode, cream on a red circle in dark mode, where a
- * red tomato on the dark circle was hard to see.
+ * Adds the listing to the Favoriten or removes it. Once saved, the tomato is filled: red in light
+ * mode, cream on a red background in dark mode, where a red tomato on the dark one was hard to see.
  */
 export function FavoriteButton({ listingId, size = 20, className }: Props) {
 	const { t } = useTranslation();

@@ -38,7 +38,7 @@ export function ListingRow({ listing, today, dimmed, canSave, showOwnerActions }
 			<Link href={`/listings/${listing.id}`} asChild>
 				<Pressable
 					accessibilityRole="button"
-					// The grey photo, in words
+					// The grey photo, in words; reserved offers may become available again
 					accessibilityLabel={
 						unavailable
 							? `${listing.title}. ${t("listings.unavailable")}`
@@ -64,12 +64,15 @@ export function ListingRow({ listing, today, dimmed, canSave, showOwnerActions }
 										? t(`listings.status.${listing.status}`)
 										: undefined
 								}
-								unavailable={unavailable}
+								greyPhoto={unavailable || listing.status === "reserved"}
 								daysLeft={daysLeft}
 								onPress={() => router.push(`/listings/${listing.id}`)}
 								favoriteButton={
 									canSave && (
-										<FavoriteButton listingId={listing.id} className="size-7" />
+										<FavoriteButton
+											listingId={listing.id}
+											className="h-7 w-10"
+										/>
 									)
 								}
 							/>

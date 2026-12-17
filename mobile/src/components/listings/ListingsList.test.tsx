@@ -111,6 +111,23 @@ describe("ListingsList", () => {
 		).toBeOnTheScreen();
 	});
 
+	it("shows a reserved offer as reserved, but not as unavailable", async () => {
+		await renderList([createTestListing({ status: "reserved" })]);
+
+		expect(screen.getByRole("button", { name: "Tomaten" })).toBeOnTheScreen();
+		expect(screen.getByText("Reserviert")).toBeOnTheScreen();
+	});
+
+	it("shows how long an offer runs only in its last week", async () => {
+		await renderList([
+			createTestListing({ id: "listing-1", endDate: "2026-12-13T22:59:00Z" }),
+			createTestListing({ id: "listing-2", endDate: "2026-12-19T22:59:00Z" }),
+		]);
+
+		expect(screen.getByText("Noch 2 Tage")).toBeOnTheScreen();
+		expect(screen.queryByText("Noch 8 Tage")).not.toBeOnTheScreen();
+	});
+
 	it("shows both pills on an ended, deactivated offer", async () => {
 		await renderList([
 			createTestListing({ status: "deactivated", endDate: "2026-12-10T22:59:00Z" }),
