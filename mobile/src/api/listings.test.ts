@@ -4,6 +4,7 @@ import { File } from "expo-file-system";
 
 import {
 	fetchAllListings,
+	fetchListings,
 	fetchUserListings,
 	updateListing,
 	updateListingStatus,
@@ -81,6 +82,25 @@ describe("updateListingStatus", () => {
 		expect(patchWithoutResponse).toHaveBeenCalledWith("/listings/listing-1/status", {
 			status: "reserved",
 		});
+	});
+});
+
+describe("fetchListings", () => {
+	it("sends the radius together with the place", async () => {
+		const signal = new AbortController().signal;
+		await fetchListings(1, { sort: "newest", place: "20095-hamburg", radius: 20 }, signal);
+
+		expect(get).toHaveBeenCalledWith(
+			"/listings?sort=newest&page=1&place=20095-hamburg&radius=20",
+			signal,
+		);
+	});
+
+	it("doesn't send a radius without a place", async () => {
+		const signal = new AbortController().signal;
+		await fetchListings(1, { sort: "newest", radius: 20 }, signal);
+
+		expect(get).toHaveBeenCalledWith("/listings?sort=newest&page=1", signal);
 	});
 });
 

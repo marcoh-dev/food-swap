@@ -1,3 +1,4 @@
+import { parseRadius } from "@food-swap/shared/radius";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -12,14 +13,17 @@ export default function Search() {
 	const {
 		term = "",
 		place: placeSlug,
+		radius: radiusParam,
 		category,
 	} = useLocalSearchParams<{
 		term?: string;
 		place?: string;
+		radius?: string;
 		category?: string;
 	}>();
 	// The URL only has the place's slug; the field shows the whole place
 	const { data: place } = usePlace(placeSlug);
+	const radius = parseRadius(radiusParam);
 
 	// The scroll view must be the screen's first child, so iOS adds the bottom inset itself
 	// (contentInsetAdjustmentBehavior)
@@ -37,6 +41,7 @@ export default function Search() {
 				<SearchBar
 					defaultTerm={term}
 					defaultPlace={place}
+					defaultRadius={radius}
 					defaultCategory={category}
 					autoFocus
 					onSearch={(search) =>

@@ -1,5 +1,5 @@
 import { TIME_ZONE } from "@food-swap/shared/dates";
-import { formatPlace } from "@food-swap/shared/places";
+import { formatDistance, formatPlace } from "@food-swap/shared/places";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 type ListingCardProps = Pick<
 	ListingResponse,
-	"title" | "place" | "type" | "category" | "tags" | "createdAt" | "endDate"
+	"title" | "place" | "distance" | "type" | "category" | "tags" | "createdAt" | "endDate"
 > & {
 	/** The cover photo's URL. */
 	image?: string;
@@ -35,6 +35,7 @@ export default function ListingCard({
 	title,
 	image,
 	place,
+	distance,
 	type,
 	category,
 	tags,
@@ -127,6 +128,20 @@ export default function ListingCard({
 						</Text>
 					</View>
 				</View>
+
+				{/* Only after a search with a place; 0 in the searched place itself */}
+				{distance !== undefined && (
+					<View className="flex-row items-center gap-1">
+						<SymbolView
+							name={{ ios: "location", android: "near_me" }}
+							size={12}
+							tintColor={mutedForeground}
+						/>
+						<Text className="text-xs text-muted-foreground">
+							{formatDistance(distance)}
+						</Text>
+					</View>
+				)}
 
 				{deletionLabel && (
 					<View className="flex-row items-center gap-1">

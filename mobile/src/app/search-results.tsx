@@ -1,5 +1,6 @@
 import { formatResultCount } from "@food-swap/shared/listing-count";
 import { formatPlace } from "@food-swap/shared/places";
+import { parseRadius } from "@food-swap/shared/radius";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -10,12 +11,20 @@ import { usePlace } from "@/hooks/usePlace";
 
 export default function SearchResults() {
 	const { t } = useTranslation();
-	// The search comes in the URL, like on the web (?term=…&place=…&category=…), so the modal can change it later
+	// The search comes in the URL, like on the web (?term=…&place=…&radius=…&category=…), so the modal can change it later
 	const {
 		term = "",
 		place,
+		radius: radiusParam,
 		category,
-	} = useLocalSearchParams<{ term?: string; place?: string; category?: string }>();
+	} = useLocalSearchParams<{
+		term?: string;
+		place?: string;
+		radius?: string;
+		category?: string;
+	}>();
+	// Text in the URL; anything but one of the radius steps is ignored
+	const radius = parseRadius(radiusParam);
 	// The URL only has the place's slug; the count names the whole place
 	const { data: searchedPlace } = usePlace(place);
 	const { data: categories } = useCategories();
@@ -25,6 +34,7 @@ export default function SearchResults() {
 		<ListingsList
 			term={term}
 			place={place}
+			radius={radius}
 			category={category}
 			hasNativeHeader
 			emptyText={t("listings.noResults")}
@@ -34,6 +44,7 @@ export default function SearchResults() {
 					term,
 					category: categoryName,
 					place: searchedPlace && formatPlace(searchedPlace),
+					radius,
 				})
 			}
 			countAboveSort
@@ -42,6 +53,7 @@ export default function SearchResults() {
 				<SearchTrigger
 					term={term}
 					place={place}
+					radius={radius}
 					category={category}
 					placeholder={t("listings.search.adjust")}
 				/>
