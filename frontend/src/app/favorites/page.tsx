@@ -1,4 +1,3 @@
-import { isExpired } from "@food-swap/shared/dates";
 import { FAVORITES_SORT_LABELS, parseSort } from "@food-swap/shared/sorting";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -64,11 +63,6 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/favori
 									variant={view}
 									from="favorites"
 									eagerPhoto={index < EAGER_PHOTOS}
-									showExpired
-									unavailable={
-										listing.status === "deactivated" ||
-										isExpired(listing.endDate)
-									}
 								/>
 							</FavoriteListItem>
 						))}

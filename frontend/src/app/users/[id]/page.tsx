@@ -1,4 +1,4 @@
-import { formatDate, isExpired } from "@food-swap/shared/dates";
+import { formatDate } from "@food-swap/shared/dates";
 import { formatListingCount } from "@food-swap/shared/listing-count";
 import { formatPlace } from "@food-swap/shared/places";
 import { parseSort } from "@food-swap/shared/sorting";
@@ -194,13 +194,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 										variant={view}
 										from="profile"
 										eagerPhoto={index < EAGER_PHOTOS}
-										showExpired={isOwner}
 										showDeletionDate={isOwner}
-										unavailable={
-											isOwner &&
-											(listing.status === "deactivated" ||
-												isExpired(listing.endDate))
-										}
 										actions={
 											isOwner && (
 												<ListingActions

@@ -22,16 +22,15 @@ type Props = {
 	ownerId: string;
 	/** Loads the page again after removing, e.g. to fill up the Favoriten page */
 	refreshOnRemove?: boolean;
-	/** The circle's size and position, e.g. `size-7` */
+	/** The pill's size and position, e.g. `h-7 w-10` */
 	className?: string;
 };
 
 /**
  * Adds the listing to the Favoriten or removes it; hidden while logged out, on own listings and
- * until the saved IDs are loaded. Its circle looks like the "Endet bald" pill; once saved, the
- * tomato is filled: red in light mode, cream on a red circle in dark mode, like in the app. On
- * hover, it shows the other shape in the saved colour; right after a click it shows the new state
- * until the pointer leaves.
+ * until the saved IDs are loaded. Once saved, the tomato is filled: red in light mode, cream on a
+ * red pill in dark mode, like in the app. On hover, it shows the other shape in the saved colour;
+ * right after a click it shows the new state until the pointer leaves.
  */
 export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className }: Props) {
 	const { t } = useT();
@@ -57,7 +56,7 @@ export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className 
 			className={cn(
 				"group flex items-center justify-center rounded-full bg-background shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring focus-visible:outline-solid",
 				isFavorite && "dark:bg-primary",
-				// High contrast: the user's own colours, so the tomato never blends into the circle
+				// High contrast: the user's own colours, so the tomato never blends into the pill
 				"forced-colors:border forced-colors:border-[color:CanvasText] forced-colors:bg-[color:Canvas]! forced-colors:forced-color-adjust-none",
 				className,
 			)}
