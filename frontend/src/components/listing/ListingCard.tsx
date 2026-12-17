@@ -235,7 +235,6 @@ export default async function ListingCard({
 						listingId={listing.id}
 						ownerId={listing.owner.id}
 						count={listing.favoriteCount}
-						refreshOnRemove={from === "favorites"}
 						className="absolute right-2 bottom-2"
 					/>
 				</div>

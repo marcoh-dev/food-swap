@@ -21,15 +21,18 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 let queryClient: QueryClient;
 
-function renderButton({ ownerId = "owner-1", count = 0 } = {}) {
-	render(
+function favoriteButton({ ownerId = "owner-1", count = 0 } = {}) {
+	return (
 		<QueryClientProvider client={queryClient}>
 			<FavoriteButton listingId="listing-1" ownerId={ownerId} count={count} />
-		</QueryClientProvider>,
+		</QueryClientProvider>
 	);
 }
 
-const button = () => screen.queryByRole("button", { name: "Merken" });
+const renderButton = (props?: Parameters<typeof favoriteButton>[0]) =>
+	render(favoriteButton(props));
+
+const button = () => screen.queryByRole("button", { name: /^Merken/ });
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -91,6 +94,38 @@ describe("FavoriteButton", () => {
 
 		expect(addFavoriteAction).toHaveBeenCalledWith("listing-1");
 		expect(button()).toHaveAttribute("aria-pressed", "true");
+	});
+
+	it("counts the own click until the page has loaded the new number", async () => {
+		vi.mocked(addFavoriteAction).mockResolvedValue({ data: null });
+		const { rerender } = renderButton({ count: 3 });
+
+		await userEvent.click(screen.getByRole("button"));
+		expect(screen.getByRole("button")).toHaveTextContent("4");
+
+		// The loaded number already contains the click
+		rerender(favoriteButton({ count: 4 }));
+		expect(screen.getByRole("button")).toHaveTextContent("4");
+	});
+
+	it("counts down when removing, to no number at 0", async () => {
+		vi.mocked(removeFavoriteAction).mockResolvedValue({ data: null });
+		queryClient.setQueryData(favoriteIdsQueryKey("user-1"), ["listing-1"]);
+		renderButton({ count: 1 });
+
+		await userEvent.click(screen.getByRole("button"));
+
+		expect(button()).toHaveTextContent("");
+	});
+
+	it("goes back to the number from before when saving fails", async () => {
+		vi.mocked(addFavoriteAction).mockResolvedValue({ error: "failed" });
+		renderButton({ count: 3 });
+
+		await userEvent.click(screen.getByRole("button"));
+
+		await vi.waitFor(() => expect(showToast).toHaveBeenCalled());
+		expect(screen.getByRole("button")).toHaveTextContent("3");
 	});
 
 	it("removes a saved listing", async () => {

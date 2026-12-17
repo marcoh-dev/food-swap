@@ -22,8 +22,6 @@ type Props = {
 	ownerId: string;
 	/** How many users saved the listing */
 	count: number;
-	/** Loads the page again after removing, e.g. to fill up the Favoriten page */
-	refreshOnRemove?: boolean;
 	/** For the detail page's larger photo */
 	large?: boolean;
 	/** The pill's position */
@@ -40,19 +38,27 @@ type Props = {
 export function FavoriteButton({
 	listingId,
 	ownerId,
-	count,
-	refreshOnRemove,
+	count: loadedCount,
 	large = false,
 	className,
 }: Props) {
 	const { t } = useT();
 	const userId = useChatStore((state) => state.userId);
 	const favoriteIds = useFavoriteIds();
-	const { mutate } = useToggleFavorite({ refreshOnRemove });
+	const { mutate } = useToggleFavorite();
 	const [justClicked, setJustClicked] = useState(false);
 
 	const canSave = favoriteIds !== undefined && userId !== ownerId;
 	const isFavorite = canSave && favoriteIds.has(listingId);
+
+	// What the loaded number already counts, to add or subtract the user's own click until the page
+	// has loaded again with the new number
+	const [counted, setCounted] = useState<{ count: number; isFavorite: boolean }>();
+	if (canSave && counted?.count !== loadedCount) {
+		setCounted({ count: loadedCount, isFavorite });
+	}
+	const ownChange = canSave && counted ? Number(isFavorite) - Number(counted.isFavorite) : 0;
+	const count = Math.max(0, loadedCount + ownChange);
 	const countLabel = count > 0 ? t("listings.favorite.count", { count }) : undefined;
 
 	const pillClassName = cn(

@@ -40,10 +40,10 @@ type Toggle = {
 
 /**
  * Adds a listing to the Favoriten or removes it. The tomato changes right away; if the request
- * fails, it changes back and a toast says so. With `refreshOnRemove`, the page loads again after
- * removing, so the pagination and the next cards catch up.
+ * fails, it changes back and a toast says so. Afterwards the page loads again, for the number of
+ * saves and the pagination of the Favoriten.
  */
-export function useToggleFavorite({ refreshOnRemove = false } = {}) {
+export function useToggleFavorite() {
 	const queryClient = useQueryClient();
 	const router = useRouter();
 	const queryKey = favoriteIdsQueryKey(useChatStore((state) => state.userId));
@@ -59,9 +59,7 @@ export function useToggleFavorite({ refreshOnRemove = false } = {}) {
 			);
 		},
 		// Here and not in mutate(), so it also runs after the removed card is gone
-		onSuccess: (_data, { isFavorite }) => {
-			if (isFavorite && refreshOnRemove) router.refresh();
-		},
+		onSuccess: () => router.refresh(),
 		onError: (_error, { listingId, isFavorite }) => {
 			// Only this listing changes back, so quick clicks on other listings stay
 			queryClient.setQueryData<string[]>(queryKey, (ids = []) =>

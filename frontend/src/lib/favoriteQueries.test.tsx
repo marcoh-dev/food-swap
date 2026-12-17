@@ -32,8 +32,8 @@ const KEY = favoriteIdsQueryKey("user-1");
 
 const cachedIds = () => queryClient.getQueryData<string[]>(KEY);
 
-async function toggle(listingId: string, isFavorite: boolean, refreshOnRemove = false) {
-	const { result } = renderHook(() => useToggleFavorite({ refreshOnRemove }), { wrapper });
+async function toggle(listingId: string, isFavorite: boolean) {
+	const { result } = renderHook(() => useToggleFavorite(), { wrapper });
 	await act(async () => {
 		await result.current.mutateAsync({ listingId, isFavorite }).catch(() => {});
 	});
@@ -65,20 +65,14 @@ describe("useToggleFavorite", () => {
 		expect(cachedIds()).toEqual([]);
 	});
 
-	it("loads the page again after removing on the Favoriten page", async () => {
-		vi.mocked(removeFavoriteAction).mockResolvedValue({ data: null });
+	it("loads the page again after saving, but not when it fails", async () => {
+		vi.mocked(addFavoriteAction).mockResolvedValueOnce({ data: null });
+		await toggle("listing-2", false);
+		expect(refresh).toHaveBeenCalledTimes(1);
 
-		await toggle("listing-1", true, true);
-
-		expect(refresh).toHaveBeenCalled();
-	});
-
-	it("doesn't load the page again after adding", async () => {
-		vi.mocked(addFavoriteAction).mockResolvedValue({ data: null });
-
-		await toggle("listing-2", false, true);
-
-		expect(refresh).not.toHaveBeenCalled();
+		vi.mocked(addFavoriteAction).mockResolvedValueOnce({ error: "failed" });
+		await toggle("listing-3", false);
+		expect(refresh).toHaveBeenCalledTimes(1);
 	});
 
 	it("changes the tomato before the answer arrives", async () => {
