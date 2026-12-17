@@ -103,7 +103,9 @@ export default async function ListingCard({
 				<FavoriteButton
 					listingId={listing.id}
 					ownerId={listing.owner.id}
-					className="absolute right-2 bottom-2 z-30 h-9 w-12"
+					count={listing.favoriteCount}
+					large
+					className="absolute right-2 bottom-2 z-30"
 				/>
 			)}
 		</>
@@ -232,8 +234,9 @@ export default async function ListingCard({
 					<FavoriteButton
 						listingId={listing.id}
 						ownerId={listing.owner.id}
+						count={listing.favoriteCount}
 						refreshOnRemove={from === "favorites"}
-						className="pointer-events-auto absolute right-2 bottom-2 h-7 w-10"
+						className="absolute right-2 bottom-2"
 					/>
 				</div>
 			)}

@@ -20,55 +20,72 @@ const MASKS = { "--filled": `url(${FILLED})`, "--outline": `url(${OUTLINE})` } a
 type Props = {
 	listingId: string;
 	ownerId: string;
+	/** How many users saved the listing */
+	count: number;
 	/** Loads the page again after removing, e.g. to fill up the Favoriten page */
 	refreshOnRemove?: boolean;
-	/** The pill's size and position, e.g. `h-7 w-10` */
+	/** For the detail page's larger photo */
+	large?: boolean;
+	/** The pill's position */
 	className?: string;
 };
 
 /**
- * Adds the listing to the Favoriten or removes it; hidden while logged out, on own listings and
- * until the saved IDs are loaded. Once saved, the tomato is filled: red in light mode, cream on a
- * red pill in dark mode, like in the app. On hover, it shows the other shape in the saved colour;
- * right after a click it shows the new state until the pointer leaves.
+ * How many users saved the listing, and a button to add it to the Favoriten or remove it. While
+ * logged out, on own listings and until the saved IDs are loaded, it's only the number, or nothing
+ * if it's 0. Once saved, the tomato is filled: red in light mode, cream on a red pill in dark mode,
+ * like in the app. On hover, it shows the other shape in the saved colour; right after a click it
+ * shows the new state until the pointer leaves.
  */
-export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className }: Props) {
+export function FavoriteButton({
+	listingId,
+	ownerId,
+	count,
+	refreshOnRemove,
+	large = false,
+	className,
+}: Props) {
 	const { t } = useT();
 	const userId = useChatStore((state) => state.userId);
 	const favoriteIds = useFavoriteIds();
 	const { mutate } = useToggleFavorite({ refreshOnRemove });
 	const [justClicked, setJustClicked] = useState(false);
 
-	if (!favoriteIds || userId === ownerId) return null;
+	const canSave = favoriteIds !== undefined && userId !== ownerId;
+	const isFavorite = canSave && favoriteIds.has(listingId);
+	const countLabel = count > 0 ? t("listings.favorite.count", { count }) : undefined;
 
-	const isFavorite = favoriteIds.has(listingId);
-
-	return (
-		<button
-			type="button"
-			aria-label={t("listings.favorite.label")}
-			aria-pressed={isFavorite}
-			onClick={() => {
-				mutate({ listingId, isFavorite });
-				setJustClicked(true);
-			}}
-			onPointerLeave={() => setJustClicked(false)}
-			className={cn(
-				"group flex items-center justify-center rounded-full bg-background shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring focus-visible:outline-solid",
-				isFavorite && "dark:bg-primary",
-				// High contrast: the user's own colours, so the tomato never blends into the pill
-				"forced-colors:border forced-colors:border-[color:CanvasText] forced-colors:bg-[color:Canvas]! forced-colors:forced-color-adjust-none",
-				className,
+	const pillClassName = cn(
+		"flex items-center justify-center rounded-full bg-background shadow-sm",
+		large ? "h-9 gap-1.5" : "h-7 gap-1",
+		count > 0 ? (large ? "pr-2 pl-3" : "pr-1 pl-2") : large ? "w-12" : "w-10",
+		// High contrast: the user's own colours, so the tomato never blends into the pill
+		"forced-colors:border forced-colors:border-[color:CanvasText] forced-colors:bg-[color:Canvas]! forced-colors:forced-color-adjust-none",
+		className,
+	);
+	const content = (
+		<>
+			{count > 0 && (
+				<span
+					aria-hidden="true"
+					className={cn(
+						"font-medium text-foreground forced-colors:text-[color:CanvasText]",
+						large ? "text-sm" : "text-xs",
+					)}
+				>
+					{count}
+				</span>
 			)}
-		>
 			<span
 				aria-hidden="true"
 				className={cn(
-					"size-[72%] [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]",
+					"[mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]",
+					large ? "size-6.5" : "size-5",
 					isFavorite
 						? "bg-primary [mask-image:var(--filled)] dark:bg-foreground"
 						: "bg-foreground [mask-image:var(--outline)]",
-					!justClicked &&
+					canSave &&
+						!justClicked &&
 						(isFavorite
 							? "group-hover:[mask-image:var(--outline)]"
 							: "group-hover:bg-primary group-hover:[mask-image:var(--filled)] dark:group-hover:bg-foreground"),
@@ -76,6 +93,37 @@ export function FavoriteButton({ listingId, ownerId, refreshOnRemove, className 
 				)}
 				style={MASKS}
 			/>
+		</>
+	);
+
+	if (!canSave) {
+		if (count === 0) return null;
+		return (
+			// Clicks and drags go to the card or photo below
+			<div className={cn("pointer-events-none", pillClassName)}>
+				<span className="sr-only">{countLabel}</span>
+				{content}
+			</div>
+		);
+	}
+
+	return (
+		<button
+			type="button"
+			aria-label={[t("listings.favorite.label"), countLabel].filter(Boolean).join(". ")}
+			aria-pressed={isFavorite}
+			onClick={() => {
+				mutate({ listingId, isFavorite });
+				setJustClicked(true);
+			}}
+			onPointerLeave={() => setJustClicked(false)}
+			className={cn(
+				"group pointer-events-auto outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring focus-visible:outline-solid",
+				pillClassName,
+				isFavorite && "dark:bg-primary",
+			)}
+		>
+			{content}
 		</button>
 	);
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,10 +21,10 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 let queryClient: QueryClient;
 
-function renderButton(ownerId = "owner-1") {
+function renderButton({ ownerId = "owner-1", count = 0 } = {}) {
 	render(
 		<QueryClientProvider client={queryClient}>
-			<FavoriteButton listingId="listing-1" ownerId={ownerId} />
+			<FavoriteButton listingId="listing-1" ownerId={ownerId} count={count} />
 		</QueryClientProvider>,
 	);
 }
@@ -50,7 +50,7 @@ describe("FavoriteButton", () => {
 	});
 
 	it("is hidden on own listings", () => {
-		renderButton("user-1");
+		renderButton({ ownerId: "user-1" });
 
 		expect(button()).toBeNull();
 	});
@@ -60,6 +60,26 @@ describe("FavoriteButton", () => {
 		renderButton();
 
 		expect(button()).toBeNull();
+	});
+
+	it("shows and tells how many users saved the listing", () => {
+		renderButton({ count: 12 });
+
+		expect(
+			screen.getByRole("button", { name: "Merken. Von 12 Personen gemerkt" }),
+		).toHaveTextContent("12");
+	});
+
+	it("shows only the number on own listings and while logged out", () => {
+		renderButton({ ownerId: "user-1", count: 1 });
+		expect(screen.getByText("Von einer Person gemerkt")).toBeInTheDocument();
+		expect(screen.queryByRole("button")).toBeNull();
+		cleanup();
+
+		useChatStore.setState({ userId: null });
+		renderButton({ count: 1 });
+		expect(screen.getByText("Von einer Person gemerkt")).toBeInTheDocument();
+		expect(screen.queryByRole("button")).toBeNull();
 	});
 
 	it("saves the listing", async () => {
