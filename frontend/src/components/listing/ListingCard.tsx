@@ -79,7 +79,7 @@ export default async function ListingCard({
 			{(unavailable || isReserved) && (
 				<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-overlay-muted p-4">
 					{isDetail ? (
-						<span className="text-center text-base font-semibold text-overlay-foreground [text-shadow:0_1px_4px_#000000cc]">
+						<span className="text-center text-base font-semibold text-overlay-foreground [text-shadow:0_1px_6px_#000000,0_0_2px_#000000cc]">
 							{unavailable ? t("listings.unavailable") : t("listings.reserved")}
 						</span>
 					) : (
