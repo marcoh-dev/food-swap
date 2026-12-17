@@ -1,11 +1,4 @@
-import {
-	ENDING_SOON_DAYS,
-	formatDate,
-	getDaysUntil,
-	getDeletionLabel,
-	getEndDateLabel,
-} from "@food-swap/shared/dates";
-import { badgeStatuses } from "@food-swap/shared/listing-status";
+import { formatDate, getDaysUntil, getDeletionLabel } from "@food-swap/shared/dates";
 import { formatPlace } from "@food-swap/shared/places";
 import type { PaginatedListingsResponse } from "@food-swap/shared/types";
 import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
@@ -28,6 +21,7 @@ import { ListingChatCard } from "@/components/ListingChatCard";
 import { ListingPhotos } from "@/components/ListingPhotos";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { EndDatePill, TypePill } from "@/components/PhotoPills";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { StateScreen } from "@/components/StateScreen";
 import { Button } from "@/components/ui/button";
@@ -36,7 +30,6 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListing } from "@/hooks/useListing";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { LISTING_TYPE_ICONS } from "@/lib/listing";
 import { HOME_ROUTE } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +52,6 @@ export default function ListingDetail() {
 	const router = useRouter();
 	const { isLoggedIn } = useAuth();
 	const { data: currentUser } = useCurrentUser({ enabled: isLoggedIn });
-	const foreground = useThemeColor("--foreground");
 	const mutedForeground = useThemeColor("--muted-foreground");
 	const destructive = useThemeColor("--destructive");
 	const card = useThemeColor("--card");
@@ -140,14 +132,12 @@ export default function ListingDetail() {
 				)?.state.dataUpdatedAt
 		: dataUpdatedAt;
 	const daysLeft = getDaysUntil(listing.endDate);
-	const isExpired = daysLeft < 0;
-	const isUnavailable = isExpired || listing.status === "deactivated";
-	const endsSoon = daysLeft >= 0 && daysLeft <= ENDING_SOON_DAYS;
+	// On the grey photo, instead of the card's "Deaktiviert" or "Reserviert"
+	let photoNotice: string | undefined;
+	if (daysLeft < 0 || listing.status === "deactivated") photoNotice = t("listings.unavailable");
+	else if (listing.status === "reserved") photoNotice = t("listings.reserved");
 	const isOwner = isLoggedIn && currentUser?.id === listing.owner.id;
 	const deletionLabel = isOwner ? getDeletionLabel(listing.endDate) : null;
-	const statusLabel = badgeStatuses.includes(listing.status)
-		? t(`listings.status.${listing.status}`)
-		: undefined;
 	const ownerName = listing.owner.name ?? listing.owner.username;
 	const { place } = listing;
 
@@ -183,55 +173,26 @@ export default function ListingDetail() {
 				<View className="aspect-square w-full bg-muted">
 					<ListingPhotos images={listing.images} title={listing.title} />
 
-					{isUnavailable && (
+					{photoNotice && (
 						<View className="pointer-events-none absolute inset-0 items-center justify-center bg-overlay-muted p-4">
 							<Text className="text-center font-semibold text-overlay-foreground">
-								{t("listings.unavailable")}
+								{photoNotice}
 							</Text>
 						</View>
 					)}
 
-					<View className="pointer-events-none absolute inset-x-3 top-3 flex-row items-start justify-between gap-2">
-						<View className="items-start gap-1">
-							{isExpired && (
-								<View className="rounded-full border border-border bg-muted px-2 py-0.5">
-									<Text className="font-medium text-xs text-muted-foreground">
-										{t("listings.endDate.expired")}
-									</Text>
-								</View>
-							)}
-							{statusLabel && (
-								<View className="rounded-full bg-primary px-2 py-0.5">
-									<Text className="font-medium text-xs text-primary-foreground">
-										{statusLabel}
-									</Text>
-								</View>
-							)}
-						</View>
-						<View className="flex-row items-center gap-1 rounded-full bg-background px-2 py-0.5 shadow-sm">
-							<SymbolView
-								name={LISTING_TYPE_ICONS[listing.type]}
-								size={12}
-								tintColor={foreground}
-							/>
-							<Text className="font-medium text-xs text-foreground">
-								{t(`listings.type.${listing.type}`)}
-							</Text>
-						</View>
+					<View className="pointer-events-none absolute top-3 left-3">
+						<EndDatePill daysLeft={daysLeft} endDate={listing.endDate} />
 					</View>
 
-					{endsSoon && (
-						<View className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-background px-2 py-0.5 shadow-sm">
-							<Text className="font-medium text-xs text-foreground">
-								{getEndDateLabel(daysLeft, listing.endDate)}
-							</Text>
-						</View>
-					)}
+					<View className="pointer-events-none absolute bottom-3 left-3">
+						<TypePill type={listing.type} size="large" />
+					</View>
 
 					{/* Like on the card; own listings can't be saved */}
 					{isLoggedIn && currentUser && !isOwner && (
 						<View className="absolute right-3 bottom-3">
-							<FavoriteButton listingId={listing.id} size={26} className="size-9" />
+							<FavoriteButton listingId={listing.id} size={26} className="h-9 w-12" />
 						</View>
 					)}
 				</View>

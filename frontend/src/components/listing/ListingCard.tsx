@@ -37,6 +37,8 @@ type ListingCardProps = {
 	showDeletionDate?: boolean;
 	showEndDate?: boolean;
 	unavailable?: boolean;
+	/** Loads the photo right away instead of lazily, for the cards visible at the top of a page */
+	eagerPhoto?: boolean;
 	actions?: ReactNode;
 	children?: ReactNode;
 	className?: string;
@@ -50,6 +52,7 @@ export default async function ListingCard({
 	showDeletionDate = false,
 	showEndDate = false,
 	unavailable = false,
+	eagerPhoto = false,
 	actions,
 	children,
 	className,
@@ -125,6 +128,7 @@ export default async function ListingCard({
 							)}
 							alt=""
 							fill
+							loading={eagerPhoto ? "eager" : "lazy"}
 							sizes={
 								isList
 									? "(min-width: 1024px) 250px, 40vw"

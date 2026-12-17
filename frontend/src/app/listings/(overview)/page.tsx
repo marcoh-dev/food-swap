@@ -16,7 +16,11 @@ import SearchBar from "@/components/search/SearchBar";
 import { SearchPlaceProvider } from "@/components/search/SearchPlaceContext";
 import { Announcement } from "@/components/shared/Announcement";
 import { getCategories } from "@/lib/categories.service";
-import { LISTING_VIEW_CLASSES, SEARCH_FORM_ID } from "@/lib/constants/listing.constants";
+import {
+	EAGER_PHOTOS,
+	LISTING_VIEW_CLASSES,
+	SEARCH_FORM_ID,
+} from "@/lib/constants/listing.constants";
 import { WELCOME_DISMISSED_COOKIE } from "@/lib/constants/welcome.constants";
 import { getT } from "@/lib/i18n.server";
 import { getListings } from "@/lib/listings.service";
@@ -119,9 +123,14 @@ export default async function ListingsPage({ searchParams }: PageProps<"/listing
 			) : (
 				<>
 					<ul id="results" className={LISTING_VIEW_CLASSES[view]}>
-						{listings.map((listing) => (
+						{listings.map((listing, index) => (
 							<li key={listing.id}>
-								<ListingCard listing={listing} variant={view} from="listings" />
+								<ListingCard
+									listing={listing}
+									variant={view}
+									from="listings"
+									eagerPhoto={index < EAGER_PHOTOS}
+								/>
 							</li>
 						))}
 					</ul>
