@@ -8,7 +8,6 @@ import type { ReactNode } from "react";
 
 import CategoryBadge from "@/components/listing/CategoryBadge";
 import EndDateBadge from "@/components/listing/EndDateBadge";
-import ExpiredBadge from "@/components/listing/ExpiredBadge";
 import { FavoriteButton } from "@/components/listing/FavoriteButton";
 import ListingGallery from "@/components/listing/ListingGallery";
 import ListingImagePlaceholder from "@/components/listing/ListingImagePlaceholder";
@@ -59,6 +58,7 @@ export default async function ListingCard({
 	const isDetail = variant === "detail";
 	// Only in "Meine Angebote", the Favoriten and on the detail page: the other lists leave them out
 	const unavailable = listing.status === "deactivated" || isExpired(listing.endDate);
+	const isReserved = listing.status === "reserved";
 	const Heading = isDetail ? "h1" : "h2";
 	const titleId = `listing-${listing.id}-title`;
 	const bodyClassName = cn(
@@ -76,33 +76,34 @@ export default async function ListingCard({
 	);
 	const overlays = (
 		<>
-			{unavailable && (
-				<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-overlay-muted">
-					<span
-						className={cn(
-							"text-center font-semibold text-overlay-foreground",
-							isDetail ? "p-4" : "p-2 text-xs sm:text-sm",
-						)}
-					>
-						{t("listings.unavailable")}
-					</span>
+			{(unavailable || isReserved) && (
+				<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-overlay-muted p-4">
+					{isDetail ? (
+						<span className="text-center font-semibold text-overlay-foreground">
+							{unavailable ? t("listings.unavailable") : t("listings.reserved")}
+						</span>
+					) : (
+						<>
+							<StatusBadge listing={listing} />
+							{unavailable && (
+								<span className="sr-only">{t("listings.unavailable")}</span>
+							)}
+						</>
+					)}
 				</div>
 			)}
-			<div className="pointer-events-none absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-1">
-				<div className="flex min-w-0 flex-col items-start gap-1">
-					<ExpiredBadge listing={listing} />
-					<StatusBadge listing={listing} />
-				</div>
-				<TypeBadge listing={listing} />
-			</div>
-			<div className="pointer-events-none absolute bottom-2 left-2">
+			{/* After the grey layer, so they're drawn above it */}
+			<div className="pointer-events-none absolute top-2 left-2 z-20">
 				<EndDateBadge listing={listing} />
+			</div>
+			<div className="pointer-events-none absolute bottom-2 left-2 z-20 flex">
+				<TypeBadge listing={listing} large={isDetail} />
 			</div>
 			{isDetail && (
 				<FavoriteButton
 					listingId={listing.id}
 					ownerId={listing.owner.id}
-					className="absolute right-2 bottom-2 z-30 size-9"
+					className="absolute right-2 bottom-2 z-30 h-9 w-12"
 				/>
 			)}
 		</>
@@ -232,7 +233,7 @@ export default async function ListingCard({
 						listingId={listing.id}
 						ownerId={listing.owner.id}
 						refreshOnRemove={from === "favorites"}
-						className="pointer-events-auto absolute right-2 bottom-2 size-7"
+						className="pointer-events-auto absolute right-2 bottom-2 h-7 w-10"
 					/>
 				</div>
 			)}

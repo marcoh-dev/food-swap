@@ -18,8 +18,6 @@ const badgeVariants = cva(
 				link: "text-primary underline-offset-4 hover:underline",
 				tag: "border-input bg-transparent text-foreground",
 				category: "bg-category text-category-foreground",
-				status: "rounded-full bg-primary text-primary-foreground",
-				expired: "rounded-full border-border bg-muted text-muted-foreground",
 			},
 		},
 		defaultVariants: {
