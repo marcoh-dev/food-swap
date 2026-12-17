@@ -22,6 +22,8 @@ type ListingCardProps = Pick<
 	greyPhoto?: boolean;
 	/** Calendar days until the end date (0 = today, negative = ended). */
 	daysLeft: number;
+	/** "Wird am … gelöscht", for the owner of an ended offer. */
+	deletionLabel?: string | null;
 	/** Opens the listing from a tap on the tags, which sit in their own scroll view. */
 	onPress: () => void;
 	/** The Favoriten button, at the bottom right of the photo. */
@@ -40,12 +42,14 @@ export default function ListingCard({
 	statusLabel,
 	greyPhoto = false,
 	daysLeft,
+	deletionLabel,
 	onPress,
 	favoriteButton,
 }: ListingCardProps) {
 	const [tagsPressed, setTagsPressed] = useState(false);
 
 	const mutedForeground = useThemeColor("--muted-foreground");
+	const destructive = useThemeColor("--destructive");
 	const card = useThemeColor("--card");
 
 	const firstRowCount = tags.length <= 2 ? tags.length : Math.ceil(tags.length / 2);
@@ -126,6 +130,19 @@ export default function ListingCard({
 						</Text>
 					</View>
 				</View>
+
+				{deletionLabel && (
+					<View className="flex-row items-center gap-1">
+						<SymbolView
+							name={{ ios: "exclamationmark.circle", android: "error" }}
+							size={12}
+							tintColor={destructive}
+						/>
+						<Text className="shrink text-xs text-muted-foreground">
+							{deletionLabel}
+						</Text>
+					</View>
+				)}
 
 				<View className="mt-1 items-start gap-2">
 					<View className="rounded-full bg-category px-2 py-0.5">

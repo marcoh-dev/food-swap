@@ -148,6 +148,31 @@ describe("ListingsList", () => {
 	});
 });
 
+describe("ListingsList deletion date", () => {
+	const ended = createTestListing({ endDate: "2026-12-10T22:59:00Z" });
+
+	it("tells owners when their ended offer will be deleted", async () => {
+		setUp({ user: { id: "user-owner", username: "anna", name: "Anna" } });
+		await renderList([ended]);
+
+		expect(screen.getByText("Wird am 08.01. gelöscht")).toBeOnTheScreen();
+	});
+
+	it("isn't shown on own offers that are still running", async () => {
+		setUp({ user: { id: "user-owner", username: "anna", name: "Anna" } });
+		await renderList([createTestListing()]);
+
+		expect(screen.queryByText(/gelöscht/)).not.toBeOnTheScreen();
+	});
+
+	it("isn't shown on other people's offers", async () => {
+		setUp({ user: otherUser });
+		await renderList([ended]);
+
+		expect(screen.queryByText(/gelöscht/)).not.toBeOnTheScreen();
+	});
+});
+
 describe("ListingsList Favoriten button", () => {
 	it("lets logged-in users save other people's listings", async () => {
 		setUp({ user: otherUser });
