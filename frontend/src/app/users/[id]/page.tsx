@@ -21,7 +21,7 @@ import { UserDelete } from "@/components/user/UserDelete";
 import { UserLogoutEverywhere } from "@/components/user/UserLogoutEverywhere";
 import { UserUpdate } from "@/components/user/UserUpdate";
 import { getCategories } from "@/lib/categories.service";
-import { LISTING_VIEW_CLASSES } from "@/lib/constants/listing.constants";
+import { EAGER_PHOTOS, LISTING_VIEW_CLASSES } from "@/lib/constants/listing.constants";
 import { getT } from "@/lib/i18n.server";
 import { getUserListings } from "@/lib/listings.service";
 import { getTags } from "@/lib/tags.service";
@@ -187,12 +187,13 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 				) : (
 					<>
 						<ul className={LISTING_VIEW_CLASSES[view]}>
-							{listingsData.data.map((listing) => (
+							{listingsData.data.map((listing, index) => (
 								<li key={listing.id}>
 									<ListingCard
 										listing={listing}
 										variant={view}
 										from="profile"
+										eagerPhoto={index < EAGER_PHOTOS}
 										showExpired={isOwner}
 										showDeletionDate={isOwner}
 										unavailable={
