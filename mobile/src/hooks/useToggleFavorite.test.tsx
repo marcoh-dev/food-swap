@@ -1,5 +1,6 @@
+import type { ListingResponse, PaginatedListingsResponse } from "@food-swap/shared/types";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { type InfiniteData, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
@@ -10,10 +11,12 @@ import {
 	fetchFavoriteIds,
 	removeFavorite,
 } from "@/api/favorites";
+import { listingQueryKey, LISTINGS_LIST_QUERY_KEY, LISTINGS_MAP_QUERY_KEY } from "@/api/listings";
 import { useAuth } from "@/components/AuthProvider";
 import { useFavoriteIds } from "@/hooks/useFavoriteIds";
 import { useToggleFavorite } from "@/hooks/useToggleFavorite";
 import { showToast } from "@/lib/toast";
+import { createTestListing } from "@/test/fixtures";
 
 jest.mock("@/api/favorites", () => ({
 	...jest.requireActual<object>("@/api/favorites"),
@@ -110,6 +113,59 @@ describe("useToggleFavorite", () => {
 
 		expect(cachedIds()).toEqual(["listing-1"]);
 		expect(showToast).toHaveBeenCalledWith("favorite-remove-error");
+	});
+});
+
+describe("useToggleFavorite number of saves", () => {
+	const listing = createTestListing({ id: "listing-2", favoriteCount: 3 });
+	const other = createTestListing({ id: "listing-3", favoriteCount: 5 });
+	const listKey = [...LISTINGS_LIST_QUERY_KEY, { sort: "newest" }];
+
+	const cachedList = () =>
+		queryClient.getQueryData<InfiniteData<PaginatedListingsResponse>>(listKey)?.pages[0]?.data;
+
+	/** The number in the list and on the detail screen */
+	const cachedCounts = () => {
+		const detail = queryClient.getQueryData<ListingResponse>(listingQueryKey("listing-2"));
+		return [cachedList()?.[0]?.favoriteCount, detail?.favoriteCount];
+	};
+
+	beforeEach(() => {
+		queryClient.setQueryData(
+			listKey,
+			{ pages: [{ data: [listing, other] }], pageParams: [1] },
+			{ updatedAt: 1000 },
+		);
+		queryClient.setQueryData(LISTINGS_MAP_QUERY_KEY, [listing]);
+		queryClient.setQueryData(listingQueryKey("listing-2"), listing);
+	});
+
+	it("goes up in the list and on the detail screen", async () => {
+		jest.mocked(addFavorite).mockResolvedValue();
+
+		await toggle("listing-2", false);
+
+		expect(cachedCounts()).toEqual([4, 4]);
+		// The other listing stays the same object, so its card doesn't re-render
+		expect(cachedList()?.[1]).toBe(other);
+		// The list doesn't count as newly loaded
+		expect(queryClient.getQueryState(listKey)?.dataUpdatedAt).toBe(1000);
+	});
+
+	it("goes down when removing", async () => {
+		jest.mocked(removeFavorite).mockResolvedValue();
+
+		await toggle("listing-2", true);
+
+		expect(cachedCounts()).toEqual([2, 2]);
+	});
+
+	it("changes back when saving fails", async () => {
+		jest.mocked(addFavorite).mockRejectedValue(new Error("offline"));
+
+		await toggle("listing-2", false);
+
+		expect(cachedCounts()).toEqual([3, 3]);
 	});
 });
 
