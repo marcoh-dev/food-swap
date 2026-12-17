@@ -86,6 +86,7 @@
 		"fresh": "Frisch geteilt"
 	},
 	"unavailable": "Dieses Angebot ist nicht mehr verfügbar.",
+	"reserved": "Dieses Angebot ist reserviert.",
 	"detail": {
 		"loadError": "Das Angebot konnte nicht geladen werden.",
 		"refreshError": "Das Angebot konnte nicht aktualisiert werden.",

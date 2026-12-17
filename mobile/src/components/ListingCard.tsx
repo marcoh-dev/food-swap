@@ -1,15 +1,14 @@
-import { ENDING_SOON_DAYS, getEndDateLabel, TIME_ZONE } from "@food-swap/shared/dates";
+import { TIME_ZONE } from "@food-swap/shared/dates";
 import { formatPlace } from "@food-swap/shared/places";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
+import { EndDatePill, StatusPill, TypePill } from "@/components/PhotoPills";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { LISTING_TYPE_ICONS } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 type ListingCardProps = Pick<
@@ -19,10 +18,12 @@ type ListingCardProps = Pick<
 	/** The cover photo's URL. */
 	image?: string;
 	statusLabel?: string;
-	/** Greys out the photo, for own offers that are deactivated or ended. */
-	unavailable?: boolean;
+	/** Greys out the photo, for offers that are reserved, deactivated or ended. */
+	greyPhoto?: boolean;
 	/** Calendar days until the end date (0 = today, negative = ended). */
 	daysLeft: number;
+	/** "Wird am … gelöscht", for the owner of an ended offer. */
+	deletionLabel?: string | null;
 	/** Opens the listing from a tap on the tags, which sit in their own scroll view. */
 	onPress: () => void;
 	/** The Favoriten button, at the bottom right of the photo. */
@@ -39,17 +40,16 @@ export default function ListingCard({
 	createdAt,
 	endDate,
 	statusLabel,
-	unavailable = false,
+	greyPhoto = false,
 	daysLeft,
+	deletionLabel,
 	onPress,
 	favoriteButton,
 }: ListingCardProps) {
-	const { t } = useTranslation();
 	const [tagsPressed, setTagsPressed] = useState(false);
-	const endsSoon = daysLeft >= 0 && daysLeft <= ENDING_SOON_DAYS;
 
-	const foreground = useThemeColor("--foreground");
 	const mutedForeground = useThemeColor("--muted-foreground");
+	const destructive = useThemeColor("--destructive");
 	const card = useThemeColor("--card");
 
 	const firstRowCount = tags.length <= 2 ? tags.length : Math.ceil(tags.length / 2);
@@ -78,46 +78,21 @@ export default function ListingCard({
 					<ListingImagePlaceholder />
 				)}
 
-				{unavailable && <View className="absolute inset-0 bg-overlay-muted" />}
+				{greyPhoto && <View className="absolute inset-0 bg-overlay-muted" />}
 
-				<View className="absolute inset-x-2 top-2 flex-row items-start justify-between gap-1">
-					{/* Like on the detail screen; ended offers only show in "Meine Angebote" */}
-					<View className="items-start gap-1">
-						{daysLeft < 0 && (
-							<View className="rounded-full border border-border bg-muted px-2 py-0.5">
-								<Text className="font-medium text-xs text-muted-foreground">
-									{t("listings.endDate.expired")}
-								</Text>
-							</View>
-						)}
-						{statusLabel && (
-							<View className="rounded-full bg-primary px-2 py-0.5">
-								<Text className="font-medium text-xs text-primary-foreground">
-									{statusLabel}
-								</Text>
-							</View>
-						)}
-					</View>
-					<View
-						accessible
-						accessibilityLabel={t(`listings.type.${type}`)}
-						className="h-5 flex-row items-center justify-center rounded-full bg-background px-2 shadow-sm"
-					>
-						<SymbolView
-							name={LISTING_TYPE_ICONS[type]}
-							size={12}
-							tintColor={foreground}
-						/>
-					</View>
+				<View className="absolute top-2 left-2">
+					<EndDatePill daysLeft={daysLeft} endDate={endDate} />
 				</View>
 
-				{endsSoon && (
-					<View className="absolute bottom-2 left-2 rounded-full bg-background px-2 py-0.5 shadow-sm">
-						<Text className="font-medium text-xs text-foreground">
-							{getEndDateLabel(daysLeft, endDate)}
-						</Text>
+				{statusLabel && (
+					<View className="absolute inset-0 items-center justify-center">
+						<StatusPill label={statusLabel} />
 					</View>
 				)}
+
+				<View className="absolute bottom-2 left-2">
+					<TypePill type={type} />
+				</View>
 
 				{favoriteButton && (
 					<View className="absolute right-2 bottom-2">{favoriteButton}</View>
@@ -155,6 +130,19 @@ export default function ListingCard({
 						</Text>
 					</View>
 				</View>
+
+				{deletionLabel && (
+					<View className="flex-row items-center gap-1">
+						<SymbolView
+							name={{ ios: "exclamationmark.circle", android: "error" }}
+							size={12}
+							tintColor={destructive}
+						/>
+						<Text className="shrink text-xs text-muted-foreground">
+							{deletionLabel}
+						</Text>
+					</View>
+				)}
 
 				<View className="mt-1 items-start gap-2">
 					<View className="rounded-full bg-category px-2 py-0.5">

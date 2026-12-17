@@ -111,6 +111,23 @@ describe("ListingsList", () => {
 		).toBeOnTheScreen();
 	});
 
+	it("shows a reserved offer as reserved, but not as unavailable", async () => {
+		await renderList([createTestListing({ status: "reserved" })]);
+
+		expect(screen.getByRole("button", { name: "Tomaten" })).toBeOnTheScreen();
+		expect(screen.getByText("Reserviert")).toBeOnTheScreen();
+	});
+
+	it("shows how long an offer runs only in its last week", async () => {
+		await renderList([
+			createTestListing({ id: "listing-1", endDate: "2026-12-13T22:59:00Z" }),
+			createTestListing({ id: "listing-2", endDate: "2026-12-19T22:59:00Z" }),
+		]);
+
+		expect(screen.getByText("Noch 2 Tage")).toBeOnTheScreen();
+		expect(screen.queryByText("Noch 8 Tage")).not.toBeOnTheScreen();
+	});
+
 	it("shows both pills on an ended, deactivated offer", async () => {
 		await renderList([
 			createTestListing({ status: "deactivated", endDate: "2026-12-10T22:59:00Z" }),
@@ -128,6 +145,31 @@ describe("ListingsList", () => {
 				name: "Tomaten. Dieses Angebot ist nicht mehr verfügbar.",
 			}),
 		).toBeOnTheScreen();
+	});
+});
+
+describe("ListingsList deletion date", () => {
+	const ended = createTestListing({ endDate: "2026-12-10T22:59:00Z" });
+
+	it("tells owners when their ended offer will be deleted", async () => {
+		setUp({ user: { id: "user-owner", username: "anna", name: "Anna" } });
+		await renderList([ended]);
+
+		expect(screen.getByText("Wird am 08.01. gelöscht")).toBeOnTheScreen();
+	});
+
+	it("isn't shown on own offers that are still running", async () => {
+		setUp({ user: { id: "user-owner", username: "anna", name: "Anna" } });
+		await renderList([createTestListing()]);
+
+		expect(screen.queryByText(/gelöscht/)).not.toBeOnTheScreen();
+	});
+
+	it("isn't shown on other people's offers", async () => {
+		setUp({ user: otherUser });
+		await renderList([ended]);
+
+		expect(screen.queryByText(/gelöscht/)).not.toBeOnTheScreen();
 	});
 });
 

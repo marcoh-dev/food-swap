@@ -1,4 +1,4 @@
-import { getDaysUntil } from "@food-swap/shared/dates";
+import { getDaysUntil, getDeletionLabel } from "@food-swap/shared/dates";
 import { badgeStatuses } from "@food-swap/shared/listing-status";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { Link, router } from "expo-router";
@@ -17,6 +17,8 @@ type Props = {
 	today: string;
 	/** While the previous sort order is shown and the new one loads (or waits for the connection) */
 	dimmed: boolean;
+	/** The logged-in user's own listing: shows when it will be deleted once it has ended */
+	isOwner: boolean;
 	/** Shows the Favoriten button */
 	canSave: boolean;
 	/** Shows "Bearbeiten", the status menu and deleting below the card */
@@ -27,9 +29,10 @@ type Props = {
  * A listing in the `ListingsList`. Its own component instead of inline in `renderItem`, so the
  * React Compiler can skip the card when only the row's position in the list changes.
  */
-export function ListingRow({ listing, today, dimmed, canSave, showOwnerActions }: Props) {
+export function ListingRow({ listing, today, dimmed, isOwner, canSave, showOwnerActions }: Props) {
 	const { t } = useTranslation();
-	const daysLeft = getDaysUntil(listing.endDate, new Date(today));
+	const now = new Date(today);
+	const daysLeft = getDaysUntil(listing.endDate, now);
 	// Only in "Meine Angebote" and the Favoriten: the other lists show active offers only
 	const unavailable = listing.status === "deactivated" || daysLeft < 0;
 
@@ -38,7 +41,7 @@ export function ListingRow({ listing, today, dimmed, canSave, showOwnerActions }
 			<Link href={`/listings/${listing.id}`} asChild>
 				<Pressable
 					accessibilityRole="button"
-					// The grey photo, in words
+					// The grey photo, in words; reserved offers may become available again
 					accessibilityLabel={
 						unavailable
 							? `${listing.title}. ${t("listings.unavailable")}`
@@ -64,12 +67,18 @@ export function ListingRow({ listing, today, dimmed, canSave, showOwnerActions }
 										? t(`listings.status.${listing.status}`)
 										: undefined
 								}
-								unavailable={unavailable}
+								greyPhoto={unavailable || listing.status === "reserved"}
 								daysLeft={daysLeft}
+								deletionLabel={
+									isOwner ? getDeletionLabel(listing.endDate, now) : null
+								}
 								onPress={() => router.push(`/listings/${listing.id}`)}
 								favoriteButton={
 									canSave && (
-										<FavoriteButton listingId={listing.id} className="size-7" />
+										<FavoriteButton
+											listingId={listing.id}
+											className="h-7 w-10"
+										/>
 									)
 								}
 							/>
