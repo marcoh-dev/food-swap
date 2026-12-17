@@ -9,7 +9,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
 import { EndDatePill, StatusPill, TypePill } from "@/components/PhotoPills";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { MapPinIcon } from "@/lib/icons";
+import { MapPinIcon, NavigationIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 type ListingCardProps = Pick<
@@ -132,11 +132,7 @@ export default function ListingCard({
 				{/* Only after a search with a place; 0 in the searched place itself */}
 				{distance !== undefined && (
 					<View className="flex-row items-center gap-1">
-						<SymbolView
-							name={{ ios: "location", android: "near_me" }}
-							size={12}
-							tintColor={mutedForeground}
-						/>
+						<NavigationIcon size={12} color={mutedForeground} />
 						<Text className="text-xs text-muted-foreground">
 							{formatDistance(distance)}
 						</Text>
