@@ -1,7 +1,7 @@
 import { getDaysUntil, getEndDateLabel } from "@food-swap/shared/dates";
 import { endDateRules } from "@food-swap/shared/endDate";
 import type { ListingResponse } from "@food-swap/shared/types";
-import { TimerIcon } from "lucide-react";
+import { TimerIcon, TimerOffIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 
@@ -11,9 +11,11 @@ export default function EndDateBadge({ listing }: { listing: Pick<ListingRespons
 
 	if (daysLeft > endDateRules.soonDays) return null;
 
+	const Icon = daysLeft < 0 ? TimerOffIcon : TimerIcon;
+
 	return (
 		<Badge className="bg-card text-muted-foreground shadow-sm">
-			{daysLeft >= 0 && <TimerIcon aria-hidden="true" />}
+			<Icon aria-hidden="true" />
 			{getEndDateLabel(daysLeft, listing.endDate)}
 		</Badge>
 	);

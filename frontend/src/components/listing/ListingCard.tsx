@@ -79,7 +79,7 @@ export default async function ListingCard({
 			{(unavailable || isReserved) && (
 				<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-overlay-muted p-4">
 					{isDetail ? (
-						<span className="text-center font-semibold text-overlay-foreground">
+						<span className="text-center text-base font-semibold text-overlay-foreground [text-shadow:0_1px_4px_#000000cc]">
 							{unavailable ? t("listings.unavailable") : t("listings.reserved")}
 						</span>
 					) : (
@@ -92,7 +92,7 @@ export default async function ListingCard({
 					)}
 				</div>
 			)}
-			{/* After the grey layer, so they're drawn above it */}
+			{/* After the dark layer, so they're drawn above it */}
 			<div className="pointer-events-none absolute top-2 left-2 z-20">
 				<EndDateBadge listing={listing} />
 			</div>

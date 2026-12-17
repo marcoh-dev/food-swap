@@ -67,8 +67,8 @@
 	/* Over photos, the same in both modes (repeated below like every token) */
 	--overlay: #00000099;
 	--overlay-foreground: #fdfbf7;
-	/* Lighter grey layer, e.g. over offers that aren't available (Tailwind's gray-500 at 60 %) */
-	--overlay-muted: #6a728299;
+	/* Lighter layer, over offers that are reserved or not available */
+	--overlay-muted: #00000066;
 	--border: #ddd6c8;
 	--input: #8f8777;
 	--ring: #093451;
@@ -104,7 +104,7 @@
 		--info: #6ea2ea;
 		--overlay: #00000099;
 		--overlay-foreground: #fdfbf7;
-		--overlay-muted: #6a728299;
+		--overlay-muted: #00000066;
 		--border: #3e555e;
 		--input: #889398;
 		--ring: #849725;
