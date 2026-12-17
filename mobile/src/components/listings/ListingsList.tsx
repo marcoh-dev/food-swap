@@ -38,6 +38,8 @@ type Props = {
 	term?: string;
 	/** The place's slug; also filters the listings */
 	place?: string;
+	/** The radius around the place in km; without it, only the place's own area */
+	radius?: number;
 	/** The category's slug; also filters the listings */
 	category?: string;
 	/** Above the listings: the screen's own content (heading, carousel, search) */
@@ -83,6 +85,7 @@ type TabNavigation = NavigationProp<
 export function ListingsList({
 	term,
 	place,
+	radius,
 	category,
 	header,
 	hasNativeHeader,
@@ -110,7 +113,7 @@ export function ListingsList({
 		isPlaceholderData,
 		isFetchingNextPage,
 		isFetchNextPageError,
-	} = useListings({ sort, term, place, category, userId, favorites });
+	} = useListings({ sort, term, place, radius, category, userId, favorites });
 	const sortLabels = favorites ? FAVORITES_SORT_LABELS : undefined;
 	const favoriteIds = useFavoriteIds();
 	const queryClient = useQueryClient();
@@ -170,13 +173,14 @@ export function ListingsList({
 	const footerStyle = useAnimatedStyle(() => ({ minHeight: footerHeight.get() }));
 
 	// A new search comes from the screen; like a new sort, it pauses keeping the position
-	const [shownSearch, setShownSearch] = useState({ term, place, category });
+	const [shownSearch, setShownSearch] = useState({ term, place, radius, category });
 	if (
 		term !== shownSearch.term ||
 		place !== shownSearch.place ||
+		radius !== shownSearch.radius ||
 		category !== shownSearch.category
 	) {
-		setShownSearch({ term, place, category });
+		setShownSearch({ term, place, radius, category });
 		setIsQueryChanging(true);
 	}
 
