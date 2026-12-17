@@ -304,7 +304,7 @@ All mock dates are relative to the day the seed runs, so running it again moves 
 
 For testing the chats, `mock_gerda` has no chats, and `mock_jana` has 24: six are unread, one is with a deleted account, one about a deleted listing, one with `mock_friederike` (a very long name and listing title), and the one with `mock_ole` about the basil has 80 messages over several days, often several in the same minute and sometimes several from the same person a few minutes apart. Running the seed again marks the chats as read or unread as in `backend/src/seeds/mock/chats.ts`.
 
-For testing the Favoriten, `mock_jana` has saved 11 listings (`backend/src/seeds/mock/savedListings.ts`): running, reserved and expired ones, plus a deactivated one, which shows greyed out. Running the seed again resets them, also ones added or removed in the app.
+For testing the Favoriten, `mock_jana` has saved 11 listings (`backend/src/seeds/mock/savedListings.ts`): running, reserved and expired ones, plus a deactivated one, which shows a darkened photo. The other mock users have saved listings too, so the number next to the heart goes from 0 to 9, also on `mock_jana`'s own listings; only `mock_friederike` has none, for the empty list. Running the seed again resets them, also ones added or removed in the app.
 
 **Local database** (uses `SEED_PASSWORD` from `backend/.env`):
 
