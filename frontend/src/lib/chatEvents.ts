@@ -10,10 +10,11 @@ import {
 } from "@food-swap/shared/chat-cache";
 import { chatNotification } from "@food-swap/shared/chat-notification";
 import { t } from "@food-swap/shared/i18n";
-import type { ChatListItem, ChatMessage } from "@food-swap/shared/types";
+import type { ChatListItem, ChatMessage, ServerToClientEvents } from "@food-swap/shared/types";
 import type { QueryClient } from "@tanstack/react-query";
 
 import { getChatsAction, getSocketTicketAction } from "@/app/chats/actions";
+import { applyFavoriteChange } from "@/lib/favoriteCache";
 import { notificationsEnabled } from "@/lib/notifications";
 import { currentPushSubscription } from "@/lib/webPush";
 import { socket } from "@/socket";
@@ -65,7 +66,7 @@ async function showNotification(
 
 /**
  * Connects the chat socket and writes its events into the TanStack Query cache, so all chat
- * screens update without reloading; also shows the browser notifications. Returns a function
+ * screens and the tomatoes update without reloading; also shows the browser notifications. Returns a function
  * that disconnects and clears the chat data, e.g. on logout.
  */
 export function connectChat({
@@ -133,6 +134,9 @@ export function connectChat({
 		queryClient.removeQueries({ queryKey: chatQueryKey(chatId) });
 	}
 
+	const onFavoriteChanged: ServerToClientEvents["favoriteChanged"] = (change) =>
+		applyFavoriteChange(queryClient, userId, change);
+
 	// Messages that arrived while the tab was hidden are marked read in ChatConversation once
 	// the tab is visible again
 	function onVisibilityChange() {
@@ -148,6 +152,7 @@ export function connectChat({
 	socket.on("newMessage", onNewMessage);
 	socket.on("chatRead", onChatRead);
 	socket.on("chatRemoved", onChatRemoved);
+	socket.on("favoriteChanged", onFavoriteChanged);
 
 	// A fresh ticket for every connection attempt, so reconnects still work after the old one expired
 	socket.auth = (send) => {
@@ -163,6 +168,7 @@ export function connectChat({
 		socket.off("newMessage", onNewMessage);
 		socket.off("chatRead", onChatRead);
 		socket.off("chatRemoved", onChatRemoved);
+		socket.off("favoriteChanged", onFavoriteChanged);
 		document.removeEventListener("visibilitychange", onVisibilityChange);
 
 		socket.disconnect();

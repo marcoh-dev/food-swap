@@ -1,19 +1,27 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { addFavoriteAction, removeFavoriteAction } from "@/app/favorites/actions";
 import { FavoriteButton } from "@/components/listing/FavoriteButton";
 import { showToast } from "@/components/shared/Toast";
-import { favoriteIdsQueryKey } from "@/lib/favoriteQueries";
+import { applyFavoriteChange, favoriteIdsQueryKey } from "@/lib/favoriteCache";
 import { useChatStore } from "@/store/chat.store";
 
 vi.mock("@/app/favorites/actions", () => ({
 	addFavoriteAction: vi.fn(),
 	getFavoriteIdsAction: vi.fn(() => new Promise(() => {})),
 	removeFavoriteAction: vi.fn(),
+}));
+// Collects the socket listeners, so the tests can send events
+const listeners = vi.hoisted(() => new Map<string, (payload: unknown) => void>());
+vi.mock("@/socket", () => ({
+	socket: {
+		on: (event: string, listener: (payload: unknown) => void) => listeners.set(event, listener),
+		off: (event: string) => listeners.delete(event),
+	},
 }));
 vi.mock("@/components/shared/Toast", () => ({ showToast: vi.fn() }));
 const refresh = vi.fn();
@@ -116,6 +124,36 @@ describe("FavoriteButton", () => {
 		await userEvent.click(screen.getByRole("button"));
 
 		expect(button()).toHaveTextContent("");
+	});
+
+	it("shows the live number, also on own listings", () => {
+		renderButton({ ownerId: "user-1", count: 3 });
+
+		act(() =>
+			listeners.get("favoriteCountChanged")?.({ listingId: "other", favoriteCount: 7 }),
+		);
+		expect(screen.getByText("Von 3 Personen gemerkt")).toBeInTheDocument();
+
+		act(() =>
+			listeners.get("favoriteCountChanged")?.({ listingId: "listing-1", favoriteCount: 4 }),
+		);
+		expect(screen.getByText("Von 4 Personen gemerkt")).toBeInTheDocument();
+	});
+
+	it("counts a change from another device only once", () => {
+		renderButton({ count: 3 });
+
+		// The order from the server, before the first change is rendered
+		act(() => {
+			applyFavoriteChange(queryClient, "user-1", {
+				listingId: "listing-1",
+				isFavorite: true,
+			});
+			listeners.get("favoriteCountChanged")?.({ listingId: "listing-1", favoriteCount: 4 });
+		});
+
+		expect(button()).toHaveAttribute("aria-pressed", "true");
+		expect(button()).toHaveTextContent("4");
 	});
 
 	it("goes back to the number from before when saving fails", async () => {

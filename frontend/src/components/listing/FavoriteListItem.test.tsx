@@ -4,7 +4,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FavoriteListItem } from "@/components/listing/FavoriteListItem";
-import { favoriteIdsQueryKey } from "@/lib/favoriteQueries";
+import { favoriteIdsQueryKey } from "@/lib/favoriteCache";
 import { useChatStore } from "@/store/chat.store";
 
 vi.mock("@/app/favorites/actions", () => ({ getFavoriteIdsAction: vi.fn() }));
