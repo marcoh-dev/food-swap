@@ -19,6 +19,7 @@ import { useCurrentPlace } from "@/hooks/useCurrentPlace";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { MIN_PLACE_QUERY_LENGTH, usePlaceSearch } from "@/hooks/usePlaceSearch";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { MapPinIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -129,13 +130,7 @@ export function PlacePicker({
 			error={error}
 			autoCorrect={false}
 			autoComplete="off"
-			icon={
-				<SymbolView
-					name={{ ios: "mappin.and.ellipse", android: "location_on" }}
-					size={16}
-					tintColor={mutedForeground}
-				/>
-			}
+			icon={<MapPinIcon size={16} color={mutedForeground} />}
 			accessory={
 				<View className="flex-row">
 					{query ? (

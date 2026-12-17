@@ -9,6 +9,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
 import { EndDatePill, StatusPill, TypePill } from "@/components/PhotoPills";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { MapPinIcon, NavigationIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 type ListingCardProps = Pick<
@@ -18,8 +19,8 @@ type ListingCardProps = Pick<
 	/** The cover photo's URL. */
 	image?: string;
 	statusLabel?: string;
-	/** Greys out the photo, for offers that are reserved, deactivated or ended. */
-	greyPhoto?: boolean;
+	/** Darkens the photo, for offers that are reserved, deactivated or ended. */
+	dimPhoto?: boolean;
 	/** Calendar days until the end date (0 = today, negative = ended). */
 	daysLeft: number;
 	/** "Wird am … gelöscht", for the owner of an ended offer. */
@@ -41,7 +42,7 @@ export default function ListingCard({
 	createdAt,
 	endDate,
 	statusLabel,
-	greyPhoto = false,
+	dimPhoto = false,
 	daysLeft,
 	deletionLabel,
 	onPress,
@@ -79,7 +80,7 @@ export default function ListingCard({
 					<ListingImagePlaceholder />
 				)}
 
-				{greyPhoto && <View className="absolute inset-0 bg-overlay-muted" />}
+				{dimPhoto && <View className="absolute inset-0 bg-overlay-muted" />}
 
 				<View className="absolute top-2 left-2">
 					<EndDatePill daysLeft={daysLeft} endDate={endDate} />
@@ -106,11 +107,7 @@ export default function ListingCard({
 				</Text>
 				<View className="flex-row items-center gap-3">
 					<View className="min-w-0 shrink flex-row items-center gap-1">
-						<SymbolView
-							name={{ ios: "mappin", android: "location_on" }}
-							size={12}
-							tintColor={mutedForeground}
-						/>
+						<MapPinIcon size={12} color={mutedForeground} />
 						<Text className="shrink text-xs text-muted-foreground" numberOfLines={1}>
 							{formatPlace(place)}
 						</Text>
@@ -135,11 +132,7 @@ export default function ListingCard({
 				{/* Only after a search with a place; 0 in the searched place itself */}
 				{distance !== undefined && (
 					<View className="flex-row items-center gap-1">
-						<SymbolView
-							name={{ ios: "location", android: "near_me" }}
-							size={12}
-							tintColor={mutedForeground}
-						/>
+						<NavigationIcon size={12} color={mutedForeground} />
 						<Text className="text-xs text-muted-foreground">
 							{formatDistance(distance)}
 						</Text>

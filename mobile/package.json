@@ -44,6 +44,7 @@
 		"expo-updates": "~58.0.23",
 		"expo-web-browser": "~58.1.0",
 		"i18next": "^27.2.11",
+		"lucide-react-native": "^1.89.0",
 		"nativewind": "5.0.0-rc.2",
 		"react": "19.3.0",
 		"react-dom": "19.3.0",
@@ -110,7 +111,8 @@
 		],
 		"moduleNameMapper": {
 			"^@/assets/(.*)$": "<rootDir>/assets/$1",
-			"^@/(.*)$": "<rootDir>/src/$1"
+			"^@/(.*)$": "<rootDir>/src/$1",
+			"^lucide-react-native/icons/(.*)$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js"
 		},
 		"transformIgnorePatterns": [
 			"/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|@rn-primitives|@formatjs))",

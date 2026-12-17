@@ -1,11 +1,11 @@
 import { ENDING_SOON_DAYS, getEndDateLabel } from "@food-swap/shared/dates";
 import type { ListingResponse } from "@food-swap/shared/types";
-import { SymbolView } from "expo-symbols";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { LISTING_TYPE_ICONS } from "@/lib/listing";
+import { GiftIcon, RepeatIcon, TimerIcon, TimerOffIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 type EndDatePillProps = {
@@ -16,12 +16,17 @@ type EndDatePillProps = {
 
 /** "Noch 2 Tage", "Läuft heute ab" or "Abgelaufen" on a listing's photo; nothing before the last week. */
 export function EndDatePill({ daysLeft, endDate }: EndDatePillProps) {
+	const mutedForeground = useThemeColor("--muted-foreground");
 	if (daysLeft > ENDING_SOON_DAYS) return null;
+
+	const Icon = daysLeft < 0 ? TimerOffIcon : TimerIcon;
 
 	return (
 		<PhotoPill
+			icon={<Icon size={12} color={mutedForeground} />}
 			label={getEndDateLabel(daysLeft, endDate)}
-			className="bg-card"
+			// Less space before the icon, so the longest label fits on phones 360 wide
+			className="bg-card pl-1.5"
 			textClassName="text-muted-foreground"
 		/>
 	);
@@ -51,6 +56,7 @@ export function TypePill({ type, size = "medium" }: TypePillProps) {
 	const foreground = useThemeColor("--foreground");
 	const { pill, icon } = TYPE_PILL_SIZES[size];
 	const label = t(`listings.type.${type}`);
+	const Icon = type === "swap" ? RepeatIcon : GiftIcon;
 
 	return (
 		<View
@@ -61,12 +67,7 @@ export function TypePill({ type, size = "medium" }: TypePillProps) {
 				pill,
 			)}
 		>
-			<SymbolView
-				name={LISTING_TYPE_ICONS[type]}
-				// Android's swap icon is narrower than its gift, so it's drawn larger to look as wide
-				size={Platform.OS === "android" && type === "swap" ? icon * 1.1 : icon}
-				tintColor={foreground}
-			/>
+			<Icon size={icon} color={foreground} />
 			{size === "large" && (
 				<Text className="font-medium text-sm text-foreground">{label}</Text>
 			)}
@@ -74,11 +75,22 @@ export function TypePill({ type, size = "medium" }: TypePillProps) {
 	);
 }
 
-type PhotoPillProps = { label: string; className: string; textClassName: string };
+type PhotoPillProps = {
+	icon?: ReactNode;
+	label: string;
+	className: string;
+	textClassName: string;
+};
 
-function PhotoPill({ label, className, textClassName }: PhotoPillProps) {
+function PhotoPill({ icon, label, className, textClassName }: PhotoPillProps) {
 	return (
-		<View className={cn("rounded-full px-2 py-0.5 shadow-sm", className)}>
+		<View
+			className={cn(
+				"flex-row items-center gap-1 rounded-full px-2 py-0.5 shadow-sm",
+				className,
+			)}
+		>
+			{icon}
 			<Text className={cn("font-medium text-xs", textClassName)}>{label}</Text>
 		</View>
 	);
