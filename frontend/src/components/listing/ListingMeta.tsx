@@ -4,7 +4,7 @@ import {
 	getDeletionLabel,
 	getEndDateLabel,
 } from "@food-swap/shared/dates";
-import { formatPlace } from "@food-swap/shared/places";
+import { formatDistance, formatPlace } from "@food-swap/shared/places";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { cn } from "cn";
 import {
@@ -19,7 +19,6 @@ import {
 import Link from "next/link";
 
 import { getT } from "@/lib/i18n.server";
-import { formatDistance } from "@/utils/place";
 
 import ListingDate from "./ListingDate";
 

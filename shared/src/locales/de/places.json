@@ -4,6 +4,8 @@
 	"locationBlocked": "Standortzugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen erlauben.",
 	"radius": "+{{radius}} km",
 	"wholeArea": "Ganzes Gebiet",
+	"distance": "≈ {{km}}\u00a0km entfernt",
+	"distanceUnderOne": "< 1\u00a0km entfernt",
 	"label": "Ort",
 	"placeholder": "PLZ oder Ort",
 	"listLabel": "Orte",

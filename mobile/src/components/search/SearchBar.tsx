@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Keyboard, View } from "react-native";
 
 import { PlacePicker } from "@/components/PlacePicker";
+import { RadiusSlider } from "@/components/search/RadiusSlider";
 import { TermSearch } from "@/components/search/TermSearch";
 import { Select } from "@/components/Select";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,8 @@ export type Search = {
 	term: string;
 	/** The selected place's slug */
 	place?: string;
+	/** The radius around the place in km; without it, only the place's own area */
+	radius?: number;
 	/** The selected category's slug */
 	category?: string;
 };
@@ -27,6 +30,8 @@ type Props = {
 	defaultTerm?: string;
 	/** The current place, when the form is opened again from the results; may arrive after opening */
 	defaultPlace?: Place;
+	/** The current radius in km, when the form is opened again from the results */
+	defaultRadius?: number;
 	/** The current category's slug, when the form is opened again from the results */
 	defaultCategory?: string;
 	autoFocus?: boolean;
@@ -36,6 +41,7 @@ export function SearchBar({
 	onSearch,
 	defaultTerm = "",
 	defaultPlace,
+	defaultRadius,
 	defaultCategory = "",
 	autoFocus,
 }: Props) {
@@ -44,6 +50,7 @@ export function SearchBar({
 	// The text in the place field and the place picked from its results; typing again unselects it
 	const [placeQuery, setPlaceQuery] = useState(defaultPlace ? formatPlace(defaultPlace) : "");
 	const [place, setPlace] = useState<Place | null>(defaultPlace ?? null);
+	const [radius, setRadius] = useState(defaultRadius);
 	const [category, setCategory] = useState(defaultCategory);
 	const { data: categories } = useCategories();
 
@@ -63,6 +70,7 @@ export function SearchBar({
 			term: termInput.trim(),
 			// Only a place picked from the results; text typed without picking one doesn't filter
 			...(place && { place: place.slug }),
+			...(place && radius && { radius }),
 			...(category && { category }),
 		});
 		Keyboard.dismiss();
@@ -84,6 +92,8 @@ export function SearchBar({
 				onQueryChange={(value) => {
 					setPlaceQuery(value);
 					setPlace(null);
+					// Without a place, the radius starts again at "Ganzes Gebiet"
+					if (!value) setRadius(undefined);
 				}}
 				onSelect={(selected) => {
 					setPlace(selected);
@@ -91,6 +101,7 @@ export function SearchBar({
 					Keyboard.dismiss();
 				}}
 			/>
+			<RadiusSlider radius={radius} onValueChange={setRadius} disabled={!place} />
 			{categories && (
 				<Select
 					label={t("listings.filter.category")}

@@ -11,6 +11,8 @@ type Props = {
 	term?: string;
 	/** The current place's slug, passed on to the form */
 	place?: string;
+	/** The current radius around the place in km, passed on to the form */
+	radius?: number;
 	/** The current category's slug, passed on to the form */
 	category?: string;
 	/** The field's text, e.g. "Suche anpassen" on the results */
@@ -18,7 +20,7 @@ type Props = {
 };
 
 /** Looks like the search input, but opens the search form; no keyboard on the page itself. */
-export function SearchTrigger({ term, place, category, placeholder }: Props) {
+export function SearchTrigger({ term, place, radius, category, placeholder }: Props) {
 	const { t } = useTranslation();
 	const label = placeholder ?? t("listings.search.termPlaceholder");
 	const mutedForeground = useThemeColor("--muted-foreground");
@@ -30,6 +32,7 @@ export function SearchTrigger({ term, place, category, placeholder }: Props) {
 				params: {
 					...(term && { term }),
 					...(place && { place }),
+					...(place && radius && { radius }),
 					...(category && { category }),
 				},
 			}}

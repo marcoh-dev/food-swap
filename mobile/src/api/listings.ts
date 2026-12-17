@@ -30,13 +30,15 @@ export function listingQueryKey(listingId: string) {
 }
 
 /**
- * Everything a listings list is loaded by: its order and, optionally, a search term, place and
- * category, a user whose listings are shown (on the profile), or the user's Favoriten.
+ * Everything a listings list is loaded by: its order and, optionally, a search term, place,
+ * radius around the place (in km) and category, a user whose listings are shown (on the profile),
+ * or the user's Favoriten.
  */
 export type ListingsQuery = {
 	sort: SortOption;
 	term?: string;
 	place?: string;
+	radius?: number;
 	category?: string;
 	userId?: string;
 	favorites?: boolean;
@@ -44,13 +46,14 @@ export type ListingsQuery = {
 
 export function fetchListings(
 	page: number,
-	{ sort, term, place, category }: ListingsQuery,
+	{ sort, term, place, radius, category }: ListingsQuery,
 	signal: AbortSignal,
 ) {
 	const params = new URLSearchParams({ sort, page: String(page) });
 	if (term) params.set("term", term);
 	// The place's slug (e.g. "20095-hamburg"); the backend filters by it
 	if (place) params.set("place", place);
+	if (place && radius) params.set("radius", String(radius));
 	// The category's slug (e.g. "gemuese"); the backend filters by it
 	if (category) params.set("category", category);
 	return get<PaginatedListingsResponse>(`/listings?${params.toString()}`, signal);

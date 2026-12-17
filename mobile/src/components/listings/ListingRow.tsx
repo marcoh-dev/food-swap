@@ -54,6 +54,7 @@ export function ListingRow({ listing, today, dimmed, canSave, showOwnerActions }
 								title={listing.title}
 								image={listing.images[0] && listingImageUrl(listing.images[0])}
 								place={listing.place}
+								distance={listing.distance}
 								type={listing.type}
 								category={listing.category}
 								tags={listing.tags}
