@@ -9,6 +9,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
 import { EndDatePill, StatusPill, TypePill } from "@/components/PhotoPills";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { MapPinIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 type ListingCardProps = Pick<
@@ -105,11 +106,7 @@ export default function ListingCard({
 				</Text>
 				<View className="flex-row items-center gap-3">
 					<View className="min-w-0 shrink flex-row items-center gap-1">
-						<SymbolView
-							name={{ ios: "mappin", android: "location_on" }}
-							size={12}
-							tintColor={mutedForeground}
-						/>
+						<MapPinIcon size={12} color={mutedForeground} />
 						<Text className="shrink text-xs text-muted-foreground" numberOfLines={1}>
 							{formatPlace(place)}
 						</Text>

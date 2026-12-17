@@ -3,8 +3,8 @@ import { formatPlace } from "@food-swap/shared/places";
 import type { PaginatedListingsResponse } from "@food-swap/shared/types";
 import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import { useEffect, useState } from "react";
+import { SymbolView } from "expo-symbols";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, Pressable, RefreshControl, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -30,6 +30,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useListing } from "@/hooks/useListing";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { MapPinIcon, TimerIcon } from "@/lib/icons";
 import { HOME_ROUTE } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -200,10 +201,7 @@ export default function ListingDetail() {
 				<View className="gap-4 px-6 pt-5">
 					<Text variant="h2">{listing.title}</Text>
 					<View className="gap-2">
-						<MetaRow
-							icon={{ ios: "mappin", android: "location_on" }}
-							color={mutedForeground}
-						>
+						<MetaRow icon={<MapPinIcon size={16} color={mutedForeground} />}>
 							{formatPlace(place)}
 						</MetaRow>
 						<Link href={isOwner ? "/me" : `/users/${listing.owner.id}`} asChild>
@@ -214,8 +212,13 @@ export default function ListingDetail() {
 								{({ pressed }) => (
 									<View className={cn(pressed && "opacity-70")}>
 										<MetaRow
-											icon={{ ios: "person", android: "person" }}
-											color={mutedForeground}
+											icon={
+												<SymbolView
+													name={{ ios: "person", android: "person" }}
+													size={16}
+													tintColor={mutedForeground}
+												/>
+											}
 										>
 											{ownerName}
 										</MetaRow>
@@ -224,25 +227,32 @@ export default function ListingDetail() {
 							</Pressable>
 						</Link>
 						<MetaRow
-							icon={{ ios: "calendar", android: "calendar_today" }}
-							color={mutedForeground}
+							icon={
+								<SymbolView
+									name={{ ios: "calendar", android: "calendar_today" }}
+									size={16}
+									tintColor={mutedForeground}
+								/>
+							}
 						>
 							{t("listings.detail.createdOn", {
 								date: formatDate(listing.createdAt),
 							})}
 						</MetaRow>
 						{isOwner && (
-							<MetaRow
-								icon={{ ios: "timer", android: "timer" }}
-								color={mutedForeground}
-							>
+							<MetaRow icon={<TimerIcon size={16} color={mutedForeground} />}>
 								{t("listings.endDate.until", { date: formatDate(listing.endDate) })}
 							</MetaRow>
 						)}
 						{deletionLabel && (
 							<MetaRow
-								icon={{ ios: "exclamationmark.circle", android: "error" }}
-								color={destructive}
+								icon={
+									<SymbolView
+										name={{ ios: "exclamationmark.circle", android: "error" }}
+										size={16}
+										tintColor={destructive}
+									/>
+								}
 							>
 								{deletionLabel}
 							</MetaRow>
@@ -305,12 +315,10 @@ export default function ListingDetail() {
 
 function MetaRow({
 	icon,
-	color,
 	children,
 	accessibilityLabel,
 }: {
-	icon: SymbolViewProps["name"];
-	color: string | undefined;
+	icon: ReactNode;
 	children: string;
 	accessibilityLabel?: string;
 }) {
@@ -320,7 +328,7 @@ function MetaRow({
 			accessible
 			accessibilityLabel={accessibilityLabel ?? children}
 		>
-			<SymbolView name={icon} size={16} tintColor={color} />
+			{icon}
 			<Text variant="muted" className="flex-1">
 				{children}
 			</Text>
