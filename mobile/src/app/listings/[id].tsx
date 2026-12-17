@@ -1,5 +1,4 @@
 import { formatDate, getDaysUntil, getDeletionLabel } from "@food-swap/shared/dates";
-import { badgeStatuses } from "@food-swap/shared/listing-status";
 import { formatPlace } from "@food-swap/shared/places";
 import type { PaginatedListingsResponse } from "@food-swap/shared/types";
 import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
@@ -22,7 +21,7 @@ import { ListingChatCard } from "@/components/ListingChatCard";
 import { ListingPhotos } from "@/components/ListingPhotos";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
 import { OfflineBanner } from "@/components/OfflineBanner";
-import { EndDatePill, StatusPill, TypePill } from "@/components/PhotoPills";
+import { EndDatePill, TypePill } from "@/components/PhotoPills";
 import { ServerErrorNotice } from "@/components/ServerErrorNotice";
 import { StateScreen } from "@/components/StateScreen";
 import { Button } from "@/components/ui/button";
@@ -133,12 +132,12 @@ export default function ListingDetail() {
 				)?.state.dataUpdatedAt
 		: dataUpdatedAt;
 	const daysLeft = getDaysUntil(listing.endDate);
-	const isUnavailable = daysLeft < 0 || listing.status === "deactivated";
+	// On the grey photo, instead of the card's "Deaktiviert" or "Reserviert"
+	let photoNotice: string | undefined;
+	if (daysLeft < 0 || listing.status === "deactivated") photoNotice = t("listings.unavailable");
+	else if (listing.status === "reserved") photoNotice = t("listings.reserved");
 	const isOwner = isLoggedIn && currentUser?.id === listing.owner.id;
 	const deletionLabel = isOwner ? getDeletionLabel(listing.endDate) : null;
-	const statusLabel = badgeStatuses.includes(listing.status)
-		? t(`listings.status.${listing.status}`)
-		: undefined;
 	const ownerName = listing.owner.name ?? listing.owner.username;
 	const { place } = listing;
 
@@ -174,14 +173,11 @@ export default function ListingDetail() {
 				<View className="aspect-square w-full bg-muted">
 					<ListingPhotos images={listing.images} title={listing.title} />
 
-					{(isUnavailable || statusLabel) && (
-						<View className="pointer-events-none absolute inset-0 items-center justify-center gap-2 bg-overlay-muted p-4">
-							{statusLabel && <StatusPill label={statusLabel} />}
-							{isUnavailable && (
-								<Text className="text-center font-semibold text-overlay-foreground">
-									{t("listings.unavailable")}
-								</Text>
-							)}
+					{photoNotice && (
+						<View className="pointer-events-none absolute inset-0 items-center justify-center bg-overlay-muted p-4">
+							<Text className="text-center font-semibold text-overlay-foreground">
+								{photoNotice}
+							</Text>
 						</View>
 					)}
 

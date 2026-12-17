@@ -27,7 +27,7 @@ export function EndDatePill({ daysLeft, endDate }: EndDatePillProps) {
 	);
 }
 
-/** "Reserviert" or "Deaktiviert" on a listing's photo. */
+/** "Reserviert" or "Deaktiviert" on a listing card's photo; the detail screen has a sentence instead. */
 export function StatusPill({ label }: { label: string }) {
 	return <PhotoPill label={label} className="bg-background" textClassName="text-foreground" />;
 }
