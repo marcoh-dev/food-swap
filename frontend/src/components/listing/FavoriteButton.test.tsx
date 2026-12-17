@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,15 +21,18 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 let queryClient: QueryClient;
 
-function renderButton(ownerId = "owner-1") {
-	render(
+function favoriteButton({ ownerId = "owner-1", count = 0 } = {}) {
+	return (
 		<QueryClientProvider client={queryClient}>
-			<FavoriteButton listingId="listing-1" ownerId={ownerId} />
-		</QueryClientProvider>,
+			<FavoriteButton listingId="listing-1" ownerId={ownerId} count={count} />
+		</QueryClientProvider>
 	);
 }
 
-const button = () => screen.queryByRole("button", { name: "Merken" });
+const renderButton = (props?: Parameters<typeof favoriteButton>[0]) =>
+	render(favoriteButton(props));
+
+const button = () => screen.queryByRole("button", { name: /^Merken/ });
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -50,7 +53,7 @@ describe("FavoriteButton", () => {
 	});
 
 	it("is hidden on own listings", () => {
-		renderButton("user-1");
+		renderButton({ ownerId: "user-1" });
 
 		expect(button()).toBeNull();
 	});
@@ -62,6 +65,26 @@ describe("FavoriteButton", () => {
 		expect(button()).toBeNull();
 	});
 
+	it("shows and tells how many users saved the listing", () => {
+		renderButton({ count: 12 });
+
+		expect(
+			screen.getByRole("button", { name: "Merken. Von 12 Personen gemerkt" }),
+		).toHaveTextContent("12");
+	});
+
+	it("shows only the number on own listings and while logged out", () => {
+		renderButton({ ownerId: "user-1", count: 1 });
+		expect(screen.getByText("Von einer Person gemerkt")).toBeInTheDocument();
+		expect(screen.queryByRole("button")).toBeNull();
+		cleanup();
+
+		useChatStore.setState({ userId: null });
+		renderButton({ count: 1 });
+		expect(screen.getByText("Von einer Person gemerkt")).toBeInTheDocument();
+		expect(screen.queryByRole("button")).toBeNull();
+	});
+
 	it("saves the listing", async () => {
 		vi.mocked(addFavoriteAction).mockResolvedValue({ data: null });
 		renderButton();
@@ -71,6 +94,38 @@ describe("FavoriteButton", () => {
 
 		expect(addFavoriteAction).toHaveBeenCalledWith("listing-1");
 		expect(button()).toHaveAttribute("aria-pressed", "true");
+	});
+
+	it("counts the own click until the page has loaded the new number", async () => {
+		vi.mocked(addFavoriteAction).mockResolvedValue({ data: null });
+		const { rerender } = renderButton({ count: 3 });
+
+		await userEvent.click(screen.getByRole("button"));
+		expect(screen.getByRole("button")).toHaveTextContent("4");
+
+		// The loaded number already contains the click
+		rerender(favoriteButton({ count: 4 }));
+		expect(screen.getByRole("button")).toHaveTextContent("4");
+	});
+
+	it("counts down when removing, to no number at 0", async () => {
+		vi.mocked(removeFavoriteAction).mockResolvedValue({ data: null });
+		queryClient.setQueryData(favoriteIdsQueryKey("user-1"), ["listing-1"]);
+		renderButton({ count: 1 });
+
+		await userEvent.click(screen.getByRole("button"));
+
+		expect(button()).toHaveTextContent("");
+	});
+
+	it("goes back to the number from before when saving fails", async () => {
+		vi.mocked(addFavoriteAction).mockResolvedValue({ error: "failed" });
+		renderButton({ count: 3 });
+
+		await userEvent.click(screen.getByRole("button"));
+
+		await vi.waitFor(() => expect(showToast).toHaveBeenCalled());
+		expect(screen.getByRole("button")).toHaveTextContent("3");
 	});
 
 	it("removes a saved listing", async () => {
