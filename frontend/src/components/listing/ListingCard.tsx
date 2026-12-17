@@ -1,3 +1,4 @@
+import { isExpired } from "@food-swap/shared/dates";
 import { resolveImageUrl } from "@food-swap/shared/images";
 import type { ListingResponse } from "@food-swap/shared/types";
 import { cn } from "cn";
@@ -33,10 +34,8 @@ type ListingCardProps = {
 	listing: ListingResponse;
 	variant?: "grid" | "list" | "detail";
 	from?: ListingOrigin;
-	showExpired?: boolean;
 	showDeletionDate?: boolean;
 	showEndDate?: boolean;
-	unavailable?: boolean;
 	/** Loads the photo right away instead of lazily, for the cards visible at the top of a page */
 	eagerPhoto?: boolean;
 	actions?: ReactNode;
@@ -48,10 +47,8 @@ export default async function ListingCard({
 	listing,
 	variant = "grid",
 	from,
-	showExpired = false,
 	showDeletionDate = false,
 	showEndDate = false,
-	unavailable = false,
 	eagerPhoto = false,
 	actions,
 	children,
@@ -60,6 +57,8 @@ export default async function ListingCard({
 	const { t } = await getT();
 	const isList = variant === "list";
 	const isDetail = variant === "detail";
+	// Only in "Meine Angebote", the Favoriten and on the detail page: the other lists leave them out
+	const unavailable = listing.status === "deactivated" || isExpired(listing.endDate);
 	const Heading = isDetail ? "h1" : "h2";
 	const titleId = `listing-${listing.id}-title`;
 	const bodyClassName = cn(
@@ -91,7 +90,7 @@ export default async function ListingCard({
 			)}
 			<div className="pointer-events-none absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-1">
 				<div className="flex min-w-0 flex-col items-start gap-1">
-					{showExpired && <ExpiredBadge listing={listing} />}
+					<ExpiredBadge listing={listing} />
 					<StatusBadge listing={listing} />
 				</div>
 				<TypeBadge listing={listing} />

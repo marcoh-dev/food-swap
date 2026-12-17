@@ -1,4 +1,3 @@
-import { isExpired } from "@food-swap/shared/dates";
 import { parseRadius } from "@food-swap/shared/radius";
 import type { ListingChatStatus } from "@food-swap/shared/types";
 import type { Metadata } from "next";
@@ -79,10 +78,8 @@ export default async function ListingDetailPage({
 			<ListingCard
 				listing={listing}
 				variant="detail"
-				showExpired
 				showDeletionDate={isOwner}
 				showEndDate={isOwner}
-				unavailable={listing.status === "deactivated" || isExpired(listing.endDate)}
 				className="mt-2 h-auto w-full max-w-2xl"
 				actions={
 					<>
