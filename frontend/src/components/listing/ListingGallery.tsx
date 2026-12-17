@@ -131,6 +131,9 @@ export default function ListingGallery({ images, title, className, children }: P
 										}
 										fill
 										sizes="(min-width: 768px) 672px, 100vw"
+										// The page's main photo: loads right away instead of lazily like the others
+										preload={i === 0}
+										fetchPriority={i === 0 ? "high" : undefined}
 										className="object-cover"
 									/>
 								</CarouselItem>

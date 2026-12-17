@@ -24,6 +24,9 @@ import { getPlaceBySlug } from "@/lib/places.service";
 import { getTags } from "@/lib/tags.service";
 import { parsePage } from "@/utils/pagination";
 
+// The first row on wide screens, the first two on phones
+const EAGER_PHOTOS = 4;
+
 export async function generateMetadata(): Promise<Metadata> {
 	const { t } = await getT();
 	return { title: t("nav.allListings") };
@@ -119,9 +122,14 @@ export default async function ListingsPage({ searchParams }: PageProps<"/listing
 			) : (
 				<>
 					<ul id="results" className={LISTING_VIEW_CLASSES[view]}>
-						{listings.map((listing) => (
+						{listings.map((listing, index) => (
 							<li key={listing.id}>
-								<ListingCard listing={listing} variant={view} from="listings" />
+								<ListingCard
+									listing={listing}
+									variant={view}
+									from="listings"
+									eagerPhoto={index < EAGER_PHOTOS}
+								/>
 							</li>
 						))}
 					</ul>
