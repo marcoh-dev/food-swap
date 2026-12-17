@@ -133,7 +133,7 @@ export default function ListingDetail() {
 				)?.state.dataUpdatedAt
 		: dataUpdatedAt;
 	const daysLeft = getDaysUntil(listing.endDate);
-	// On the grey photo, instead of the card's "Deaktiviert" or "Reserviert"
+	// On the darkened photo, instead of the card's "Deaktiviert" or "Reserviert"
 	let photoNotice: string | undefined;
 	if (daysLeft < 0 || listing.status === "deactivated") photoNotice = t("listings.unavailable");
 	else if (listing.status === "reserved") photoNotice = t("listings.reserved");
@@ -176,7 +176,15 @@ export default function ListingDetail() {
 
 					{photoNotice && (
 						<View className="pointer-events-none absolute inset-0 items-center justify-center bg-overlay-muted p-4">
-							<Text className="text-center font-semibold text-overlay-foreground">
+							<Text
+								className="text-center font-semibold text-overlay-foreground"
+								// Like on the web, so it's readable on light photos too
+								style={{
+									textShadowColor: "#000000",
+									textShadowOffset: { width: 0, height: 1 },
+									textShadowRadius: 6,
+								}}
+							>
 								{photoNotice}
 							</Text>
 						</View>

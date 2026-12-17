@@ -41,7 +41,7 @@ export function ListingRow({ listing, today, dimmed, isOwner, canSave, showOwner
 			<Link href={`/listings/${listing.id}`} asChild>
 				<Pressable
 					accessibilityRole="button"
-					// The grey photo, in words; reserved offers may become available again
+					// The darkened photo, in words; reserved offers may become available again
 					accessibilityLabel={
 						unavailable
 							? `${listing.title}. ${t("listings.unavailable")}`
@@ -67,7 +67,7 @@ export function ListingRow({ listing, today, dimmed, isOwner, canSave, showOwner
 										? t(`listings.status.${listing.status}`)
 										: undefined
 								}
-								greyPhoto={unavailable || listing.status === "reserved"}
+								dimPhoto={unavailable || listing.status === "reserved"}
 								daysLeft={daysLeft}
 								deletionLabel={
 									isOwner ? getDeletionLabel(listing.endDate, now) : null

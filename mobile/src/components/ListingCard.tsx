@@ -19,8 +19,8 @@ type ListingCardProps = Pick<
 	/** The cover photo's URL. */
 	image?: string;
 	statusLabel?: string;
-	/** Greys out the photo, for offers that are reserved, deactivated or ended. */
-	greyPhoto?: boolean;
+	/** Darkens the photo, for offers that are reserved, deactivated or ended. */
+	dimPhoto?: boolean;
 	/** Calendar days until the end date (0 = today, negative = ended). */
 	daysLeft: number;
 	/** "Wird am … gelöscht", for the owner of an ended offer. */
@@ -41,7 +41,7 @@ export default function ListingCard({
 	createdAt,
 	endDate,
 	statusLabel,
-	greyPhoto = false,
+	dimPhoto = false,
 	daysLeft,
 	deletionLabel,
 	onPress,
@@ -79,7 +79,7 @@ export default function ListingCard({
 					<ListingImagePlaceholder />
 				)}
 
-				{greyPhoto && <View className="absolute inset-0 bg-overlay-muted" />}
+				{dimPhoto && <View className="absolute inset-0 bg-overlay-muted" />}
 
 				<View className="absolute top-2 left-2">
 					<EndDatePill daysLeft={daysLeft} endDate={endDate} />
