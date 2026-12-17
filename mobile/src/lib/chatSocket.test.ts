@@ -6,13 +6,20 @@ import {
 } from "@food-swap/shared/chat-cache";
 import type { ChatDetail, ChatListItem, ChatMessage, CurrentUser } from "@food-swap/shared/types";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { QueryClient } from "@tanstack/react-query";
+import { MutationObserver, QueryClient } from "@tanstack/react-query";
 import { AppState, type AppStateStatus } from "react-native";
 
 import { CURRENT_USER_QUERY_KEY } from "@/api/auth";
 import { fetchSocketTicket, listingChatQueryKey } from "@/api/chats";
+import {
+	FAVORITE_IDS_QUERY_KEY,
+	FAVORITES_LIST_QUERY_KEY,
+	TOGGLE_FAVORITE_MUTATION_KEY,
+} from "@/api/favorites";
+import { listingQueryKey } from "@/api/listings";
 import { isUnauthorizedError } from "@/api/request";
 import { connectChatSocket } from "@/lib/chatSocket";
+import { createTestListing } from "@/test/fixtures";
 
 type Listener = (payload?: unknown) => void;
 type SendAuth = (data: object) => void;
@@ -101,7 +108,8 @@ let disconnect: () => void;
 const onSessionEnded = jest.fn();
 
 const chats = () => queryClient.getQueryData<ChatListItem[]>(CHAT_LIST_QUERY_KEY);
-const isOutdated = (queryKey: string[]) => queryClient.getQueryState(queryKey)?.isInvalidated;
+const isOutdated = (queryKey: readonly unknown[]) =>
+	queryClient.getQueryState(queryKey)?.isInvalidated;
 
 beforeEach(() => {
 	jest.clearAllMocks();
@@ -250,6 +258,53 @@ describe("ticket and server disconnect", () => {
 		emit("disconnect", "transport close");
 
 		expect(onSessionEnded).not.toHaveBeenCalled();
+	});
+});
+
+describe("favourites", () => {
+	const FAVORITES_KEY = [...FAVORITES_LIST_QUERY_KEY, { sort: "newest" }];
+	const favoriteIds = () => queryClient.getQueryData(FAVORITE_IDS_QUERY_KEY);
+
+	/** A tap on the tomato whose request never ends */
+	const startSaving = (listingId: string) =>
+		void new MutationObserver(queryClient, {
+			mutationKey: TOGGLE_FAVORITE_MUTATION_KEY,
+			mutationFn: () => new Promise<void>(() => {}),
+		}).mutate({ listingId, isFavorite: false } as never);
+
+	beforeEach(() => {
+		queryClient.setQueryData(FAVORITE_IDS_QUERY_KEY, ["listing-1"]);
+		queryClient.setQueryData(FAVORITES_KEY, { pages: [], pageParams: [] });
+	});
+
+	it("takes over a change from another device and reloads the Favoriten", () => {
+		emit("favoriteChanged", { listingId: "listing-2", isFavorite: true });
+		expect(favoriteIds()).toEqual(["listing-1", "listing-2"]);
+		expect(isOutdated(FAVORITES_KEY)).toBe(true);
+
+		emit("favoriteChanged", { listingId: "listing-1", isFavorite: false });
+		expect(favoriteIds()).toEqual(["listing-2"]);
+	});
+
+	it("keeps the tomato while a tap on this listing is still being saved", () => {
+		startSaving("listing-1");
+
+		emit("favoriteChanged", { listingId: "listing-1", isFavorite: false });
+		emit("favoriteChanged", { listingId: "listing-2", isFavorite: true });
+
+		expect(favoriteIds()).toEqual(["listing-1", "listing-2"]);
+	});
+
+	it("shows the new number of saves", () => {
+		const listing = createTestListing({ id: "listing-1", favoriteCount: 3 });
+		queryClient.setQueryData(listingQueryKey("listing-1"), listing);
+
+		emit("favoriteCountChanged", { listingId: "listing-1", favoriteCount: 10 });
+
+		expect(queryClient.getQueryData(listingQueryKey("listing-1"))).toEqual({
+			...listing,
+			favoriteCount: 10,
+		});
 	});
 });
 

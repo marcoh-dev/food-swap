@@ -6,6 +6,9 @@ import { del, get, putWithoutResponse } from "@/api/request";
 /** The IDs of the user's Favoriten, to show the tomato as saved in every list. */
 export const FAVORITE_IDS_QUERY_KEY = ["favorites", "ids"];
 
+/** For checking whether a tap on a tomato is still being saved. */
+export const TOGGLE_FAVORITE_MUTATION_KEY = ["favorites", "toggle"];
+
 // Under the list key, so editing or deleting a listing also reloads the Favoriten
 export const FAVORITES_LIST_QUERY_KEY = [...LISTINGS_LIST_QUERY_KEY, "favorites"];
 

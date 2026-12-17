@@ -5,11 +5,12 @@ import {
 	FAVORITE_IDS_QUERY_KEY,
 	FAVORITES_LIST_QUERY_KEY,
 	removeFavorite,
+	TOGGLE_FAVORITE_MUTATION_KEY,
 } from "@/api/favorites";
-import { updateFavoriteCount } from "@/lib/favoriteCount";
+import { setFavorite, updateFavoriteCount } from "@/lib/favoriteCache";
 import { showToast } from "@/lib/toast";
 
-type Toggle = {
+export type Toggle = {
 	listingId: string;
 	/** Whether the listing is a favourite now, before the tap. */
 	isFavorite: boolean;
@@ -23,21 +24,18 @@ export function useToggleFavorite() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		mutationKey: TOGGLE_FAVORITE_MUTATION_KEY,
 		mutationFn: ({ listingId, isFavorite }: Toggle) =>
 			isFavorite ? removeFavorite(listingId) : addFavorite(listingId),
 		onMutate: async ({ listingId, isFavorite }) => {
 			// A reload still on its way would bring back the IDs from before the tap
 			await queryClient.cancelQueries({ queryKey: FAVORITE_IDS_QUERY_KEY });
-			queryClient.setQueryData<string[]>(FAVORITE_IDS_QUERY_KEY, (ids = []) =>
-				isFavorite ? ids.filter((id) => id !== listingId) : [...ids, listingId],
-			);
+			setFavorite(queryClient, listingId, !isFavorite);
 			updateFavoriteCount(queryClient, listingId, (count) => count + (isFavorite ? -1 : 1));
 		},
 		onError: (_error, { listingId, isFavorite }) => {
 			// Only this listing changes back, so quick taps on other listings stay
-			queryClient.setQueryData<string[]>(FAVORITE_IDS_QUERY_KEY, (ids = []) =>
-				isFavorite ? [...ids, listingId] : ids.filter((id) => id !== listingId),
-			);
+			setFavorite(queryClient, listingId, isFavorite);
 			updateFavoriteCount(queryClient, listingId, (count) => count + (isFavorite ? 1 : -1));
 			showToast(isFavorite ? "favorite-remove-error" : "favorite-add-error");
 		},
