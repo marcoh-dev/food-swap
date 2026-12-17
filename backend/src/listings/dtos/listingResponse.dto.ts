@@ -47,6 +47,9 @@ export class ListingResponseDto {
 	tags!: TagResponseDto[];
 
 	@Expose()
+	favoriteCount!: number;
+
+	@Expose()
 	@Type(() => Date)
 	createdAt!: Date;
 

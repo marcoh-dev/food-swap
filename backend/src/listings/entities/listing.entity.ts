@@ -10,6 +10,7 @@ import {
 	OneToMany,
 	PrimaryGeneratedColumn,
 	UpdateDateColumn,
+	VirtualColumn,
 } from "typeorm";
 import type { Relation } from "typeorm";
 
@@ -101,6 +102,14 @@ export class Listing {
 
 	@UpdateDateColumn({ type: "timestamptz" })
 	updatedAt!: Date;
+
+	/** How many users saved it to their Favoriten; counted whenever the listing is loaded. */
+	@VirtualColumn({
+		type: "int",
+		query: (alias) =>
+			`SELECT COUNT(*)::int FROM "saved_listings" WHERE "listing_id" = ${alias}."id"`,
+	})
+	favoriteCount!: number;
 
 	// In order, the cover first, whichever query loaded them
 	@AfterLoad()

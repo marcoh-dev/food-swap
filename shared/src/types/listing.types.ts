@@ -17,6 +17,8 @@ export type ListingResponse = {
 	owner: User;
 	category: Category;
 	tags: Tag[];
+	/** How many users saved it to their Favoriten. */
+	favoriteCount: number;
 	createdAt: string;
 	endDate: string;
 	updatedAt: string;

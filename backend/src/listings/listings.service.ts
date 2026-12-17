@@ -300,6 +300,8 @@ export class ListingsService implements OnApplicationBootstrap {
 			owner: currentUser,
 			endDate,
 			tags: tags ?? [],
+			// Counted only when loading a listing, and nobody can have saved a new one yet
+			favoriteCount: 0,
 		});
 
 		return this.listings.save(newListing);

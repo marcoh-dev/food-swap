@@ -1,5 +1,5 @@
 import { getBerlinDay, shiftDay } from "@food-swap/shared/dates";
-import type { PaginatedListingsResponse } from "@food-swap/shared/types";
+import type { ListingResponse, PaginatedListingsResponse } from "@food-swap/shared/types";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
@@ -58,6 +58,28 @@ describe("Saved listings (integration)", () => {
 			.set("Authorization", `Bearer ${token}`)
 			.expect(200);
 		return (response.body as PaginatedListingsResponse).data.map((listing) => listing.title);
+	};
+
+	/** The number in every place a listing is loaded from: detail, list, search by distance, Favoriten, profile */
+	const favoriteCounts = async (id: string, token: string) => {
+		const lists = [
+			"/listings",
+			`/listings?place=${place.slug}&sort=nearest`,
+			"/saved-listings",
+			`/users/${owner.id}/listings`,
+		];
+		const detail = await api().get(`/listings/${id}`).expect(200);
+		const counts = [(detail.body as ListingResponse).favoriteCount];
+
+		for (const list of lists) {
+			const response = await api()
+				.get(list)
+				.set("Authorization", `Bearer ${token}`)
+				.expect(200);
+			const { data } = response.body as PaginatedListingsResponse;
+			counts.push(...data.filter((item) => item.id === id).map((item) => item.favoriteCount));
+		}
+		return counts;
 	};
 
 	const createListing = (title: string, endInDays = 7, status = ListingStatus.ACTIVE) =>
@@ -184,6 +206,40 @@ describe("Saved listings (integration)", () => {
 		await save(swap.id, saverToken).expect(204);
 
 		expect(await savedTitles(saverToken, "?type=swap")).toEqual(["Tauschen"]);
+	});
+
+	it("counts how many users saved a listing, the same in every list", async () => {
+		const listing = await createListing("Tomaten");
+		const other = await createListing("Kürbis");
+		const secondToken = await register("clara_saver");
+		await save(listing.id, saverToken).expect(204);
+		await save(other.id, saverToken).expect(204);
+		expect(await favoriteCounts(listing.id, saverToken)).toEqual([1, 1, 1, 1, 1]);
+
+		await save(listing.id, secondToken).expect(204);
+		expect(await favoriteCounts(listing.id, saverToken)).toEqual([2, 2, 2, 2, 2]);
+
+		// A deleted account no longer counts
+		await dataSource.getRepository(User).delete({ username: "clara_saver" });
+		expect(await favoriteCounts(listing.id, saverToken)).toEqual([1, 1, 1, 1, 1]);
+	});
+
+	it("returns the number after creating a listing and changing its status", async () => {
+		const created = await api()
+			.post("/listings")
+			.set("Authorization", `Bearer ${ownerToken}`)
+			.send({ title: "Tomaten", description: "Frisch", type: "giveaway", placeId: place.id })
+			.expect(201);
+		const { id, favoriteCount } = created.body as ListingResponse;
+		expect(favoriteCount).toBe(0);
+
+		await save(id, saverToken).expect(204);
+		const changed = await api()
+			.patch(`/listings/${id}/status`)
+			.set("Authorization", `Bearer ${ownerToken}`)
+			.send({ status: "reserved" })
+			.expect(200);
+		expect((changed.body as ListingResponse).favoriteCount).toBe(1);
 	});
 
 	it("removes saved entries with the listing or the user", async () => {
