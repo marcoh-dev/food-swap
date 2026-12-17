@@ -171,6 +171,32 @@ describe("ListingDetail", () => {
 		expect(screen.queryByText("Favoriten button")).not.toBeOnTheScreen();
 	});
 
+	it("shows a deactivated offer's status and that it isn't available", async () => {
+		setUp({ user: otherUser });
+		await renderDetail(createTestListing({ id: LISTING_ID, status: "deactivated" }));
+
+		expect(screen.getByText("Deaktiviert")).toBeOnTheScreen();
+		expect(screen.getByText("Dieses Angebot ist nicht mehr verfügbar.")).toBeOnTheScreen();
+	});
+
+	it("shows a reserved offer as reserved, but not as unavailable", async () => {
+		setUp({ user: otherUser });
+		await renderDetail(createTestListing({ id: LISTING_ID, status: "reserved" }));
+
+		expect(screen.getByText("Reserviert")).toBeOnTheScreen();
+		expect(
+			screen.queryByText("Dieses Angebot ist nicht mehr verfügbar."),
+		).not.toBeOnTheScreen();
+	});
+
+	it("shows an ended offer as ended and not available", async () => {
+		setUp({ user: otherUser });
+		await renderDetail(createTestListing({ id: LISTING_ID, endDate: "2026-01-31T22:59:00Z" }));
+
+		expect(screen.getByText("Abgelaufen")).toBeOnTheScreen();
+		expect(screen.getByText("Dieses Angebot ist nicht mehr verfügbar.")).toBeOnTheScreen();
+	});
+
 	it("opens while the map's offers are cached and the listing is still the list's copy", async () => {
 		setUp({ user: otherUser });
 		await renderDetail(createTestListing({ id: LISTING_ID, title: "Äpfel" }), {

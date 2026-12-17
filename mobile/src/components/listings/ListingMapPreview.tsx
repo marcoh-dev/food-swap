@@ -48,7 +48,7 @@ export function ListingMapPreview({ listing, className }: Props) {
 						<ListingImagePlaceholder />
 					)}
 					<View className="absolute bottom-1 left-1">
-						<TypePill type={listing.type} small />
+						<TypePill type={listing.type} size="small" />
 					</View>
 				</View>
 				<View className="min-w-0 flex-1 gap-0.5">

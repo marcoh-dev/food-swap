@@ -32,33 +32,44 @@ export function StatusPill({ label }: { label: string }) {
 	return <PhotoPill label={label} className="bg-background" textClassName="text-foreground" />;
 }
 
-type TypePillProps = {
-	type: ListingResponse["type"];
-	/** For the small photo of the map's preview card */
-	small?: boolean;
+/** On the map's preview card, the listing card and the detail screen. */
+const TYPE_PILL_SIZES = {
+	small: { pill: "h-5 w-7", icon: 12 },
+	medium: { pill: "h-7 w-10", icon: 16 },
+	large: { pill: "h-9 gap-1.5 px-3", icon: 18 },
 };
 
-/** The icon for "Tauschen" or "Verschenken" on a listing's photo, as large as the Favoriten button. */
-export function TypePill({ type, small = false }: TypePillProps) {
+type TypePillProps = {
+	type: ListingResponse["type"];
+	/** `medium` and `large` are as high as the Favoriten button next to them; `large` adds the word */
+	size?: keyof typeof TYPE_PILL_SIZES;
+};
+
+/** The icon for "Tauschen" or "Verschenken" on a listing's photo. */
+export function TypePill({ type, size = "medium" }: TypePillProps) {
 	const { t } = useTranslation();
 	const foreground = useThemeColor("--foreground");
-	const size = small ? 12 : 16;
+	const { pill, icon } = TYPE_PILL_SIZES[size];
+	const label = t(`listings.type.${type}`);
 
 	return (
 		<View
 			accessible
-			accessibilityLabel={t(`listings.type.${type}`)}
+			accessibilityLabel={label}
 			className={cn(
-				"items-center justify-center rounded-full bg-background shadow-sm",
-				small ? "h-5 w-7" : "h-7 w-10",
+				"flex-row items-center justify-center rounded-full bg-background shadow-sm",
+				pill,
 			)}
 		>
 			<SymbolView
 				name={LISTING_TYPE_ICONS[type]}
 				// Android's swap icon is narrower than its gift, so it's drawn larger to look as wide
-				size={Platform.OS === "android" && type === "swap" ? size * 1.1 : size}
+				size={Platform.OS === "android" && type === "swap" ? icon * 1.1 : icon}
 				tintColor={foreground}
 			/>
+			{size === "large" && (
+				<Text className="font-medium text-sm text-foreground">{label}</Text>
+			)}
 		</View>
 	);
 }
