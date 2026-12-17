@@ -60,7 +60,10 @@ jest.mock("@/components/ListingChatCard", () => {
 jest.mock("@/components/OfflineBanner", () => ({ OfflineBanner: () => null }));
 jest.mock("@/components/FavoriteButton", () => {
 	const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
-	return { FavoriteButton: () => <Text>Favoriten button</Text> };
+	return {
+		FavoriteButton: ({ canSave }: { canSave: boolean }) =>
+			canSave ? <Text>Favoriten button</Text> : null,
+	};
 });
 
 const owner: CurrentUser = { id: "user-owner", username: "anna", name: "Anna" };

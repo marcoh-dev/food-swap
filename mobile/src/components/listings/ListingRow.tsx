@@ -19,7 +19,7 @@ type Props = {
 	dimmed: boolean;
 	/** The logged-in user's own listing: shows when it will be deleted once it has ended */
 	isOwner: boolean;
-	/** Shows the Favoriten button */
+	/** Shows the Favoriten button instead of only how many users saved the listing */
 	canSave: boolean;
 	/** Shows "Bearbeiten", the status menu and deleting below the card */
 	showOwnerActions?: boolean;
@@ -75,12 +75,11 @@ export function ListingRow({ listing, today, dimmed, isOwner, canSave, showOwner
 								}
 								onPress={() => router.push(`/listings/${listing.id}`)}
 								favoriteButton={
-									canSave && (
-										<FavoriteButton
-											listingId={listing.id}
-											className="h-7 w-10"
-										/>
-									)
+									<FavoriteButton
+										listingId={listing.id}
+										count={listing.favoriteCount}
+										canSave={canSave}
+									/>
 								}
 							/>
 						</View>

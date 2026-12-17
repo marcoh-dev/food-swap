@@ -27,7 +27,7 @@ type ListingCardProps = Pick<
 	deletionLabel?: string | null;
 	/** Opens the listing from a tap on the tags, which sit in their own scroll view. */
 	onPress: () => void;
-	/** The Favoriten button, at the bottom right of the photo. */
+	/** The Favoriten button with the number of saves, at the bottom right of the photo. */
 	favoriteButton?: ReactNode;
 };
 

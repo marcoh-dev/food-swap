@@ -193,6 +193,29 @@ describe("ListingsList Favoriten button", () => {
 		expect(screen.getByRole("button", { name: "Merken" })).toBeSelected();
 	});
 
+	it("shows and tells how many users saved a listing", async () => {
+		setUp({ user: otherUser });
+		await renderList([createTestListing({ favoriteCount: 12 })]);
+
+		expect(screen.getByText("12")).toBeOnTheScreen();
+		expect(
+			screen.getByRole("button", { name: "Merken. Von 12 Personen gemerkt" }),
+		).toBeOnTheScreen();
+	});
+
+	it("shows only the number on own listings and to logged-out users", async () => {
+		const listing = createTestListing({ favoriteCount: 1 });
+		setUp({ user: { id: "user-owner", username: "anna", name: "Anna" } });
+		await renderList([listing]);
+		expect(screen.getByLabelText("Von einer Person gemerkt")).toBeOnTheScreen();
+		expect(screen.queryByRole("button", { name: /Merken/ })).not.toBeOnTheScreen();
+
+		setUp({ user: null });
+		await renderList([listing]);
+		expect(screen.getByLabelText("Von einer Person gemerkt")).toBeOnTheScreen();
+		expect(screen.queryByRole("button", { name: /Merken/ })).not.toBeOnTheScreen();
+	});
+
 	it("isn't shown on own listings", async () => {
 		setUp({ user: { id: "user-owner", username: "anna", name: "Anna" } });
 		await renderList([createTestListing()]);
