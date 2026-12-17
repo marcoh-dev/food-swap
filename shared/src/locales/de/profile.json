@@ -11,7 +11,18 @@
 		"title": "Einstellungen",
 		"account": "Mein Konto",
 		"device": "Mein Gerät",
-		"personalInfo": "Persönliche Daten"
+		"personalInfo": "Persönliche Daten",
+		"permissions": {
+			"title": "Berechtigungen",
+			"push": {
+				"label": "Push-Benachrichtigungen",
+				"hint": "Keine Benachrichtigungen trotz Aktivierung? Prüfe auch die Mitteilungs-Einstellungen deines Geräts (z. B. Banner-Stil, Fokus- oder Nicht-stören-Modus)."
+			},
+			"location": {
+				"label": "Standortzugriff erlauben",
+				"hint": "Damit finden wir den Ort in deiner Nähe. Dein genauer Standort wird nicht gespeichert. Keine Ortung trotz Erlaubnis? Prüfe auch die Standort-Einstellungen deines Geräts."
+			}
+		}
 	},
 	"memberSince": "Dabei seit {{year}}",
 	"ofUser": "Profil von {{name}}",
