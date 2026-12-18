@@ -35,7 +35,7 @@ export function SortingMenuButton({
 			{...props}
 			variant={compact ? "ghost" : "outline"}
 			size={compact ? "icon" : "default"}
-			className={cn(!compact && "dark:bg-card-button", className)}
+			className={cn(!compact && "border-input", className)}
 			accessibilityLabel={t("listings.sortLabel", { sort: labels[sort] })}
 		>
 			{!compact && <Text>{labels[sort]}</Text>}
