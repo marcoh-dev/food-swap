@@ -4,7 +4,6 @@ import { View } from "react-native";
 
 import { RequireLogin } from "@/components/RequireLogin";
 import { LogoutSheet } from "@/components/settings/LogoutSheet";
-import { NotificationsSetting } from "@/components/settings/NotificationsSetting";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { SettingsSection } from "@/components/settings/SettingsSection";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,6 @@ import { useIsOnline } from "@/hooks/useIsOnline";
 import { useLogOut } from "@/hooks/useLogOut";
 import { useLogoutEverywhere } from "@/hooks/useLogoutEverywhere";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { PUSH_SUPPORTED } from "@/lib/pushNotifications";
 
 export default function Settings() {
 	return (
@@ -42,11 +40,12 @@ function SettingsContent() {
 						onPress={() => router.push("/profile/edit")}
 					/>
 				</SettingsSection>
-				{PUSH_SUPPORTED && (
-					<SettingsSection title={t("profile.settings.device")}>
-						<NotificationsSetting />
-					</SettingsSection>
-				)}
+				<SettingsSection title={t("profile.settings.device")}>
+					<SettingsRow
+						label={t("profile.settings.permissions.title")}
+						onPress={() => router.push("/settings/permissions")}
+					/>
+				</SettingsSection>
 				<View className="mt-auto gap-4 pb-safe-offset-4">
 					<LogoutSheet
 						onLogOut={() => logOut.mutate()}
