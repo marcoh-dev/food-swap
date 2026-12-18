@@ -22,6 +22,12 @@
 				"label": "Standortzugriff erlauben",
 				"hint": "Damit finden wir den Ort in deiner Nähe. Dein genauer Standort wird nicht gespeichert. Keine Ortung trotz Erlaubnis? Prüfe auch die Standort-Einstellungen deines Geräts."
 			}
+		},
+		"design": {
+			"title": "Design",
+			"system": "System",
+			"light": "Hell",
+			"dark": "Dunkel"
 		}
 	},
 	"memberSince": "Dabei seit {{year}}",
