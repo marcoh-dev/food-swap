@@ -417,8 +417,7 @@ export function ListingsList({
 						today={today}
 						dimmed={isPlaceholderData}
 						isOwner={isLoggedIn && item.owner.id === currentUser?.id}
-						// Own listings can't be saved
-						canSave={isLoggedIn && !!currentUser && item.owner.id !== currentUser.id}
+						canSave={isLoggedIn && !!currentUser}
 						showOwnerActions={showOwnerActions}
 					/>
 				)}

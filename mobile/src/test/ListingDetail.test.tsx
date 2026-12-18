@@ -174,6 +174,22 @@ describe("ListingDetail", () => {
 		expect(screen.queryByText("Favoriten button")).not.toBeOnTheScreen();
 	});
 
+	it("tells owners as text how many users saved their listing", async () => {
+		const listing = createTestListing({ id: LISTING_ID, favoriteCount: 10 });
+		setUp({ user: owner });
+		await renderDetail(listing);
+		expect(screen.getByText("Von 10 Personen gemerkt")).toBeOnTheScreen();
+
+		setUp({ user: otherUser });
+		await renderDetail(listing);
+		expect(screen.queryByText("Von 10 Personen gemerkt")).not.toBeOnTheScreen();
+
+		// Nothing to tell while nobody saved it
+		setUp({ user: owner });
+		await renderDetail(createTestListing({ id: LISTING_ID }));
+		expect(screen.queryByText(/gemerkt/)).not.toBeOnTheScreen();
+	});
+
 	it("says that a deactivated offer isn't available", async () => {
 		setUp({ user: otherUser });
 		await renderDetail(createTestListing({ id: LISTING_ID, status: "deactivated" }));

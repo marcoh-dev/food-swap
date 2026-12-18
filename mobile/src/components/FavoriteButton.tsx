@@ -15,7 +15,7 @@ type Props = {
 	listingId: string;
 	/** How many users saved the listing */
 	count: number;
-	/** Off on own listings and while logged out: shows only the number, or nothing if it's 0 */
+	/** Off while logged out: shows only the number, or nothing if it's 0 */
 	canSave: boolean;
 	/** For the detail screen's larger photo */
 	large?: boolean;

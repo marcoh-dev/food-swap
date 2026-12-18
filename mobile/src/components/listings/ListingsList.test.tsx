@@ -207,6 +207,7 @@ describe("ListingsList Favoriten button", () => {
 		const listing = createTestListing({ favoriteCount: 1 });
 		setUp({ user: { id: "user-owner", username: "anna", name: "Anna" } });
 		await renderList([listing]);
+		// On own listings next to the place and date, with the same label
 		expect(screen.getByLabelText("Von einer Person gemerkt")).toBeOnTheScreen();
 		expect(screen.queryByRole("button", { name: /Merken/ })).not.toBeOnTheScreen();
 

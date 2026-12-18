@@ -6,6 +6,7 @@ import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { FavoriteCount } from "@/components/FavoriteCount";
 import { ListingImagePlaceholder } from "@/components/ListingImagePlaceholder";
 import { EndDatePill, StatusPill, TypePill } from "@/components/PhotoPills";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -29,6 +30,8 @@ type ListingCardProps = Pick<
 	onPress: () => void;
 	/** The Favoriten button with the number of saves, at the bottom right of the photo. */
 	favoriteButton?: ReactNode;
+	/** On own listings: how many users saved it, next to the place and date instead of a button. */
+	favoriteCount?: number;
 };
 
 export default function ListingCard({
@@ -47,6 +50,7 @@ export default function ListingCard({
 	deletionLabel,
 	onPress,
 	favoriteButton,
+	favoriteCount,
 }: ListingCardProps) {
 	const [tagsPressed, setTagsPressed] = useState(false);
 
@@ -127,6 +131,8 @@ export default function ListingCard({
 							})}
 						</Text>
 					</View>
+
+					{!!favoriteCount && <FavoriteCount count={favoriteCount} />}
 				</View>
 
 				{/* Only after a search with a place; 0 in the searched place itself */}
