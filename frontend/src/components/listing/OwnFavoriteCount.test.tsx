@@ -62,6 +62,22 @@ describe("OwnFavoriteCount", () => {
 		expect(renderCount().container).toBeEmptyDOMElement();
 	});
 
+	it("flashes only when the number goes up while it's shown", () => {
+		renderCount();
+		const itemClass = (count: string) => screen.getByText(count).parentElement?.className;
+		const send = (favoriteCount: number) =>
+			act(() =>
+				listeners.get("favoriteCountChanged")?.({ listingId: "listing-1", favoriteCount }),
+			);
+		expect(itemClass("3")).not.toContain("favorite-flash");
+
+		send(2);
+		expect(itemClass("2")).not.toContain("favorite-flash");
+
+		send(3);
+		expect(itemClass("3")).toContain("favorite-flash");
+	});
+
 	it("shows the live number", () => {
 		renderCount();
 

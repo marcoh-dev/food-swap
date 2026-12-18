@@ -84,6 +84,14 @@
 	}
 }
 
+/* Own favourite count going up: red quickly, held a moment, then slowly back (200 + 800 + 500 ms) */
+@keyframes favorite-flash {
+	13%,
+	67% {
+		color: var(--primary);
+	}
+}
+
 /* Fades content out within the card's side padding, e.g. a row of tags that scrolls sideways */
 @utility mask-card-edges {
 	--fade-solid: calc(var(--card-spacing) * 0.35);
