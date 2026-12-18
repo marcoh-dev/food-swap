@@ -33,10 +33,10 @@ vi.mock("next/navigation", () => ({
 
 let queryClient: QueryClient;
 
-function favoriteButton({ ownerId = "owner-1", count = 0 } = {}) {
+function favoriteButton({ isLoggedIn = true, count = 0 } = {}) {
 	return (
 		<QueryClientProvider client={queryClient}>
-			<FavoriteButton listingId="listing-1" ownerId={ownerId} count={count} />
+			<FavoriteButton listingId="listing-1" isLoggedIn={isLoggedIn} count={count} />
 		</QueryClientProvider>
 	);
 }
@@ -57,13 +57,6 @@ beforeEach(() => {
 });
 
 describe("FavoriteButton", () => {
-	it("is hidden on own listings, even with a number", () => {
-		renderButton({ ownerId: "user-1", count: 3 });
-
-		expect(button()).toBeNull();
-		expect(screen.queryByText(/gemerkt/)).toBeNull();
-	});
-
 	it("is hidden until the saved IDs are loaded", () => {
 		queryClient.removeQueries({ queryKey: favoriteIdsQueryKey("user-1") });
 		renderButton();
@@ -80,8 +73,7 @@ describe("FavoriteButton", () => {
 	});
 
 	it("links to the login while logged out, which leads back to the page", () => {
-		useChatStore.setState({ userId: null });
-		renderButton({ count: 1 });
+		renderButton({ isLoggedIn: false, count: 1 });
 
 		expect(
 			screen.getByRole("link", {

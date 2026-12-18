@@ -19,19 +19,14 @@ vi.mock("@/socket", () => ({
 	},
 }));
 
-function renderCount({ ownerId = "user-1", count = 3, sentence = false } = {}) {
+function renderCount({ count = 3, sentence = false } = {}) {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false, staleTime: Infinity } },
 	});
 	queryClient.setQueryData(favoriteIdsQueryKey("user-1"), []);
 	return render(
 		<QueryClientProvider client={queryClient}>
-			<OwnFavoriteCount
-				listingId="listing-1"
-				ownerId={ownerId}
-				count={count}
-				sentence={sentence}
-			/>
+			<OwnFavoriteCount listingId="listing-1" count={count} sentence={sentence} />
 		</QueryClientProvider>,
 	);
 }
@@ -54,12 +49,8 @@ describe("OwnFavoriteCount", () => {
 		expect(screen.getByText("Von 3 Personen gemerkt")).not.toHaveClass("sr-only");
 	});
 
-	it("shows nothing on other people's listings, while logged out and at 0", () => {
-		expect(renderCount({ ownerId: "owner-1" }).container).toBeEmptyDOMElement();
+	it("shows nothing at 0", () => {
 		expect(renderCount({ count: 0 }).container).toBeEmptyDOMElement();
-
-		useChatStore.setState({ userId: null });
-		expect(renderCount().container).toBeEmptyDOMElement();
 	});
 
 	it("flashes only when the number goes up while it's shown", () => {

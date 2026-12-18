@@ -26,6 +26,7 @@ import {
 import { env } from "@/env";
 import { getT } from "@/lib/i18n.server";
 import type { ListingOrigin } from "@/lib/types/listing.types";
+import { getCurrentUser } from "@/lib/users.service";
 
 const GRID_IMAGE_SIZE = "aspect-square w-full sm:aspect-[4/3] lg:aspect-video";
 
@@ -54,6 +55,9 @@ export default async function ListingCard({
 	className,
 }: ListingCardProps) {
 	const { t } = await getT();
+	const currentUser = await getCurrentUser();
+	// Own listings show how many users saved them as text, since they can't be saved themselves
+	const isOwner = currentUser?.id === listing.owner.id;
 	const isList = variant === "list";
 	const isDetail = variant === "detail";
 	// Only in "Meine Angebote", the Favoriten and on the detail page: the other lists leave them out
@@ -99,10 +103,10 @@ export default async function ListingCard({
 			<div className="pointer-events-none absolute bottom-2 left-2 z-20 flex">
 				<TypeBadge listing={listing} large={isDetail} />
 			</div>
-			{isDetail && (
+			{isDetail && !isOwner && (
 				<FavoriteButton
 					listingId={listing.id}
-					ownerId={listing.owner.id}
+					isLoggedIn={!!currentUser}
 					count={listing.favoriteCount}
 					large
 					className="absolute right-2 bottom-2 z-30"
@@ -166,7 +170,7 @@ export default async function ListingCard({
 							hideEndDate={!showEndDate}
 							className="gap-y-1.5 text-xs"
 							showOwner={isDetail}
-							favoriteCount={isDetail ? "sentence" : "number"}
+							favoriteCount={isOwner ? (isDetail ? "sentence" : "number") : undefined}
 						/>
 					</CardDescription>
 					<div className="mt-2 flex min-w-0 flex-col items-start gap-3">
@@ -222,9 +226,8 @@ export default async function ListingCard({
 					{body}
 				</Link>
 			)}
-			{/* Outside the link, so a click saves instead of opening the listing; covers the photo. Own
-			    listings show the number next to the place and date instead */}
-			{!isDetail && (
+			{/* Outside the link, so a click saves instead of opening the listing; covers the photo */}
+			{!isDetail && !isOwner && (
 				<div
 					className={cn(
 						"pointer-events-none z-30",
@@ -235,7 +238,7 @@ export default async function ListingCard({
 				>
 					<FavoriteButton
 						listingId={listing.id}
-						ownerId={listing.owner.id}
+						isLoggedIn={!!currentUser}
 						count={listing.favoriteCount}
 						className="absolute right-2 bottom-2"
 					/>

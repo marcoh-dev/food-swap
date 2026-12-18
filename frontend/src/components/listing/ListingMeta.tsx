@@ -45,7 +45,7 @@ export default async function ListingMeta({
 	hideEndDate?: boolean;
 	className?: string;
 	showOwner?: boolean;
-	/** On own listings: how many users saved it, as the number or the whole sentence */
+	/** For own listings: how many users saved it, as the number or the whole sentence */
 	favoriteCount?: "number" | "sentence";
 }) {
 	const { t } = await getT();
@@ -95,7 +95,6 @@ export default async function ListingMeta({
 			{favoriteCount && (
 				<OwnFavoriteCount
 					listingId={listing.id}
-					ownerId={listing.owner.id}
 					count={listing.favoriteCount}
 					sentence={favoriteCount === "sentence"}
 				/>

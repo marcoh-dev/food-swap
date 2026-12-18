@@ -1,4 +1,5 @@
 import type { CurrentUser, User } from "@food-swap/shared/types";
+import { cache } from "react";
 
 import { env } from "@/env";
 
@@ -15,7 +16,8 @@ export async function getUserById(id: string): Promise<User | null> {
 	return userData;
 }
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+/** Asked once per request, however many components need it (layout, page, every listing card) */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 	const response = await fetchAPI(env.NEXT_PUBLIC_FOODSWAP_API_URL + `/auth/me`, {
 		cache: "no-store",
 	});
@@ -24,7 +26,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 	if (!response.ok) throw new Error(`getCurrentUser failed: ${response.status}`);
 
 	return response.json();
-}
+});
 
 export async function updateUser(
 	id: string,

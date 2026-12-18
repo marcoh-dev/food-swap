@@ -10,7 +10,6 @@ import { type CSSProperties, useState } from "react";
 import { AuthLink } from "@/components/user/AuthLink";
 import { useFavoriteCount } from "@/hooks/useFavoriteCount";
 import { useFavoriteIds, useToggleFavorite } from "@/lib/favoriteQueries";
-import { useChatStore } from "@/store/chat.store";
 
 // Next.js types SVG imports as any; the default loader returns StaticImageData.
 const FILLED = (filledImage as StaticImageData).src;
@@ -21,7 +20,8 @@ const MASKS = { "--filled": `url(${FILLED})`, "--outline": `url(${OUTLINE})` } a
 
 type Props = {
 	listingId: string;
-	ownerId: string;
+	/** From the server, so the right button shows before the page is interactive */
+	isLoggedIn: boolean;
 	/** How many users saved the listing when the page was loaded */
 	count: number;
 	/** For the detail page's larger photo */
@@ -33,21 +33,19 @@ type Props = {
 /**
  * How many users saved the listing, and a button to add it to the Favoriten or remove it. While
  * logged out it links to the login, which leads back here; until the saved IDs are loaded it's only
- * the number, or nothing if it's 0. Own listings show the number next to the place and date
- * instead (`OwnFavoriteCount`). Once saved,
- * the tomato is filled: red in light mode, cream on a red pill in dark mode, like in the app. On
- * hover, it shows the other shape in the saved colour; right after a click it shows the new state
- * until the pointer leaves.
+ * the number, or nothing if it's 0. Not for own listings: they show the number next to the place
+ * and date instead (`OwnFavoriteCount`). Once saved, the tomato is filled: red in light mode,
+ * cream on a red pill in dark mode, like in the app. On hover, it shows the other shape in the
+ * saved colour; right after a click it shows the new state until the pointer leaves.
  */
 export function FavoriteButton({
 	listingId,
-	ownerId,
+	isLoggedIn,
 	count: loadedCount,
 	large = false,
 	className,
 }: Props) {
 	const { t } = useT();
-	const userId = useChatStore((state) => state.userId);
 	const favoriteIds = useFavoriteIds();
 	const count = useFavoriteCount(listingId, loadedCount);
 	const { mutate } = useToggleFavorite();
@@ -98,13 +96,10 @@ export function FavoriteButton({
 		</>
 	);
 
-	if (userId === ownerId) return null;
-
 	const focusClassName =
 		"pointer-events-auto outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring focus-visible:outline-solid";
 
-	// Also for the moment after loading the page, before the user is known; it looks the same
-	if (userId === null) {
+	if (!isLoggedIn) {
 		return (
 			<AuthLink
 				href="/login"
