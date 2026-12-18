@@ -16,9 +16,17 @@ type Props = {
 	onSortChange: (sort: SortOption) => void;
 	compact?: boolean;
 	labels?: Record<SortOption, string>;
+	/** The options to choose from; "Entfernung" only in a search with a place */
+	options?: SortOption[];
 };
 
-export function SortingMenu({ sort, compact, labels = SORT_LABELS, onSortChange }: Props) {
+export function SortingMenu({
+	sort,
+	compact,
+	labels = SORT_LABELS,
+	options = SORT_OPTIONS,
+	onSortChange,
+}: Props) {
 	// The radio group only knows strings; its values are the SortOptions below
 	function handleSortChange(value: string) {
 		onSortChange(value as SortOption);
@@ -31,7 +39,7 @@ export function SortingMenu({ sort, compact, labels = SORT_LABELS, onSortChange 
 
 			<DropdownMenuContent align="end">
 				<DropdownMenuRadioGroup value={sort} onValueChange={handleSortChange}>
-					{SORT_OPTIONS.map((option) => (
+					{options.map((option) => (
 						<DropdownMenuRadioItem key={option} value={option}>
 							<Text>{labels[option]}</Text>
 						</DropdownMenuRadioItem>

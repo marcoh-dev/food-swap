@@ -1,4 +1,4 @@
-import type { CurrentUser, ListingResponse } from "@food-swap/shared/types";
+import type { CurrentUser, ListingResponse, SortOption } from "@food-swap/shared/types";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, userEvent } from "@testing-library/react-native";
@@ -39,6 +39,43 @@ jest.mock("@/components/AuthProvider", () => ({ useAuth: jest.fn() }));
 jest.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: jest.fn() }));
 jest.mock("@/hooks/useFavoriteIds", () => ({ useFavoriteIds: jest.fn() }));
 jest.mock("@/hooks/useToggleFavorite", () => ({ useToggleFavorite: jest.fn() }));
+// The native iOS menu doesn't show its options in tests: the real button, then each option
+jest.mock("@/components/SortingMenu", () => {
+	const { Pressable, Text, View } =
+		jest.requireActual<typeof import("react-native")>("react-native");
+	const { SORT_LABELS } = jest.requireActual<typeof import("@food-swap/shared/sorting")>(
+		"@food-swap/shared/sorting",
+	);
+	const { SORT_OPTIONS, SortingMenuButton } = jest.requireActual<
+		typeof import("@/components/SortingMenuButton")
+	>("@/components/SortingMenuButton");
+	return {
+		SortingMenu: ({
+			sort,
+			labels = SORT_LABELS,
+			options = SORT_OPTIONS,
+			onSortChange,
+		}: {
+			sort: SortOption;
+			labels?: Record<SortOption, string>;
+			options?: SortOption[];
+			onSortChange: (sort: SortOption) => void;
+		}) => (
+			<View>
+				<SortingMenuButton sort={sort} labels={labels} />
+				{options.map((option) => (
+					<Pressable
+						key={option}
+						accessibilityRole="menuitem"
+						onPress={() => onSortChange(option)}
+					>
+						<Text>{labels[option]}</Text>
+					</Pressable>
+				))}
+			</View>
+		),
+	};
+});
 
 const otherUser: CurrentUser = { id: "user-other", username: "ole", name: "Ole" };
 const toggleFavorite = jest.fn();
@@ -67,10 +104,7 @@ beforeEach(() => {
 // The fixture's offers end on 2026-12-31
 const LOADED_AT = new Date("2026-12-11T12:00:00Z").getTime();
 
-async function renderList(
-	listings: ListingResponse[],
-	{ favorites = false, hasNextPage = false } = {},
-) {
+function mockListings(listings: ListingResponse[], { hasNextPage = false } = {}) {
 	jest.mocked(useListings).mockReturnValue({
 		data: { pages: [{ data: listings, meta: { total: listings.length } }] },
 		dataUpdatedAt: LOADED_AT,
@@ -85,6 +119,13 @@ async function renderList(
 		isFetchingNextPage: false,
 		isFetchNextPageError: false,
 	} as unknown as ReturnType<typeof useListings>);
+}
+
+async function renderList(
+	listings: ListingResponse[],
+	{ favorites = false, hasNextPage = false } = {},
+) {
+	mockListings(listings, { hasNextPage });
 	const queryClient = new QueryClient();
 	await render(
 		<QueryClientProvider client={queryClient}>
@@ -259,6 +300,80 @@ describe("ListingsList Favoriten", () => {
 		await renderList([createTestListing()]);
 
 		expect(screen.getByLabelText("Sortierung: Neueste zuerst")).toBeOnTheScreen();
+	});
+});
+
+describe("ListingsList Entfernung", () => {
+	/** The search results with the given place, like the search screen renders them. */
+	const queryClient = new QueryClient();
+
+	function searchList(place?: string) {
+		return (
+			<QueryClientProvider client={queryClient}>
+				<ListingsList header={null} emptyText="Keine Ergebnisse" place={place} />
+			</QueryClientProvider>
+		);
+	}
+
+	function renderSearch(place?: string) {
+		mockListings([createTestListing()]);
+		return render(searchList(place));
+	}
+
+	function lastSort() {
+		return jest.mocked(useListings).mock.lastCall?.[0].sort;
+	}
+
+	it("is offered in a search with a place", async () => {
+		await renderSearch("berlin");
+
+		expect(screen.getByRole("menuitem", { name: "Neueste zuerst" })).toBeOnTheScreen();
+		expect(screen.getByRole("menuitem", { name: "Endet bald" })).toBeOnTheScreen();
+		expect(screen.getByRole("menuitem", { name: "Entfernung" })).toBeOnTheScreen();
+	});
+
+	it("isn't offered without a place", async () => {
+		await renderSearch();
+
+		expect(screen.getByRole("menuitem", { name: "Neueste zuerst" })).toBeOnTheScreen();
+		expect(screen.queryByRole("menuitem", { name: "Entfernung" })).not.toBeOnTheScreen();
+	});
+
+	it("loads the listings nearest first once chosen", async () => {
+		const user = userEvent.setup();
+		await renderSearch("berlin");
+
+		await user.press(screen.getByRole("menuitem", { name: "Entfernung" }));
+
+		expect(useListings).toHaveBeenLastCalledWith(
+			expect.objectContaining({ sort: "nearest", place: "berlin" }),
+		);
+		expect(screen.getByLabelText("Sortierung: Entfernung")).toBeOnTheScreen();
+	});
+
+	it("goes back to Neueste without the place, and stays there with a new place", async () => {
+		const user = userEvent.setup();
+		const { rerender } = await renderSearch("berlin");
+		await user.press(screen.getByRole("menuitem", { name: "Entfernung" }));
+
+		await rerender(searchList());
+		expect(lastSort()).toBe("newest");
+		expect(screen.getByLabelText("Sortierung: Neueste zuerst")).toBeOnTheScreen();
+
+		await rerender(searchList("hamburg"));
+		expect(lastSort()).toBe("newest");
+		expect(screen.getByLabelText("Sortierung: Neueste zuerst")).toBeOnTheScreen();
+	});
+
+	it("keeps Entfernung when the search changes but keeps a place", async () => {
+		const user = userEvent.setup();
+		const { rerender } = await renderSearch("berlin");
+		await user.press(screen.getByRole("menuitem", { name: "Entfernung" }));
+
+		await rerender(searchList("hamburg"));
+
+		expect(lastSort()).toBe("nearest");
+		expect(screen.getByLabelText("Sortierung: Entfernung")).toBeOnTheScreen();
 	});
 });
 
