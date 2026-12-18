@@ -45,6 +45,10 @@ function SettingsContent() {
 						label={t("profile.settings.permissions.title")}
 						onPress={() => router.push("/settings/permissions")}
 					/>
+					<SettingsRow
+						label={t("profile.settings.design.title")}
+						onPress={() => router.push("/settings/design")}
+					/>
 				</SettingsSection>
 				<View className="mt-auto gap-4 pb-safe-offset-4">
 					<LogoutSheet
