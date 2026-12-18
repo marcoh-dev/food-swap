@@ -12,10 +12,18 @@ type Props = {
 	onSortChange: (sort: SortOption) => void;
 	compact?: boolean;
 	labels?: Record<SortOption, string>;
+	/** The options to choose from; "Entfernung" only in a search with a place */
+	options?: SortOption[];
 };
 
 /** iOS: the native menu, opened by the same button as the dropdown on Android. */
-export function SortingMenu({ sort, compact, labels = SORT_LABELS, onSortChange }: Props) {
+export function SortingMenu({
+	sort,
+	compact,
+	labels = SORT_LABELS,
+	options = SORT_OPTIONS,
+	onSortChange,
+}: Props) {
 	const { t } = useTranslation();
 	return (
 		<Host matchContents>
@@ -36,7 +44,7 @@ export function SortingMenu({ sort, compact, labels = SORT_LABELS, onSortChange 
 					onSelectionChange={onSortChange}
 					modifiers={[pickerStyle("inline")]}
 				>
-					{SORT_OPTIONS.map((option) => (
+					{options.map((option) => (
 						<SwiftUIText key={option} modifiers={[tag(option)]}>
 							{labels[option]}
 						</SwiftUIText>
