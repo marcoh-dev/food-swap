@@ -28,6 +28,7 @@ import { envError } from "@/env";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import "@/lib/i18n";
 import { setUpNotifications } from "@/lib/pushNotifications";
+import { restoreThemePreference } from "@/lib/themePreference";
 import "@/global.css";
 
 const MAX_RETRIES = 3;
@@ -48,6 +49,7 @@ const queryClient = new QueryClient({
 syncAppFocus();
 syncOnlineStatus();
 setUpNotifications();
+restoreThemePreference();
 
 export default function RootLayout() {
 	const { t } = useTranslation();
@@ -220,6 +222,16 @@ export default function RootLayout() {
 												presentation: "modal",
 												headerShown: true,
 												title: t("profile.settings.permissions.title"),
+												headerLeft: () => <CloseButton />,
+												headerTransparent: false,
+											}}
+										/>
+										<Stack.Screen
+											name="settings/design"
+											options={{
+												presentation: "modal",
+												headerShown: true,
+												title: t("profile.settings.design.title"),
 												headerLeft: () => <CloseButton />,
 												headerTransparent: false,
 											}}
