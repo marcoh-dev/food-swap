@@ -166,6 +166,7 @@ export default async function ListingCard({
 							hideEndDate={!showEndDate}
 							className="gap-y-1.5 text-xs"
 							showOwner={isDetail}
+							favoriteCount={isDetail ? "sentence" : "number"}
 						/>
 					</CardDescription>
 					<div className="mt-2 flex min-w-0 flex-col items-start gap-3">
@@ -221,7 +222,8 @@ export default async function ListingCard({
 					{body}
 				</Link>
 			)}
-			{/* Outside the link, so a click saves instead of opening the listing; covers the photo */}
+			{/* Outside the link, so a click saves instead of opening the listing; covers the photo. Own
+			    listings show the number next to the place and date instead */}
 			{!isDetail && (
 				<div
 					className={cn(

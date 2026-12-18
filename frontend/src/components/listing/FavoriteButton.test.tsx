@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -60,10 +60,11 @@ describe("FavoriteButton", () => {
 		expect(button()).toBeNull();
 	});
 
-	it("is hidden on own listings", () => {
-		renderButton({ ownerId: "user-1" });
+	it("is hidden on own listings, even with a number", () => {
+		renderButton({ ownerId: "user-1", count: 3 });
 
 		expect(button()).toBeNull();
+		expect(screen.queryByText(/gemerkt/)).toBeNull();
 	});
 
 	it("is hidden until the saved IDs are loaded", () => {
@@ -81,14 +82,10 @@ describe("FavoriteButton", () => {
 		).toHaveTextContent("12");
 	});
 
-	it("shows only the number on own listings and while logged out", () => {
-		renderButton({ ownerId: "user-1", count: 1 });
-		expect(screen.getByText("Von einer Person gemerkt")).toBeInTheDocument();
-		expect(screen.queryByRole("button")).toBeNull();
-		cleanup();
-
+	it("shows only the number while logged out", () => {
 		useChatStore.setState({ userId: null });
 		renderButton({ count: 1 });
+
 		expect(screen.getByText("Von einer Person gemerkt")).toBeInTheDocument();
 		expect(screen.queryByRole("button")).toBeNull();
 	});
@@ -126,18 +123,18 @@ describe("FavoriteButton", () => {
 		expect(button()).toHaveTextContent("");
 	});
 
-	it("shows the live number, also on own listings", () => {
-		renderButton({ ownerId: "user-1", count: 3 });
+	it("shows the live number", () => {
+		renderButton({ count: 3 });
 
 		act(() =>
 			listeners.get("favoriteCountChanged")?.({ listingId: "other", favoriteCount: 7 }),
 		);
-		expect(screen.getByText("Von 3 Personen gemerkt")).toBeInTheDocument();
+		expect(button()).toHaveTextContent("3");
 
 		act(() =>
 			listeners.get("favoriteCountChanged")?.({ listingId: "listing-1", favoriteCount: 4 }),
 		);
-		expect(screen.getByText("Von 4 Personen gemerkt")).toBeInTheDocument();
+		expect(button()).toHaveTextContent("4");
 	});
 
 	it("counts a change from another device only once", () => {

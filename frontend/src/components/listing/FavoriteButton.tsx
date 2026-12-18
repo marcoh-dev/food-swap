@@ -31,10 +31,11 @@ type Props = {
 
 /**
  * How many users saved the listing, and a button to add it to the Favoriten or remove it. While
- * logged out, on own listings and until the saved IDs are loaded, it's only the number, or nothing
- * if it's 0. Once saved, the tomato is filled: red in light mode, cream on a red pill in dark mode,
- * like in the app. On hover, it shows the other shape in the saved colour; right after a click it
- * shows the new state until the pointer leaves.
+ * logged out and until the saved IDs are loaded, it's only the number, or nothing if it's 0. Own
+ * listings show the number next to the place and date instead (`OwnFavoriteCount`). Once saved,
+ * the tomato is filled: red in light mode, cream on a red pill in dark mode, like in the app. On
+ * hover, it shows the other shape in the saved colour; right after a click it shows the new state
+ * until the pointer leaves.
  */
 export function FavoriteButton({
 	listingId,
@@ -50,7 +51,7 @@ export function FavoriteButton({
 	const { mutate } = useToggleFavorite();
 	const [justClicked, setJustClicked] = useState(false);
 
-	const canSave = favoriteIds !== undefined && userId !== ownerId;
+	const canSave = favoriteIds !== undefined;
 	const isFavorite = canSave && favoriteIds.has(listingId);
 	const countLabel = count > 0 ? t("listings.favorite.count", { count }) : undefined;
 
@@ -94,6 +95,8 @@ export function FavoriteButton({
 			/>
 		</>
 	);
+
+	if (userId === ownerId) return null;
 
 	if (!canSave) {
 		if (count === 0) return null;
