@@ -26,7 +26,9 @@ export function SortingMenu({
 }: Props) {
 	const { t } = useTranslation();
 	return (
-		<Host matchContents>
+		// In the scrolling list: SwiftUI would otherwise push the button out of the status bar area,
+		// so it stays at the top until it scrolls away completely
+		<Host matchContents ignoreSafeArea="container">
 			<Menu
 				label={
 					<RNHostView matchContents>

@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { cn } from "@/lib/utils";
 
 type Props = ButtonProps & {
 	status: ListingStatus;
@@ -20,7 +19,7 @@ export function ListingStatusMenuButton({ status, className, ...props }: Props) 
 			// The dropdown trigger passes onPress and a ref here, so the menu opens
 			{...props}
 			variant="outline"
-			className={cn("dark:bg-card-button", className)}
+			className={className}
 			accessibilityLabel={`Status: ${t(`listings.status.${status}`)}`}
 		>
 			<Text>{t(`listings.status.${status}`)}</Text>
