@@ -22,7 +22,7 @@
 	"newMessageHint": "Springt zur neuesten Nachricht",
 	"input": {
 		"label": "Nachricht",
-		"placeholder": "Nachricht schreiben…",
+		"placeholder": "Nachricht schreiben …",
 		"send": "Senden",
 		"required": "Bitte gib eine Nachricht ein"
 	},

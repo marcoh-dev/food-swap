@@ -24,10 +24,10 @@ export function ChatInput({ value, onChangeText, onSend, canSend, placeholder }:
 		<View className="flex-row items-end gap-2">
 			{/* The box draws the field and centres one line; a multi-line text input on iOS keeps
 			    a single line at the top otherwise, whatever its padding */}
-			<View className="max-h-32 min-h-10 flex-1 justify-center rounded-2xl border border-input bg-background px-3.5 py-2 dark:bg-input/30">
+			<View className="max-h-32 min-h-10 flex-1 justify-center rounded-md border border-input bg-background px-3 py-2 shadow-sm shadow-black/5 sm:min-h-9 dark:bg-input/30">
 				<TextInput
 					// The same text size as the messages. p-0: Android adds padding to multi-line inputs
-					className="max-h-28 p-0 text-base text-foreground"
+					className="max-h-28 p-0 font-normal text-base leading-5 text-foreground"
 					placeholderTextColor={mutedForeground}
 					multiline
 					maxLength={CHAT_MESSAGE_MAX_LENGTH}
