@@ -64,11 +64,6 @@
 		"browser": "Browser-Benachrichtigungen",
 		"browserBlocked": "Benachrichtigungen sind in deinem Browser blockiert. Du kannst sie in den Browser-Einstellungen wieder erlauben.",
 		"browserHint": "Keine Benachrichtigungen trotz Aktivierung? Prüfe auch die Mitteilungs-Einstellungen deines Browsers und Betriebssystems (z. B. Banner-Stil, Fokus- oder Nicht-stören-Modus).",
-		"label": "Benachrichtigungen",
-		"enable": "Benachrichtigungen aktivieren",
-		"disable": "Benachrichtigungen deaktivieren",
-		"enabled": "Aktiviert: Du erfährst sofort von neuen Nachrichten, auch wenn die App geschlossen ist.",
-		"disabled": "Deaktiviert: Neue Nachrichten siehst du erst, wenn du die App öffnest.",
 		"invalidSubscription": "Ungültige Push-Anmeldung.",
 		"subscribeError": "Push-Benachrichtigungen konnten nicht eingerichtet werden.",
 		"unsubscribeError": "Push-Benachrichtigungen konnten nicht abgemeldet werden."
