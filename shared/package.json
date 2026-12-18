@@ -39,11 +39,11 @@
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-import": "^2.32.0",
 		"typescript": "~6.0.3",
-		"typescript-eslint": "^8.75.0",
+		"typescript-eslint": "^8.76.0",
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
-		"i18next": "^27.2.11",
+		"i18next": "^27.2.13",
 		"zod": "^4.6.7"
 	}
 }

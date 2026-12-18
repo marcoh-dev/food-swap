@@ -1,6 +1,6 @@
 import { getBerlinDay } from "@food-swap/shared/dates";
 import { formatListingCount } from "@food-swap/shared/listing-count";
-import { FAVORITES_SORT_LABELS } from "@food-swap/shared/sorting";
+import { FAVORITES_SORT_LABELS, parseSort, sortOptions } from "@food-swap/shared/sorting";
 import type { ListingResponse, SortOption } from "@food-swap/shared/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigation } from "expo-router";
@@ -99,7 +99,11 @@ export function ListingsList({
 	title,
 }: Props) {
 	const { t } = useTranslation();
-	const [sort, setSort] = useState<SortOption>("newest");
+	const [chosenSort, setSort] = useState<SortOption>("newest");
+	// "Entfernung" needs a place to measure from; without one, the list falls back to "Neueste"
+	const hasPlace = Boolean(place);
+	const sort = parseSort(chosenSort, hasPlace);
+	const sortChoices = sortOptions(hasPlace);
 	const {
 		data,
 		dataUpdatedAt,
@@ -182,6 +186,10 @@ export function ListingsList({
 	) {
 		setShownSearch({ term, place, radius, category });
 		setIsQueryChanging(true);
+		// Without the place, "Entfernung" is gone, and doesn't come back with a later place
+		if (!place && chosenSort === "nearest") {
+			setSort("newest");
+		}
 	}
 
 	const errorNotice = isOnline && isError && !isFetchNextPageError && (
@@ -349,6 +357,7 @@ export function ListingsList({
 									<SortingMenu
 										sort={sort}
 										labels={sortLabels}
+										options={sortChoices}
 										onSortChange={changeSort}
 										compact
 									/>
@@ -383,6 +392,7 @@ export function ListingsList({
 										<SortingMenu
 											sort={sort}
 											labels={sortLabels}
+											options={sortChoices}
 											onSortChange={changeSort}
 										/>
 									)}
