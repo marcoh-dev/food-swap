@@ -16,8 +16,8 @@ type Props = {
 	listingId: string;
 	/** How many users saved the listing */
 	count: number;
-	/** Off while logged out: then the button opens the login instead */
-	canSave: boolean;
+	/** Logged out, the button opens the login instead */
+	isLoggedIn: boolean;
 	/** For the detail screen's larger photo */
 	large?: boolean;
 };
@@ -28,13 +28,13 @@ type Props = {
  * is filled: red in light mode, cream on a red background in dark mode, where a red tomato on the
  * dark one was hard to see.
  */
-export function FavoriteButton({ listingId, count, canSave, large = false }: Props) {
+export function FavoriteButton({ listingId, count, isLoggedIn, large = false }: Props) {
 	const { t } = useTranslation();
 	const favoriteIds = useFavoriteIds();
 	const { mutate } = useToggleFavorite();
 	const foreground = useThemeColor("--foreground");
 	const primary = useThemeColor("--primary");
-	const isFavorite = canSave && (favoriteIds?.has(listingId) ?? false);
+	const isFavorite = isLoggedIn && (favoriteIds?.has(listingId) ?? false);
 	const isDark = useColorScheme() === "dark";
 	const isSavedInDarkMode = isFavorite && isDark;
 	const iconSize = large ? 26 : 20;
@@ -67,7 +67,7 @@ export function FavoriteButton({ listingId, count, canSave, large = false }: Pro
 		<Pressable
 			accessibilityRole="button"
 			accessibilityLabel={[
-				t(canSave ? "listings.favorite.label" : "listings.favorite.loginLabel"),
+				t(isLoggedIn ? "listings.favorite.label" : "listings.favorite.loginLabel"),
 				countLabel,
 			]
 				.filter(Boolean)
@@ -76,7 +76,7 @@ export function FavoriteButton({ listingId, count, canSave, large = false }: Pro
 			// At least 44 pt to tap, also around the small pill on the card
 			hitSlop={8}
 			// The login modal closes with router.back(), so you're back here afterwards
-			onPress={() => (canSave ? mutate({ listingId, isFavorite }) : router.push("/login"))}
+			onPress={() => (isLoggedIn ? mutate({ listingId, isFavorite }) : router.push("/login"))}
 			className={pillClassName}
 		>
 			{content}

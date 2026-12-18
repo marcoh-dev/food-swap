@@ -205,7 +205,7 @@ export default function ListingDetail() {
 							<FavoriteButton
 								listingId={listing.id}
 								count={listing.favoriteCount}
-								canSave={isLoggedIn && !!currentUser}
+								isLoggedIn={isLoggedIn && !!currentUser}
 								large
 							/>
 						</View>

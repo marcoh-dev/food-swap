@@ -417,7 +417,7 @@ export function ListingsList({
 						today={today}
 						dimmed={isPlaceholderData}
 						isOwner={isLoggedIn && item.owner.id === currentUser?.id}
-						canSave={isLoggedIn && !!currentUser}
+						isLoggedIn={isLoggedIn && !!currentUser}
 						showOwnerActions={showOwnerActions}
 					/>
 				)}

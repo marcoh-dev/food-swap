@@ -61,8 +61,8 @@ jest.mock("@/components/OfflineBanner", () => ({ OfflineBanner: () => null }));
 jest.mock("@/components/FavoriteButton", () => {
 	const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
 	return {
-		FavoriteButton: ({ canSave }: { canSave: boolean }) => (
-			<Text>{canSave ? "Favoriten button" : "Login button"}</Text>
+		FavoriteButton: ({ isLoggedIn }: { isLoggedIn: boolean }) => (
+			<Text>{isLoggedIn ? "Favoriten button" : "Login button"}</Text>
 		),
 	};
 });
