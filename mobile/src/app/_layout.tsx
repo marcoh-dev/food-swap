@@ -226,6 +226,16 @@ export default function RootLayout() {
 												headerTransparent: false,
 											}}
 										/>
+										<Stack.Screen
+											name="settings/design"
+											options={{
+												presentation: "modal",
+												headerShown: true,
+												title: t("profile.settings.design.title"),
+												headerLeft: () => <CloseButton />,
+												headerTransparent: false,
+											}}
+										/>
 									</Stack>
 									<NotificationTapHandler />
 								</AuthProvider>
