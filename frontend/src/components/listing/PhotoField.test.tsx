@@ -179,7 +179,7 @@ describe("PhotoField", () => {
 		expect(
 			await screen.findByText("Du kannst maximal 3 Fotos hinzufügen."),
 		).toBeInTheDocument();
-		expect(screen.getByRole("img", { name: "Foto 3 von 3" })).toBeInTheDocument();
+		expect(await screen.findByRole("img", { name: "Foto 3 von 3" })).toBeInTheDocument();
 		// Full, so there's no slot left to add to
 		expect(screen.queryByRole("button", { name: "Foto hinzufügen" })).not.toBeInTheDocument();
 	});
