@@ -17,10 +17,13 @@ type Props = {
 	today: string;
 	/** While the previous sort order is shown and the new one loads (or waits for the connection) */
 	dimmed: boolean;
-	/** The logged-in user's own listing: shows when it will be deleted once it has ended */
+	/**
+	 * The logged-in user's own listing: shows when it will be deleted once it has ended, and how many
+	 * users saved it as text instead of the Favoriten button
+	 */
 	isOwner: boolean;
-	/** Shows the Favoriten button instead of only how many users saved the listing */
-	canSave: boolean;
+	/** Logged out, the Favoriten button opens the login instead */
+	isLoggedIn: boolean;
 	/** Shows "Bearbeiten", the status menu and deleting below the card */
 	showOwnerActions?: boolean;
 };
@@ -29,7 +32,14 @@ type Props = {
  * A listing in the `ListingsList`. Its own component instead of inline in `renderItem`, so the
  * React Compiler can skip the card when only the row's position in the list changes.
  */
-export function ListingRow({ listing, today, dimmed, isOwner, canSave, showOwnerActions }: Props) {
+export function ListingRow({
+	listing,
+	today,
+	dimmed,
+	isOwner,
+	isLoggedIn,
+	showOwnerActions,
+}: Props) {
 	const { t } = useTranslation();
 	const now = new Date(today);
 	const daysLeft = getDaysUntil(listing.endDate, now);
@@ -75,12 +85,15 @@ export function ListingRow({ listing, today, dimmed, isOwner, canSave, showOwner
 								}
 								onPress={() => router.push(`/listings/${listing.id}`)}
 								favoriteButton={
-									<FavoriteButton
-										listingId={listing.id}
-										count={listing.favoriteCount}
-										canSave={canSave}
-									/>
+									isOwner ? undefined : (
+										<FavoriteButton
+											listingId={listing.id}
+											count={listing.favoriteCount}
+											isLoggedIn={isLoggedIn}
+										/>
+									)
 								}
+								favoriteCount={isOwner ? listing.favoriteCount : undefined}
 							/>
 						</View>
 					)}

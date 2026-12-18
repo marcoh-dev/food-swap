@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,14 +25,18 @@ vi.mock("@/socket", () => ({
 }));
 vi.mock("@/components/shared/Toast", () => ({ showToast: vi.fn() }));
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("next/navigation", () => ({
+	useRouter: () => ({ refresh }),
+	usePathname: () => "/listings",
+	useSearchParams: () => new URLSearchParams("category=obst"),
+}));
 
 let queryClient: QueryClient;
 
-function favoriteButton({ ownerId = "owner-1", count = 0 } = {}) {
+function favoriteButton({ isLoggedIn = true, count = 0 } = {}) {
 	return (
 		<QueryClientProvider client={queryClient}>
-			<FavoriteButton listingId="listing-1" ownerId={ownerId} count={count} />
+			<FavoriteButton listingId="listing-1" isLoggedIn={isLoggedIn} count={count} />
 		</QueryClientProvider>
 	);
 }
@@ -53,19 +57,6 @@ beforeEach(() => {
 });
 
 describe("FavoriteButton", () => {
-	it("is hidden while logged out", () => {
-		useChatStore.setState({ userId: null });
-		renderButton();
-
-		expect(button()).toBeNull();
-	});
-
-	it("is hidden on own listings", () => {
-		renderButton({ ownerId: "user-1" });
-
-		expect(button()).toBeNull();
-	});
-
 	it("is hidden until the saved IDs are loaded", () => {
 		queryClient.removeQueries({ queryKey: favoriteIdsQueryKey("user-1") });
 		renderButton();
@@ -81,16 +72,15 @@ describe("FavoriteButton", () => {
 		).toHaveTextContent("12");
 	});
 
-	it("shows only the number on own listings and while logged out", () => {
-		renderButton({ ownerId: "user-1", count: 1 });
-		expect(screen.getByText("Von einer Person gemerkt")).toBeInTheDocument();
-		expect(screen.queryByRole("button")).toBeNull();
-		cleanup();
+	it("links to the login while logged out, which leads back to the page", () => {
+		renderButton({ isLoggedIn: false, count: 1 });
 
-		useChatStore.setState({ userId: null });
-		renderButton({ count: 1 });
-		expect(screen.getByText("Von einer Person gemerkt")).toBeInTheDocument();
-		expect(screen.queryByRole("button")).toBeNull();
+		expect(
+			screen.getByRole("link", {
+				name: "Melde dich an, um Angebote zu merken. Von einer Person gemerkt",
+			}),
+		).toHaveAttribute("href", "/login?redirect=%2Flistings%3Fcategory%3Dobst");
+		expect(button()).toBeNull();
 	});
 
 	it("saves the listing", async () => {
@@ -126,18 +116,18 @@ describe("FavoriteButton", () => {
 		expect(button()).toHaveTextContent("");
 	});
 
-	it("shows the live number, also on own listings", () => {
-		renderButton({ ownerId: "user-1", count: 3 });
+	it("shows the live number", () => {
+		renderButton({ count: 3 });
 
 		act(() =>
 			listeners.get("favoriteCountChanged")?.({ listingId: "other", favoriteCount: 7 }),
 		);
-		expect(screen.getByText("Von 3 Personen gemerkt")).toBeInTheDocument();
+		expect(button()).toHaveTextContent("3");
 
 		act(() =>
 			listeners.get("favoriteCountChanged")?.({ listingId: "listing-1", favoriteCount: 4 }),
 		);
-		expect(screen.getByText("Von 4 Personen gemerkt")).toBeInTheDocument();
+		expect(button()).toHaveTextContent("4");
 	});
 
 	it("counts a change from another device only once", () => {

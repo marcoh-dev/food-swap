@@ -17,6 +17,7 @@ import { LISTINGS_LIST_QUERY_KEY } from "@/api/listings";
 import { isNotFoundError } from "@/api/request";
 import { useAuth } from "@/components/AuthProvider";
 import { FavoriteButton } from "@/components/FavoriteButton";
+import { FavoriteCount } from "@/components/FavoriteCount";
 import { ListingChatCard } from "@/components/ListingChatCard";
 import { ListingPhotos } from "@/components/ListingPhotos";
 import { ListingOwnerActions } from "@/components/listings/ListingOwnerActions";
@@ -198,15 +199,17 @@ export default function ListingDetail() {
 						<TypePill type={listing.type} size="large" />
 					</View>
 
-					{/* Like on the card; own listings can't be saved */}
-					<View className="absolute right-3 bottom-3">
-						<FavoriteButton
-							listingId={listing.id}
-							count={listing.favoriteCount}
-							canSave={isLoggedIn && !!currentUser && !isOwner}
-							large
-						/>
-					</View>
+					{/* Like on the card; own listings can't be saved, they show the number below instead */}
+					{!isOwner && (
+						<View className="absolute right-3 bottom-3">
+							<FavoriteButton
+								listingId={listing.id}
+								count={listing.favoriteCount}
+								isLoggedIn={isLoggedIn && !!currentUser}
+								large
+							/>
+						</View>
+					)}
 				</View>
 
 				<View className="gap-4 px-6 pt-5">
@@ -254,6 +257,9 @@ export default function ListingDetail() {
 							<MetaRow icon={<TimerIcon size={16} color={mutedForeground} />}>
 								{t("listings.endDate.until", { date: formatDate(listing.endDate) })}
 							</MetaRow>
+						)}
+						{isOwner && listing.favoriteCount > 0 && (
+							<FavoriteCount count={listing.favoriteCount} large />
 						)}
 						{deletionLabel && (
 							<MetaRow

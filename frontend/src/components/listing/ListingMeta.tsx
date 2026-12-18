@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { OwnFavoriteCount } from "@/components/listing/OwnFavoriteCount";
 import { getT } from "@/lib/i18n.server";
 
 import ListingDate from "./ListingDate";
@@ -31,10 +32,11 @@ export default async function ListingMeta({
 	hideEndDate = false,
 	className,
 	showOwner = false,
+	favoriteCount,
 }: {
 	listing: Pick<
 		ListingResponse,
-		"place" | "type" | "createdAt" | "endDate" | "distance" | "owner"
+		"id" | "place" | "type" | "createdAt" | "endDate" | "distance" | "owner" | "favoriteCount"
 	>;
 	dateVariant?: "relative" | "full";
 	showDeletionDate?: boolean;
@@ -43,6 +45,8 @@ export default async function ListingMeta({
 	hideEndDate?: boolean;
 	className?: string;
 	showOwner?: boolean;
+	/** For own listings: how many users saved it, as the number or the whole sentence */
+	favoriteCount?: "number" | "sentence";
 }) {
 	const { t } = await getT();
 	const TypeIcon = listing.type === "swap" ? RepeatIcon : GiftIcon;
@@ -87,6 +91,13 @@ export default async function ListingMeta({
 						? t("listings.endDate.until", { date: formatDate(listing.endDate) })
 						: getEndDateLabel(daysLeft, listing.endDate, dateVariant)}
 				</span>
+			)}
+			{favoriteCount && (
+				<OwnFavoriteCount
+					listingId={listing.id}
+					count={listing.favoriteCount}
+					sentence={favoriteCount === "sentence"}
+				/>
 			)}
 			{deletionLabel && (
 				<span className="inline-flex basis-full items-center gap-1">

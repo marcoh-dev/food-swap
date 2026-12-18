@@ -61,8 +61,9 @@ jest.mock("@/components/OfflineBanner", () => ({ OfflineBanner: () => null }));
 jest.mock("@/components/FavoriteButton", () => {
 	const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
 	return {
-		FavoriteButton: ({ canSave }: { canSave: boolean }) =>
-			canSave ? <Text>Favoriten button</Text> : null,
+		FavoriteButton: ({ isLoggedIn }: { isLoggedIn: boolean }) => (
+			<Text>{isLoggedIn ? "Favoriten button" : "Login button"}</Text>
+		),
 	};
 });
 
@@ -160,18 +161,35 @@ describe("ListingDetail", () => {
 		expect(screen.queryByText("Chat card")).not.toBeOnTheScreen();
 	});
 
-	it("shows the Favoriten button on the photo only to other users", async () => {
+	it("shows the Favoriten button on the photo to everyone but the owner", async () => {
 		setUp({ user: otherUser });
 		await renderDetail();
 		expect(screen.getByText("Favoriten button")).toBeOnTheScreen();
 
 		setUp({ user: owner });
 		await renderDetail();
-		expect(screen.queryByText("Favoriten button")).not.toBeOnTheScreen();
+		expect(screen.queryByText(/button$/)).not.toBeOnTheScreen();
 
+		// Logged out, it leads to the login
 		setUp({ user: null });
 		await renderDetail();
-		expect(screen.queryByText("Favoriten button")).not.toBeOnTheScreen();
+		expect(screen.getByText("Login button")).toBeOnTheScreen();
+	});
+
+	it("tells owners as text how many users saved their listing", async () => {
+		const listing = createTestListing({ id: LISTING_ID, favoriteCount: 10 });
+		setUp({ user: owner });
+		await renderDetail(listing);
+		expect(screen.getByText("Von 10 Personen gemerkt")).toBeOnTheScreen();
+
+		setUp({ user: otherUser });
+		await renderDetail(listing);
+		expect(screen.queryByText("Von 10 Personen gemerkt")).not.toBeOnTheScreen();
+
+		// Nothing to tell while nobody saved it
+		setUp({ user: owner });
+		await renderDetail(createTestListing({ id: LISTING_ID }));
+		expect(screen.queryByText(/gemerkt/)).not.toBeOnTheScreen();
 	});
 
 	it("says that a deactivated offer isn't available", async () => {

@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, Text, useColorScheme } from "react-native";
 
 import { useFavoriteIds } from "@/hooks/useFavoriteIds";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -15,24 +16,25 @@ type Props = {
 	listingId: string;
 	/** How many users saved the listing */
 	count: number;
-	/** Off on own listings and while logged out: shows only the number, or nothing if it's 0 */
-	canSave: boolean;
+	/** Logged out, the button opens the login instead */
+	isLoggedIn: boolean;
 	/** For the detail screen's larger photo */
 	large?: boolean;
 };
 
 /**
- * How many users saved the listing, and a button to add it to the Favoriten or remove it. Once
- * saved, the tomato is filled: red in light mode, cream on a red background in dark mode, where a
- * red tomato on the dark one was hard to see.
+ * How many users saved the listing, and a button to add it to the Favoriten or remove it, or to log
+ * in first. Own listings show the number as text instead (`FavoriteCount`). Once saved, the tomato
+ * is filled: red in light mode, cream on a red background in dark mode, where a red tomato on the
+ * dark one was hard to see.
  */
-export function FavoriteButton({ listingId, count, canSave, large = false }: Props) {
+export function FavoriteButton({ listingId, count, isLoggedIn, large = false }: Props) {
 	const { t } = useTranslation();
 	const favoriteIds = useFavoriteIds();
 	const { mutate } = useToggleFavorite();
 	const foreground = useThemeColor("--foreground");
 	const primary = useThemeColor("--primary");
-	const isFavorite = canSave && (favoriteIds?.has(listingId) ?? false);
+	const isFavorite = isLoggedIn && (favoriteIds?.has(listingId) ?? false);
 	const isDark = useColorScheme() === "dark";
 	const isSavedInDarkMode = isFavorite && isDark;
 	const iconSize = large ? 26 : 20;
@@ -61,30 +63,20 @@ export function FavoriteButton({ listingId, count, canSave, large = false }: Pro
 		</>
 	);
 
-	if (!canSave) {
-		if (count === 0) return null;
-		return (
-			<View
-				accessible
-				accessibilityLabel={countLabel}
-				// Swiping the photos also works from here
-				className={cn("pointer-events-none", pillClassName)}
-			>
-				{content}
-			</View>
-		);
-	}
-
 	return (
 		<Pressable
 			accessibilityRole="button"
-			accessibilityLabel={[t("listings.favorite.label"), countLabel]
+			accessibilityLabel={[
+				t(isLoggedIn ? "listings.favorite.label" : "listings.favorite.loginLabel"),
+				countLabel,
+			]
 				.filter(Boolean)
 				.join(". ")}
 			accessibilityState={{ selected: isFavorite }}
 			// At least 44 pt to tap, also around the small pill on the card
 			hitSlop={8}
-			onPress={() => mutate({ listingId, isFavorite })}
+			// The login modal closes with router.back(), so you're back here afterwards
+			onPress={() => (isLoggedIn ? mutate({ listingId, isFavorite }) : router.push("/login"))}
 			className={pillClassName}
 		>
 			{content}
