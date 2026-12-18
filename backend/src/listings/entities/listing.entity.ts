@@ -116,4 +116,10 @@ export class Listing {
 	sortImages() {
 		this.images?.sort((a, b) => a.position - b.position);
 	}
+
+	// The database returns the tags in any order, which can differ between queries (e.g. per sort)
+	@AfterLoad()
+	sortTags() {
+		this.tags?.sort((a, b) => a.name.localeCompare(b.name, "de"));
+	}
 }
