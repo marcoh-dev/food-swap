@@ -28,6 +28,7 @@ import { envError } from "@/env";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import "@/lib/i18n";
 import { setUpNotifications } from "@/lib/pushNotifications";
+import { restoreThemePreference } from "@/lib/themePreference";
 import "@/global.css";
 
 const MAX_RETRIES = 3;
@@ -48,6 +49,7 @@ const queryClient = new QueryClient({
 syncAppFocus();
 syncOnlineStatus();
 setUpNotifications();
+restoreThemePreference();
 
 export default function RootLayout() {
 	const { t } = useTranslation();
