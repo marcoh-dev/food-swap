@@ -2,6 +2,7 @@ import type { CurrentUser, ListingResponse } from "@food-swap/shared/types";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, userEvent } from "@testing-library/react-native";
+import { router } from "expo-router";
 import type { RefreshControlProps } from "react-native";
 
 import { FAVORITE_IDS_QUERY_KEY } from "@/api/favorites";
@@ -203,16 +204,10 @@ describe("ListingsList Favoriten button", () => {
 		).toBeOnTheScreen();
 	});
 
-	it("shows only the number on own listings and to logged-out users", async () => {
-		const listing = createTestListing({ favoriteCount: 1 });
+	it("shows only the number on own listings, next to the place and date", async () => {
 		setUp({ user: { id: "user-owner", username: "anna", name: "Anna" } });
-		await renderList([listing]);
-		// On own listings next to the place and date, with the same label
-		expect(screen.getByLabelText("Von einer Person gemerkt")).toBeOnTheScreen();
-		expect(screen.queryByRole("button", { name: /Merken/ })).not.toBeOnTheScreen();
+		await renderList([createTestListing({ favoriteCount: 1 })]);
 
-		setUp({ user: null });
-		await renderList([listing]);
 		expect(screen.getByLabelText("Von einer Person gemerkt")).toBeOnTheScreen();
 		expect(screen.queryByRole("button", { name: /Merken/ })).not.toBeOnTheScreen();
 	});
@@ -224,10 +219,18 @@ describe("ListingsList Favoriten button", () => {
 		expect(screen.queryByRole("button", { name: "Merken" })).not.toBeOnTheScreen();
 	});
 
-	it("isn't shown to logged-out users", async () => {
-		await renderList([createTestListing()]);
+	it("opens the login for logged-out users", async () => {
+		const user = userEvent.setup();
+		await renderList([createTestListing({ favoriteCount: 1 })]);
 
-		expect(screen.queryByRole("button", { name: "Merken" })).not.toBeOnTheScreen();
+		await user.press(
+			screen.getByRole("button", {
+				name: "Melde dich an, um Angebote zu merken. Von einer Person gemerkt",
+			}),
+		);
+
+		expect(router.push).toHaveBeenCalledWith("/login");
+		expect(toggleFavorite).not.toHaveBeenCalled();
 	});
 });
 

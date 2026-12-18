@@ -61,8 +61,9 @@ jest.mock("@/components/OfflineBanner", () => ({ OfflineBanner: () => null }));
 jest.mock("@/components/FavoriteButton", () => {
 	const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
 	return {
-		FavoriteButton: ({ canSave }: { canSave: boolean }) =>
-			canSave ? <Text>Favoriten button</Text> : null,
+		FavoriteButton: ({ canSave }: { canSave: boolean }) => (
+			<Text>{canSave ? "Favoriten button" : "Login button"}</Text>
+		),
 	};
 });
 
@@ -160,18 +161,19 @@ describe("ListingDetail", () => {
 		expect(screen.queryByText("Chat card")).not.toBeOnTheScreen();
 	});
 
-	it("shows the Favoriten button on the photo only to other users", async () => {
+	it("shows the Favoriten button on the photo to everyone but the owner", async () => {
 		setUp({ user: otherUser });
 		await renderDetail();
 		expect(screen.getByText("Favoriten button")).toBeOnTheScreen();
 
 		setUp({ user: owner });
 		await renderDetail();
-		expect(screen.queryByText("Favoriten button")).not.toBeOnTheScreen();
+		expect(screen.queryByText(/button$/)).not.toBeOnTheScreen();
 
+		// Logged out, it leads to the login
 		setUp({ user: null });
 		await renderDetail();
-		expect(screen.queryByText("Favoriten button")).not.toBeOnTheScreen();
+		expect(screen.getByText("Login button")).toBeOnTheScreen();
 	});
 
 	it("tells owners as text how many users saved their listing", async () => {

@@ -143,6 +143,7 @@
 	},
 	"favorite": {
 		"label": "Merken",
+		"loginLabel": "Melde dich an, um Angebote zu merken",
 		"count_one": "Von einer Person gemerkt",
 		"count_other": "Von {{count}} Personen gemerkt",
 		"empty": "Noch keine Favoriten. Wähle bei einem Angebot die Tomate, um es dir zu merken.",
