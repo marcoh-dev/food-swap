@@ -25,7 +25,11 @@ vi.mock("@/socket", () => ({
 }));
 vi.mock("@/components/shared/Toast", () => ({ showToast: vi.fn() }));
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("next/navigation", () => ({
+	useRouter: () => ({ refresh }),
+	usePathname: () => "/listings",
+	useSearchParams: () => new URLSearchParams("category=obst"),
+}));
 
 let queryClient: QueryClient;
 
@@ -53,13 +57,6 @@ beforeEach(() => {
 });
 
 describe("FavoriteButton", () => {
-	it("is hidden while logged out", () => {
-		useChatStore.setState({ userId: null });
-		renderButton();
-
-		expect(button()).toBeNull();
-	});
-
 	it("is hidden on own listings, even with a number", () => {
 		renderButton({ ownerId: "user-1", count: 3 });
 
@@ -82,12 +79,16 @@ describe("FavoriteButton", () => {
 		).toHaveTextContent("12");
 	});
 
-	it("shows only the number while logged out", () => {
+	it("links to the login while logged out, which leads back to the page", () => {
 		useChatStore.setState({ userId: null });
 		renderButton({ count: 1 });
 
-		expect(screen.getByText("Von einer Person gemerkt")).toBeInTheDocument();
-		expect(screen.queryByRole("button")).toBeNull();
+		expect(
+			screen.getByRole("link", {
+				name: "Melde dich an, um Angebote zu merken. Von einer Person gemerkt",
+			}),
+		).toHaveAttribute("href", "/login?redirect=%2Flistings%3Fcategory%3Dobst");
+		expect(button()).toBeNull();
 	});
 
 	it("saves the listing", async () => {
